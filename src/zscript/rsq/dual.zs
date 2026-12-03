@@ -10,7 +10,7 @@
 // (1.16) and so is reloading (1.17 flick).
 class RSQ_Dual : EventHandler
 {
-	const MAXGUNS = 13;		// RSQ_DualTable.COUNT (2.0.5e: 13, the Minigun)
+	const MAXGUNS = 14;		// RSQ_DualTable.COUNT (2.0.5e: 13, the Minigun; 2.0.6c: 14, the Flamethrower)
 	bool had[MAXPLAYERS][MAXGUNS];	// owned the gun last tic (a pickup now is a second one)
 	bool forcedNoAuto[MAXPLAYERS];	// 1.21: NoAutoReload is ours while two guns are out
 

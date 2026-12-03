@@ -45,8 +45,29 @@ class RSA_FlameSpout : EventHandler
 		if (!mo || !mo.player || !RSVR_VRHand.InVR(mo))
 			return;
 		let w = mo.player.ReadyWeapon;
-		if ((w is 'Flamethrower2' && flame) || w is 'FlameCannon')
+		let o = mo.player.OffhandWeapon;
+		// 2.0.6c: the off hand's Flamethrower (RSQ_Off_Flamethrower2, a Flamethrower2) too: its flames and its sparks
+		if ((flame && (w is 'Flamethrower2' || o is 'Flamethrower2')) || w is 'FlameCannon'
+			|| (n == 'Shotgunparticles2' && o is 'Flamethrower2'))
 			pend.Push(c);
+	}
+
+	// 2.0.6c: which hand's gun spawned it. A hand holding nothing that throws it is never the one; when both hands may have
+	// (a flamer in each, the FlameCannon in the main hand, or sparks, which BD22's shotguns throw too) the controller its line
+	// runs from decides (RSQ_Muzzle.BornAt, as the muzzle flash and the impacts decide it). True: the off hand.
+	static bool FromOffHand(PlayerPawn mo, Actor c)
+	{
+		let w = mo.player.ReadyWeapon;
+		let o = mo.player.OffhandWeapon;
+		if (!(o is 'Flamethrower2'))
+			return false;
+		bool flame = c.GetClassName() != 'Shotgunparticles2';
+		bool mainToo = !flame || w is 'Flamethrower2' || w is 'FlameCannon';	// sparks: any main gun may throw them (BD22's shotguns)
+		if (!mainToo)
+			return true;
+		bool born, off;
+		[born, off] = RSQ_Muzzle.BornAt(mo, c);
+		return born && off;
 	}
 
 	override void WorldTick()
@@ -72,13 +93,18 @@ class RSA_FlameSpout : EventHandler
 		double vu = cv ? cv.GetFloat() : 34;
 		if (vu <= 0)
 			vu = 34;
-		Vector3 F = RSVR_VRHand.HandDir(mo, 0, 0, ps);
-		Vector3 L = RSVR_VRHand.HandDir(mo, 90, 0, ps);
-		Vector3 U = RSVR_VRHand.HandDir(mo, 0, 90, ps);
-		bool fc = mo.player.ReadyWeapon is 'FlameCannon';
+		// 2.0.6c: an off-hand flamer's flame starts at ITS drawn spout: the same tip point in the off controller's frame
+		// (OffDir: the mirrored left-hand frame the off gun is drawn in, as RSQ_Muzzle.OffWhere uses it)
+		bool offh = FromOffHand(mo, c);
+		if (!offh && c.GetClassName() == 'Shotgunparticles2' && !(mo.player.ReadyWeapon is 'FlameCannon'))
+			return;		// a main-hand flamer's sparks keep BD22's start, as before
+		Vector3 F = offh ? RSVR_VRHand.OffDir(mo, 0, 0, ps) : RSVR_VRHand.HandDir(mo, 0, 0, ps);
+		Vector3 L = offh ? RSVR_VRHand.OffDir(mo, 90, 0, ps) : RSVR_VRHand.HandDir(mo, 90, 0, ps);
+		Vector3 U = offh ? RSVR_VRHand.OffDir(mo, 0, 90, ps) : RSVR_VRHand.HandDir(mo, 0, 90, ps);
+		bool fc = !offh && mo.player.ReadyWeapon is 'FlameCannon';
 		Vector3 w3 = fc ? (F * FCF + L * FCL + U * FCU) * (vu / 100.0) : (F * TIPF + L * TIPL + U * TIPU) * (vu / 100.0);
 		w3.z /= ps;
-		Vector3 tip = RSVR_VRHand.HandPos(mo) + w3;
+		Vector3 tip = (offh ? RSVR_VRHand.OffPos(mo) : RSVR_VRHand.HandPos(mo)) + w3;
 		Vector3 was = c.pos;
 		Vector3 wasVel = c.vel;
 		if (fc && c.GetClassName() != 'Shotgunparticles2')

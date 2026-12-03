@@ -375,18 +375,24 @@ class RSQ_Counters : EventHandler
 	// magazine (RealTick). The rounds it takes are no shots of the main hand's Minigun -- RealTick reads the reserve going
 	// down since its last tic as shots -- so its "last tic" goes down with them.
 	const GUN_MINIGUN = 8;			// GUN[]'s Minigun (a static function cannot read the static array on 17.3)
+	const GUN_FLAMER = 1;			// 2.0.6c: GUN[]'s Flamethrower2
 	static void OffFill(PlayerPawn mo)
 	{
-		Name mn = 'MinigunAmmoOff';
-		Name rn = 'RSQ_MinigunAmmo';
-		Name ln = 'RSQ_Lent_Minigun';
+		OffFillGun(mo, 'MinigunAmmoOff', 'RSQ_MinigunAmmo', 'RSQ_Lent_Minigun', GUN_MINIGUN, 200);
+	}
+
+	// 2.0.6c: the same for any off-hand copy whose gun has a REAL magazine here (the Minigun, the Flamethrower): the copy's
+	// own magazine (mn) tops up from the pouch the two hands share (rn less the rounds lent to the main hand's magazine, ln),
+	// and gun g's "last tic" goes down with the rounds it took, so RealTick never reads them as main-hand shots.
+	static void OffFillGun(PlayerPawn mo, Name mn, Name rn, Name ln, int g, int capDefault)
+	{
 		class<Inventory> mc = mn;
 		class<Inventory> rc = rn;
 		class<Inventory> lc = ln;
 		if (!mo || !mc || !rc || !lc)
 			return;
 		let mag = mo.FindInventory(mc);
-		int cap = mag ? mag.MaxAmount : 200;
+		int cap = mag ? mag.MaxAmount : capDefault;
 		int have = mo.CountInv(mc);
 		int pouch = mo.CountInv(rc) - mo.CountInv(lc);
 		int n = clamp(min(cap - have, pouch), 0, cap);
@@ -397,9 +403,9 @@ class RSQ_Counters : EventHandler
 		let h = RSQ_Counters(EventHandler.Find('RSQ_Counters'));
 		int pn = mo.PlayerNumber();
 		if (h && pn >= 0 && pn < MAXPLAYERS)
-			h.lastRes[pn][GUN_MINIGUN] -= n;
+			h.lastRes[pn][g] -= n;
 		if (RSR.Debug(mo.player))
-			Console.Printf("rsq t%d off-hand Minigun: RELOAD magazine %d -> %d, %d from the pouch", mo.Level.maptime, have, have + n, n);
+			Console.Printf("rsq t%d off-hand %s: RELOAD magazine %d -> %d, %d from the pouch", mo.Level.maptime, mn, have, have + n, n);
 	}
 
 	static bool NonStdOn(PlayerPawn mo)
@@ -483,5 +489,15 @@ class RSQ_OffFillMinigun : RSR_Call
 	override void Called(PlayerPawn mo, RSR_State s)
 	{
 		RSQ_Counters.OffFill(mo);
+	}
+}
+
+// 2.0.6c: the off-hand Flamethrower's Reload gives this (DECORATE.rsqdualfl RSQ_Off_Flamethrower2): its canister, RSQ_GasOff,
+// tops up from the Gas pouch the two hands share (RSQ_Counters.OffFillGun)
+class RSQ_OffFillFlamethrower2 : RSR_Call
+{
+	override void Called(PlayerPawn mo, RSR_State s)
+	{
+		RSQ_Counters.OffFillGun(mo, 'RSQ_GasOff', 'Gas', 'RSQ_Lent_Flamethrower2', RSQ_Counters.GUN_FLAMER, 100);
 	}
 }

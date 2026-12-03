@@ -25,6 +25,8 @@ OptionMenu "RSQ_DualOptions"
 	Option "Railgun", "rsq_dual_railgun", "OnOff"
 	// tip: The minigun can be held in each hand.
 	Option "Minigun", "rsq_dual_minigun", "OnOff"
+	// tip: The flamethrower can be held in each hand, each with its own canister.
+	Option "Flamethrower", "rsq_dual_flamethrower", "OnOff"
 	// tip: The axe can be held in each hand; one axe picked up gives both.
 	Option "Axe", "rsq_dual_axe", "OnOff"
 }

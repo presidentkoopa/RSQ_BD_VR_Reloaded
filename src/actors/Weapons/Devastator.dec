@@ -32,7 +32,17 @@ ACTOR Devastator : BrutalWeapon// 7458
 		"####" "#" 0 A_TakeInventory("RSR_Go", 1)
 		"####" "#" 0 A_GiveInventory("RSR_Start", 1)
 		"####" "#" 0 A_JumpIfInventory("RSR_Go", 1, "RSR_Out")
-		Goto Ready	// RSR_Stock: BD22 has no reload for this gun
+		Goto RSQ_StockFill	// 2.0.6c (was Goto Ready: a refused hand reload went back to Ready, whose empty guard sent it straight
+					// back here until the engine killed the gun's layer, "Infinite state loop": it never reloaded)
+	RSQ_StockFill:	// 2.0.6c: the hand reload cannot take it (a gun or an RSQ item in the off hand): the magazine tops up from the
+			// pouch by itself, at the hand reload's own sounds (zscript/rsq/counters.zs RealTick: RSQ_Fill_Devastator), as the Minigun since 2.0.5e
+		"####" "#" 0 A_PlaySound("rsr/canout", 5)
+		"####" "#" 10 A_WeaponReady(WRF_NOFIRE | WRF_NOBOB)
+		"####" "#" 0 A_TakeInventory("RSQ_NoMag_Devastator", 1)
+		"####" "#" 0 A_GiveInventory("RSQ_Fill_Devastator", 1)
+		"####" "#" 0 A_PlaySound("rsr/canin", 5)
+		"####" "#" 8 A_WeaponReady(WRF_NOFIRE | WRF_NOBOB)
+		Goto Ready
 	RSR_Out:
 		"####" "#" 0 A_TakeInventory("RSR_Go", 1)
 		"####" "#" 0 A_JumpIfInventory("RSQ_NoMag_Devastator", 1, "RSR_Wait")	// already out
