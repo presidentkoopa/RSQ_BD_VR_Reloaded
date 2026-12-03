@@ -14,6 +14,19 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_2.0.5l.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 2.0.6d** (12-03; *rig only*). **Performance: the True Bullets dots and puffs are no longer actors**
+  (owner 12-03: "optimize the HELL out of it"). In a 100-monster fight with the rifle firing, the Dakka dots were the
+  biggest spawner in the game (179-214 a second, a third of every spawn) and the impact puff 17 more, each an actor run
+  through every loaded mod's spawn hook and ticked as an actor. They are now drawn by VisualThinkers
+  (`shotfx.zs` `RSQ_DakkaDotVT`, `RSQ_DakkaPuffVT`), which the engine draws by the same sprite path, billboard, light and
+  render style. *Rig: recorded tic by tic against the actors from three points in a tic (an event handler, a thinker
+  before the actors' list, one after it): scale, alpha, style, frame and full-bright identical on every frame, 0
+  mismatches. Fight (`P_gore` / `P_gore_new`, with RSQ Gore): every spawn 665 -> 489 a second, the dots and puffs 196 ->
+  0, their think time 0.027 -> 0.018 ms a tic.* Found while recording: the dot's own Spawn-state action never ran (an
+  actor's first state action is not called by `Actor.Spawn`), so Dakka's per-dot brightness (`a0`) never showed: every
+  dot has always been drawn at 0.4, 0.3, 0.2, 0.1. Kept exactly so; making `a0` show would brighten the near end of each
+  tracer (up to 0.5), an owner's call. The sparks stay actors (they bounce off the map); the weapon sets' copies of
+  `shotfx.zs` (WoS, GNRC) are older forks and are not changed here.
 - **What's new in 2.0.6c** (12-03; *rig only, not headset-confirmed*; built on 3.0rc, whose pk3 is this source's build
   byte for byte). **The Flamethrower in the off hand, and its reload** (owner 12-03: "doesn't behave correctly in the
   offhand and doesn't seem to ever want to reload"):
