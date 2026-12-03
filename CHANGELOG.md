@@ -14,6 +14,16 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_2.0.5l.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 2.0.6e** (12-03; *rig only*). **Performance: three spawn hooks check the class first.** The series'
+  spawn-hook pass (RSQ UBQ Series `TestRig/proftool/README.md`, "Spawn hooks, 2026-12-03") measured this pack's own hooks
+  at about 4 us a spawn between them, most of it settings read by name on every spawn before the class was looked at.
+  `RSQ_NoSniper.CheckReplacement` now leaves after one map read unless the class is one it acts on (its lists, the six
+  spawners, NukeLauncher); `RSQ_Roster.CheckReplacement` leaves unless the class is MG42 or PistolSpawner;
+  `RSQ_Ballistics.WorldThingSpawned` tests for a player's missile before reading `rsq_ballistics`. Every branch that acts
+  is unchanged, so the same classes are decided the same way. *Rig: compile clean; MAP15 after give all, defaults and
+  with Extra Weapons + Machinegun Replaces MG42 on: the same weapons in the world and in hand as the previous build
+  (the only differences are monster drops and kill counters, which differ between two runs of the previous build too).*
+  The release pk3 in `pk3/` is now this build (it replaces 3.0rc, which was this source before 2.0.6c).
 - **What's new in 2.0.6d** (12-03; *rig only*). **Performance: the True Bullets dots and puffs are no longer actors**
   (owner 12-03: "optimize the HELL out of it"). In a 100-monster fight with the rifle firing, the Dakka dots were the
   biggest spawner in the game (179-214 a second, a third of every spawn) and the impact puff 17 more, each an actor run

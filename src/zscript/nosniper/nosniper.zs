@@ -53,10 +53,28 @@ class RSQ_NoSniper : EventHandler
 	class<Actor> Find(Name n) { return FindS(n); }
 	static class<Actor> FindS(Name n) { class<Actor> c = n; return c; }
 
+	// 2.0.6e (performance): every class name the hook below can act on (extra[], gone[], the spawners and NukeLauncher),
+	// built once. Any other spawn leaves after one map read instead of the setting read by name and the loops over the
+	// lists (1.8-2.3 us a spawn on the rig). The branches below are unchanged, so a listed class is decided as before.
+	transient Map<Name, int> acts;
+	transient bool actsBuilt;
+
+	void BuildActs()
+	{
+		actsBuilt = true;
+		for (int i = 0; i < extra.Size(); i++) acts.Insert(extra[i], 1);
+		for (int i = 0; i < gone.Size(); i++) acts.Insert(gone[i], 1);
+		static const Name more[] = { 'MP40Spawner', 'MG42Spawner', 'DevastatorSpawner', 'HMLSpawner', 'FlameCannonSpawner',
+			'ILSpawner', 'NukeLauncher' };
+		for (int i = 0; i < more.Size(); i++) acts.Insert(more[i], 1);
+	}
+
 	override void CheckReplacement(ReplaceEvent e)
 	{
 		if (!e.Replacee) return;
 		Name n = e.Replacee.GetClassName();
+		if (!actsBuilt) BuildActs();
+		if (!acts.CheckKey(n)) return;
 		// extras allowed: the gun itself is never replaced (give all skips a replaced weapon, and
 		// BD22's own spawners replace two of them), so the cheats hand out the real thing
 		if (ExtraOn() && IsExtra(n))

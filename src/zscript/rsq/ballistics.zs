@@ -54,10 +54,12 @@ class RSQ_Ballistics : EventHandler
 
 	override void WorldThingSpawned(WorldEvent e)
 	{
-		if (!On())
-			return;
+		// 2.0.6e (performance): the missile test before the setting. Both are plain reads and the setting is read by name
+		// (~1 us on the rig); most spawns are not a player's missile, so they now leave on flags alone. Same answer.
 		let a = e.Thing;
 		if (!a || !a.bMISSILE || a.bNOINTERACTION || !a.target || !a.target.player)
+			return;
+		if (!On())
 			return;
 		if (liveTracers >= CapTracers() || a.GetMissileDamage(0, 1) <= 0)
 			return;

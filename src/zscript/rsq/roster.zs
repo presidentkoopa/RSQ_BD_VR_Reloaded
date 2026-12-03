@@ -57,6 +57,9 @@ class RSQ_Roster : EventHandler
 	{
 		if (!e.Replacee) return;
 		Name n = e.Replacee.GetClassName();
+		// 2.0.6e (performance): only these two classes are ever replaced here; every other spawn leaves before the two
+		// settings are read by name (~1 us each on the rig). Same answer.
+		if (n != 'MG42' && n != 'PistolSpawner') return;
 		let mg = CVar.FindCVar('rsq_mg_replaces_mg42');
 		if (mg && mg.GetInt() != 0 && n == 'MG42')
 			e.Replacement = 'Machinegun';
