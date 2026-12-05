@@ -14,7 +14,7 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_2.0.5l.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
-- **What's new in 2.0.6f** (12-05; *rig only*). **The Reload Gesture works, and you no longer shoot yourself.** Owner
+- **What's new in 3.0.4.2** (12-05; *rig only*; built as 2.0.6f, renamed by the owner). **The Reload Gesture works, and you no longer shoot yourself.** Owner
   2026-12-05: "why do we shoot ourselves when we point down to shoot to reload ... does not work in bd22 at all". (1) The
   House of the Dead gesture's gate (`RSQ_HotdGate`) was given with GiveInventory, which cannot give a CustomInventory with no
   Pickup / Use state: the gate never existed, so pointing down and pulling the trigger always fired. It is spawned and

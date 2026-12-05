@@ -222,7 +222,7 @@ class RSQ_Flick : EventHandler
 		let g = mo.FindInventory('RSQ_HotdGate');
 		if (!g)
 		{
-			// 2.0.6f (owner 2026-12-05: "does not work in bd22 at all"): a CustomInventory with no Pickup / Use state cannot be
+			// 3.0.4.2 (owner 2026-12-05: "does not work in bd22 at all"): a CustomInventory with no Pickup / Use state cannot be
 			// given by GiveInventory, so the gate never existed and the gesture never stopped a shot. Spawned and attached instead
 			let gi = Inventory(Actor.Spawn('RSQ_HotdGate'));
 			if (gi)

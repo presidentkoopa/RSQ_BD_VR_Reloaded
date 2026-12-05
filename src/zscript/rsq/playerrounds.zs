@@ -143,7 +143,7 @@ class RSQ_PlayerRound : Actor
 			SetOrigin(pos + dir * back, false);
 			rangeLeft -= back;
 			RSQ_PlayerRounds.SetDelivering(true);
-			bool shootable = src.bShootable;	// 2.0.6f (owner 2026-12-05): from inside the shooter's own box (a gun pointed
+			bool shootable = src.bShootable;	// 3.0.4.2 (owner 2026-12-05): from inside the shooter's own box (a gun pointed
 			src.bShootable = false;			// down) this hitscan hit him: he is not shootable for this one LineAttack
 			LineAttack(shotAngle, max(rangeLeft, 4.0), shotPitch, dmg, dmgType, puffType,
 				laf | LAF_ABSPOSITION | LAF_TARGETISSOURCE, null, pos.z, pos.x, pos.y);
@@ -381,7 +381,7 @@ class RSQ_PiercingRound : RSQ_PlayerRound
 		double back = max(0.0, dist - 2.0);
 		Vector3 from = p + dir * back;
 		RSQ_PlayerRounds.SetDelivering(true);
-		bool shootable = src.bShootable;	// 2.0.6f (owner 2026-12-05): the shooter is not shootable for his own round's hit
+		bool shootable = src.bShootable;	// 3.0.4.2 (owner 2026-12-05): the shooter is not shootable for his own round's hit
 		src.bShootable = false;
 		LineAttack(shotAngle, 6.0, shotPitch, damage, dmgType, puffType,
 			LAF_ABSPOSITION | LAF_TARGETISSOURCE, null, from.z, from.x, from.y);
