@@ -14,6 +14,16 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_2.0.5l.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 2.0.6f** (12-05; *rig only*). **The Reload Gesture works, and you no longer shoot yourself.** Owner
+  2026-12-05: "why do we shoot ourselves when we point down to shoot to reload ... does not work in bd22 at all". (1) The
+  House of the Dead gesture's gate (`RSQ_HotdGate`) was given with GiveInventory, which cannot give a CustomInventory with no
+  Pickup / Use state: the gate never existed, so pointing down and pulling the trigger always fired. It is spawned and
+  attached now (`rsq/flick.zs` GateLayer), as the weapon sets have done since their 0.9. (2) A True Bullets round delivered
+  its hit from 2 units short of what it found; pointed down that spot is inside your own box, and the hitscan from there hit
+  you. The shooter is unshootable for that one LineAttack (`rsq/playerrounds.zs` Arrive / Hit). Rig, same script on
+  2.0.6e and 2.0.6f, Rifle in each hand: main gun pointed down fired / reloads; off gun fired and hurt you / reloads;
+  a shot straight down hurt you (14, twice) / no damage. Still open: the off-hand Rifle lets one round out on the tic it
+  reloads (no damage).
 - **What's new in 2.0.6e** (12-03; *rig only*). **Performance: three spawn hooks check the class first.** The series'
   spawn-hook pass (RSQ UBQ Series `TestRig/proftool/README.md`, "Spawn hooks, 2026-12-03") measured this pack's own hooks
   at about 4 us a spawn between them, most of it settings read by name on every spawn before the class was looked at.
