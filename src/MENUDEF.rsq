@@ -95,6 +95,10 @@ OptionMenu "RSQ_Options"
 	StaticText "Combat", 1
 	// tip: Shots fly as real rounds; Off uses Brutal Doom's instant hitscan and tracers.
 	Option "True Bullets", "sv_rsq_true_bullets", "OnOff"
+	// tip: Gap between a bullet's trail dots. 12 is the full trail; higher draws fewer dots (lighter on Quest).
+	Slider "Bullet Dot Spacing", "sv_rsq_tb_spacing", 12, 48, 4, 0
+	// tip: Most trail dots on screen at once. 600 is the full amount; lower is lighter on Quest in big fights.
+	Slider "Bullet Dot Limit", "sv_rsq_tb_maxdots", 100, 600, 50, 0
 	// tip: How much bullets drop and drift; Stock is Brutal Doom's own.
 	Option "Ballistics", "rsq_ballistics", "RSQ_Ballistics"
 	// tip: Throw grenades with your hand.

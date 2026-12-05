@@ -14,6 +14,15 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_2.0.5l.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 3.0.4.3** (12-05; *rig only*). **True Bullets put back as they were before any optimisation, no second
+  bullet, and two sliders.** Owner 2026-12-05: "undo all the optimize shit for bullets", "why do we fire a second
+  projectile". (1) `rsq/shotfx.zs` is the 2026-11-26 file again: 2.0.6d's VisualThinker dots and puffs (still in 3.0.4.2:
+  dots off to the sides, lines of bullets with a second gun out) and 11-27's lookup changes are gone; every dot, puff and
+  spark is an ordinary actor. (2) With True Bullets on, BD22's own `DecorativeTracer` (a small tracer most guns fire beside
+  each shot, lower and at its own random angle) is swapped at spawn for an empty actor, so it never draws; True Bullets Off
+  keeps it. Rig: 11-15 tracers per burst before, 0 after (Rifle, Minigun, SSG, Shotgun); kept with it off. (3) Bullet Dot
+  Spacing (12-48) and Bullet Dot Limit (100-600) under True Bullets; the defaults (12, 600) draw exactly what came before.
+  Spacing 12 / 24 / 48 drew 485 / 298 / 150 dots on the same burst. Kept: 3.0.4.2's gesture gate and self-hit fix.
 - **What's new in 3.0.4.2** (12-05; *rig only*; built as 2.0.6f, renamed by the owner). **The Reload Gesture works, and you no longer shoot yourself.** Owner
   2026-12-05: "why do we shoot ourselves when we point down to shoot to reload ... does not work in bd22 at all". (1) The
   House of the Dead gesture's gate (`RSQ_HotdGate`) was given with GiveInventory, which cannot give a CustomInventory with no

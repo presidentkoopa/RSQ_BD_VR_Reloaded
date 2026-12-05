@@ -33,3 +33,5 @@ server float sv_rsq_twohand_spread = 0.5;
 // Shotguns too: off = a shotgun's pellet pattern stays BD22's when two-handed (a pattern is the choke, not
 // the shooter's wobble: the shotgun stays a shotgun); on = it tightens like everything else.
 server bool sv_rsq_twohand_shotguns = false;
+server float sv_rsq_tb_spacing = 12.0;	// 2.0.6i True Bullets dot spacing (12 = as before)
+server int sv_rsq_tb_maxdots = 600;	// 2.0.6i True Bullets dot limit (600 = as before)
