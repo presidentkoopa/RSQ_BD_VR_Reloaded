@@ -11,9 +11,17 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 
 ## Builds, 2.0.2a to now
 
-Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.4.5.pk3`. Builds marked
+Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.0.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 3.0.5.0** (12-07; *rig only*). **LegenDoom mode, all of it.** Every gun carries its own legendary (no
+  shared slot). The Boss kiosk offers three different guns you carry, each with its own legendary; buy one and it closes; it
+  never gives a weapon. All 180 LegenDoom effects checked on BD22 VR's guns (`src/zscript/rsld/EFFECTS_STATUS.md`): 128
+  worked, 30 fixed, 18 retooled for VR, 2 partial, 2 stripped. Plasmatic now works on the Grenade Launcher and the
+  Devastator; Choked no longer crashes the Assault Shotgun or the shotgun Revolver; seven bullet effects work on rockets,
+  plasma, the BFG, fists and the chainsaw; the flame guns, the VR axe and Dragonslayer take their slot's effects. New BD22 VR
+  effects: Harvesting (Rare) and Flipping (Epic, VR only); Tethering cut. Weapon and LD settings survive a savegame load.
+  Release check: loads to MAP01 with and without LegenDoom 3.0, the same log as 3.0.4.5.
 - **What's new in 3.0.4.5** (12-07; *rig only*). **Casings with RSQ Optimization loaded.** Owner 2026-12-07 code triage:
   RSQ Optimization's CheckReplacement swaps BD22's casings for its own copies (`PistolCasing` -> `RSQGO_G_PistolCasing`,
   `EmptyBrass`, `ShotgunCasing`, `MGLinks` likewise), and `rsq/casings.zs` (the WorldThingSpawned filter, `Size()`) and
