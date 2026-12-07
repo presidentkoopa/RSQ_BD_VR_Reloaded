@@ -1241,11 +1241,11 @@ class RSLD_Handler : EventHandler
 	}
 
 	// record i into LegenDoom's slot place (its tokens, as LegenDoom's own pickup gives them, and its Upgrading state)
-	void Project(PlayerPawn p, int s, int i)
+	void Project(PlayerPawn p, int s, int i, bool capture = true)
 	{
 		let b = RSLD_GunBind.Get(p, true);
 		if (!b || i < 0 || i >= b.lgGun.Size()) return;
-		Capture(p, s);
+		if (capture) Capture(p, s);
 		ClearSlotTokens(p, s);
 		b.gun[s] = b.lgGun[i];
 		string sn = RSLD_Data.Slots[s], eff = b.lgEff[i];
@@ -1340,10 +1340,9 @@ class RSLD_Handler : EventHandler
 			RefreshSlots(p.PlayerNumber(), p);
 			return;
 		}
-		if (b.gun[s] == base) Capture(p, s);
+		Capture(p, s);	// the gun mirrored there now keeps its Upgrading state (before this gun's record is written)
 		int i = b.Add(base, s, rar, eff, lvl, mtr);
-		b.gun[s] = 'None';	// written again by Project
-		Project(p, s, i);
+		Project(p, s, i, false);
 		holdSlot[p.PlayerNumber() * 9 + s] = level.maptime + hold;
 	}
 
@@ -1656,13 +1655,19 @@ class RSLD_ClassMemo : Service
 }
 
 // RSQ Wheel's LegenDoom reader asks for "RSLDP_Service" by name (docs/WHEEL_LEGENDARY_PROPOSAL.md): the name stays.
-//   GetString[UI|Data]("ld_prefix", "<weapon class>")  -> "LDShotgun" (the token prefix for that gun), "" if none
+//   GetString[UI|Data]("ld_prefix", "<weapon class>")  -> "LDShotgun" (the token prefix to read that gun's legendary from),
+//        "" when that gun's own legendary is not the one in LegenDoom's slot place now. 2026-12-07 (owner: "no shared
+//        bullshit"): before, every gun of a slot answered the slot's prefix, so the Wheel and GunBonsai showed one gun's
+//        legendary on all of its slot's guns. Now only the gun LegenDoom's place mirrors answers (the gun in hand); a gun
+//        with no legendary of its own answers "" (shown plain). The local player's (a HUD's question).
+//   GetString[UI|Data]("ld_legend", "<weapon class>")  -> "<rarity 0-3>|<effect>|<Upgrading level>" of that gun's own
+//        legendary for the local player, "" for none: every gun's own, in hand or not (RSLD_Legend for play code)
 class RSLDP_Service : Service
 {
 	// Prefix's answers by the class name asked (performance, 2026-11-27): GunBonsai's HUD asks for each hand's gun every
 	// frame (GetStringUI) and RSQ Wheel when it reads a gun (GetStringData); with LegenDoom loaded each ask split up to 60
-	// Family rows. The answer depends only on the name, the Family table and whether LegenDoom is loaded, none of which
-	// changes in a session, so it is worked out once per name.
+	// Family rows. The slot prefix depends only on the name, so it is worked out once per name; whose legendary the slot
+	// holds is read each time (two lookups).
 	private Map<String, String> knownPrefix;
 	clearscope string Known(string weaponClass)
 	{
@@ -1684,12 +1689,42 @@ class RSLDP_Service : Service
 		}
 		return "";
 	}
-	override String GetString(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
-	{ return request ~== "ld_prefix" ? Known(stringArg) : ""; }
-	override String GetStringUI(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
-	{ return request ~== "ld_prefix" ? Known(stringArg) : ""; }
-	override String GetStringData(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
-	{ return request ~== "ld_prefix" ? Known(stringArg) : ""; }
+
+	clearscope static Actor Me() { return (consoleplayer >= 0 && consoleplayer < MAXPLAYERS && playeringame[consoleplayer]) ? players[consoleplayer].mo : null; }
+
+	// the prefix only for the gun whose own legendary LegenDoom's slot place holds now
+	clearscope string Mirrored(string weaponClass)
+	{
+		string p = Known(weaponClass);
+		if (p == "") return "";
+		let me = Me();
+		let b = me ? RSLD_GunBind(me.FindInventory("RSLD_GunBind")) : null;
+		if (!b) return p;	// nothing of ours yet: LegenDoom's own tokens, as before
+		int s = RSLD_Legend.Slot(weaponClass);
+		if (s < 0) return "";
+		Name g = b.gun[s];
+		if (g == 'None') return b.Find(weaponClass) >= 0 ? p : "";
+		return RSLD_Data.BaseGun(weaponClass) == g ? p : "";
+	}
+
+	clearscope string Legend(string weaponClass)
+	{
+		let me = Me();
+		let b = me ? RSLD_GunBind(me.FindInventory("RSLD_GunBind")) : null;
+		int i = b ? b.Find(weaponClass) : -1;
+		if (i < 0) return "";
+		return String.Format("%d|%s|%d", b.lgRar[i], b.lgEff[i], i < b.lgLvl.Size() ? b.lgLvl[i] : 0);
+	}
+
+	clearscope string Answer(string request, string arg)
+	{
+		if (request ~== "ld_prefix") return Mirrored(arg);
+		if (request ~== "ld_legend") return Legend(arg);
+		return "";
+	}
+	override String GetString(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return Answer(request, stringArg); }
+	override String GetStringUI(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return Answer(request, stringArg); }
+	override String GetStringData(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return Answer(request, stringArg); }
 }
 
 // rig probe (round 4): a hostile target that stays put: never walks (speed 0), never attacks (back to its Spawn state
