@@ -195,6 +195,9 @@ class RSLD_Fx_ColdBlooded : RSLD_G7Effect
 // reach (the hand to the bar's tip), along the bar (RSLD_G7.SawReach).
 class RSLD_Fx_Extended : RSLD_G7Effect
 {
+	// lane L2 2026-12-07: a flame gun of the Chainsaw slot throws its flames farther (l2_flame.zs)
+	override void OnMissile(RSLD_Shot s, Actor m) { if (RSLD_L2Flame.Flame(s)) RSLD_L2Flame.Farther(s, m, Num("cs_range") / max(1, RSLD.Num("Base", "cs_range"))); }
+
 	override void WhileHeld(RSLD_Held c)
 	{
 		RSLD_G7.NoTurn(c);
@@ -284,7 +287,12 @@ class RSLD_Fx_Facekicking : RSLD_G7Effect
 	}
 	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h)
 	{
-		if (Fist(s) && StrikeHit(h) && s.i1 > 0) h.setDamage = s.i1;
+		if (!Fist(s) || !StrikeHit(h) || s.i1 <= 0) return;
+		// lane L2 2026-12-07: the axe / Dragonslayer blade (a Fists-slot gun, handler.zs IsStrike) is far stronger than a
+		// punch: LegenDoom's kick in place of its damage cut it to 20 (rig re2: the sword's 600 a hit -> 60). On a blade
+		// the kick is LegenDoom's ratio instead: kick over its punch's mean (2 x random(1,10) = 11, Fist.dec:225)
+		if (RSLD_L2.Blade(h.inflictor)) { h.mult *= s.i1 / (RSLD.Num("Base", "fi_dmg") * 5.5); return; }
+		h.setDamage = s.i1;
 	}
 }
 
@@ -524,16 +532,19 @@ class RSLD_Fx_Lacerating : RSLD_G7Effect
 {
 	int count[MAXPLAYERS], last[MAXPLAYERS];
 
+	// lane L2 2026-12-07: the flame guns of the Chainsaw slot ramp the same way on what they keep burning (l2_flame.zs)
+	static bool Cuts(RSLD_Shot s, RSLD_Hit h) { return (Saw(s) && h.target && h.target.bISMONSTER) || RSLD_L2Flame.FlameHit(s, h); }
+
 	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h)
 	{
-		if (!Saw(s) || !h.target || !h.target.bISMONSTER) return;
+		if (!Cuts(s, h)) return;
 		double div = max(1, Num("div"));
 		h.mult *= (count[s.pn] + Num("add")) / div;
 	}
 
 	override void OnHit(RSLD_Shot s, RSLD_Hit h)
 	{
-		if (!Saw(s) || !h.target || !h.target.bISMONSTER) return;
+		if (!Cuts(s, h)) return;
 		int pn = s.pn;
 		if (level.maptime - last[pn] <= Num("timer")) count[pn] = min(count[pn] + 1, int(Num("max")));
 		else count[pn] = 1;
@@ -552,6 +563,9 @@ class RSLD_Fx_Lacerating : RSLD_G7Effect
 // up to LegenDoom's 512 units from the hand (RSLD_G7.SawReach).
 class RSLD_Fx_Imaginary : RSLD_G7Effect
 {
+	// lane L2 2026-12-07: a flame gun of the Chainsaw slot starts its flames at what it points at (l2_flame.zs)
+	override void OnMissile(RSLD_Shot s, Actor m) { if (RSLD_L2Flame.Flame(s)) RSLD_L2Flame.Mind(s, m, Num("range")); }
+
 	override void WhileHeld(RSLD_Held c)
 	{
 		RSLD_G7.NoTurn(c);

@@ -11,7 +11,10 @@ class RSLD_G2_Choked
 	Array<int> px, py;
 
 	void Add(String k, Array<int> xs, Array<int> ys) { key.Push(k); first.Push(px.Size()); count.Push(xs.Size()); px.Append(xs); py.Append(ys); }
-	int Find(String k, int n) { return key.Find(String.Format("%s|%d", k, n)); }
+	// -1 when there is no pattern for that count. Lane L2 2026-12-07: Array.Find answers Size() when it finds nothing, not
+	// -1, so a shotgun with no pattern (2.0.5o's Assault Shotgun / Revolver in the Shotgun slot: no fire sequence, 0
+	// pattern pellets) read count[Size()]: VM abort "array access out of bounds" on the first shot (rig alt_1)
+	int Find(String k, int n) { int i = key.Find(String.Format("%s|%d", k, n)); return i < key.Size() ? i : -1; }
 
 	void Fill()
 	{

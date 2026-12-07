@@ -50,7 +50,7 @@ class RSLD_Fx_TwinShot : RSLD_G2_Effect
 	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_TWIN, name); }
 	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h)
 	{
-		if (RSLD_L2G2.StrikeHit(s, h)) { h.mult *= 2; return; }
+		if (RSLD_L2G2.StrikeHit(s, h) || RSLD_L2Flame.FlameHit(s, h)) { h.mult *= 2; return; }	// flames too (l2_flame.zs)
 		RSLD_L2G2.Forward(s, h);
 	}
 	override bool OnPellet(RSLD_Shot s, RSLD_Pellet p)
@@ -78,7 +78,11 @@ class RSLD_Fx_TripleThreat : RSLD_G2_Effect
 {
 	// lane L2 2026-12-07 (l2_g2x.zs): two more projectiles at +-15; a VR punch / saw cut also hits at +-15 deg at
 	// LegenDoom's reach (Fist.dec:1471 range 64, Chainsaw.dec:1386 range 65 with +-2.8125 jitter)
-	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_TRIPLE, name); }
+	override void OnMissile(RSLD_Shot s, Actor m)
+	{
+		if (RSLD_L2Flame.Flame(s)) { RSLD_L2Flame.Triple(s, m, Num("offset")); return; }	// a flame gun (l2_flame.zs)
+		RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_TRIPLE, name);
+	}
 	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h) { RSLD_L2G2.Forward(s, h); }
 	override void OnMelee(RSLD_Shot s, Actor strike)
 	{
@@ -226,7 +230,10 @@ class RSLD_Fx_Slug : RSLD_G2_Effect
 		let cv = CVar.FindCVar('rsld_slug_primary');
 		if (cv && !cv.GetBool()) return false;
 		string sq = SeqName(s);
-		if (sq != "pump" && sq != "ssg") return false;	// primary fire only (Q12)
+		// primary fire only (Q12). Lane L2 2026-12-07: the Assault Shotgun and the shotgun Revolver (the Shotgun slot's
+		// guns since 2.0.5o, their sequences in ld_g2_spread.zs) fire one slug as the pump does
+		if (sq == "assault" || sq == "shotvolver") sq = "pump";
+		if (sq != "pump" && sq != "ssg") return false;
 		if (s.b1) return true;							// the slug already went: the rest of the buckshot does not
 		s.b1 = true;
 		int pellets = PatternPellets(s);
@@ -343,8 +350,16 @@ class RSLD_Fx_Explosive : RSLD_G2_Effect
 	// where it lands (LDRareExplosiveFistPuff / LDExplosiveChainsawPuff: LDExplosiveBulletPuff's 15/64)
 	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_EXPLOSIVE, name); }
 	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h) { RSLD_L2G2.Forward(s, h); }
+	int flameT[MAXPLAYERS];
 	override void OnHit(RSLD_Shot s, RSLD_Hit h)
 	{
+		if (RSLD_L2Flame.FlameHit(s, h))
+		{	// a flame gun of the Chainsaw slot (l2_flame.zs): a blast on what burns, as a saw puff, GAP tics apart
+			if (level.maptime < flameT[s.pn]) return;
+			flameT[s.pn] = level.maptime + RSLD_L2Flame.GAP;
+			RSLD_L2G2.Boom(s, h.target.pos + (0, 0, h.target.Height * 0.5), false);
+			return;
+		}
 		if (!RSLD_L2G2.StrikeHit(s, h)) return;
 		if (s.slot == 1 && level.maptime < s.i1) return;	// the saw cuts every other tic: one blast a cut
 		s.i1 = level.maptime + 1;
@@ -638,8 +653,18 @@ class RSLD_Fx_Blastwave : RSLD_G2_Effect
 {
 	// lane L2 2026-12-07 (l2_g2x.zs): LegenDoom's rocket / plasma / BFG blastwave from the muzzle with every shot; its
 	// knife / saw blastwave where a VR punch or saw cut lands
+	int flameT[MAXPLAYERS];
 	override void OnMissile(RSLD_Shot s, Actor m)
 	{
+		if (RSLD_L2Flame.Flame(s) && !s.b1 && s.mo && RSLD_L2Flame.Own(m) && level.maptime >= flameT[s.pn])
+		{	// a flame gun of the Chainsaw slot (l2_flame.zs): the saw's blastwave from the muzzle, GAP tics apart
+			s.b1 = true;
+			flameT[s.pn] = level.maptime + RSLD_L2Flame.GAP;
+			Vector3 at; double a, pt;
+			[at, a, pt] = RSLD_G2.Muzzle(s.mo, s.hand, s.mo.angle, s.mo.pitch);
+			RSLD_L2G2.Blastwave(s, at, a, pt, true);
+			return;
+		}
 		if (s.b1 || RSLD_G3.Kind(m) == RSLD_G3.K_NONE || !s.mo) return;
 		s.b1 = true;
 		Vector3 at; double a, pt;

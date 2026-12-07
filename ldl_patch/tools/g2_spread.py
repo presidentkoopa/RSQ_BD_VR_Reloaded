@@ -29,6 +29,11 @@ SEQS = [
 	('minigun',    'MiniGun',        'Minigun.dec',        'Hold:',             1, -1),
 	('rifle',      'Rifle',          'Rifle.dec',          'ResumeFireFrame:',  1, 0),
 	('rifle_aim',  'Rifle',          'Rifle.dec',          'Fire2:',            1, 1),
+	# lane L2 2026-12-07: the Shotgun slot's other guns since 2.0.5o (data.zs Family): without a sequence Choked found no
+	# pattern (and crashed: ld_g2_choked.zs Find), Slug no volley, the added pellets no spread of their own
+	('assault',    'AssaultShotgun', 'AssaultShotgun.dec', 'ResumeFireFrame:',  0, 0),
+	('assault_aim', 'AssaultShotgun', 'AssaultShotgun.dec', 'Fire2:',           0, 1),
+	('shotvolver', 'Revolver',       'Revolver.dec',       'ResumeFireFrame:',  0, -1),
 ]
 
 NUM = r'-?[\d.]+'

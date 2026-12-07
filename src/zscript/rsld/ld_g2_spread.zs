@@ -19,29 +19,39 @@ class RSLD_G2_Spread
 
 	void Fill()
 	{
-		AddSeq("pump", "Shot_Gun", 13, 0, -1);	// Shotgun.dec:479
-		AddSeq("pump_slug", "Shot_Gun", 150, 0, -1);	// Shotgun.dec:709
-		AddSeq("ssg", "SSG", 40, 300, -1);	// SSG.dec:242
-		AddSeq("ssg_one", "SSG", 13, 0, -1);	// SSG.dec:328
-		AddSeq("pistol", "BrutalPistol", 14, 0, -1);	// Pistol.dec:341
-		AddSeq("revolver", "BrutalRevolver", 100, 0, -1);	// BrutalRevolver.dec:136
-		AddSeq("minigun", "MiniGun", 20, 0, -1);	// Minigun.dec:293
-		AddSeq("rifle", "Rifle", 20, 0, 0);	// Rifle.dec:344
-		AddSeq("rifle_aim", "Rifle", 20, 0, 1);	// Rifle.dec:391
-		AddVolley("pump", 4, 5, 1, 3, 2.5, 13, 0, false);	// Shotgun.dec:479
-		AddVolley("pump", 5, 2.5, 2.5, 3, 2.5, 13, 0, false);	// Shotgun.dec:480
-		AddVolley("pump", 5, 6, 3, 3, 2.5, 13, 0, true);	// Shotgun.dec:482
-		AddVolley("pump_slug", 1, 0, 0, 0, 0, 150, 0, false);	// Shotgun.dec:709
-		AddVolley("ssg", 1, 0, 0, 0, 0, 40, 300, false);	// SSG.dec:242
-		AddVolley("ssg", 9, 10, 1, 10, 1, 13, 0, false);	// SSG.dec:248
-		AddVolley("ssg", 9, 6, 3, 6, 3, 13, 0, false);	// SSG.dec:249
-		AddVolley("ssg", 10, 11, 3, 11, 3, 13, 0, true);	// SSG.dec:251
-		AddVolley("ssg_one", 9, 5, 3, 5, 3, 13, 0, false);	// SSG.dec:328
-		AddVolley("ssg_one", 5, 6, 3, 6, 3, 13, 0, true);	// SSG.dec:338
-		AddVolley("pistol", 1, 1, 1, 1, 1, 14, 0, false);	// Pistol.dec:341
-		AddVolley("revolver", 1, 1, 1, 1, 1, 100, 0, false);	// BrutalRevolver.dec:136
-		AddVolley("minigun", 1, 3, 2, 3, 2, 20, 0, false);	// Minigun.dec:293
-		AddVolley("rifle", 1, 1, 1, 1, 1, 20, 0, false);	// Rifle.dec:344
-		AddVolley("rifle_aim", 1, 0.2, 0.2, 0.2, 0.2, 20, 0, false);	// Rifle.dec:391
+		AddSeq("pump", "Shot_Gun", 13, 0, -1);	// Shotgun.dec:483
+		AddSeq("pump_slug", "Shot_Gun", 150, 0, -1);	// Shotgun.dec:713
+		AddSeq("ssg", "SSG", 40, 300, -1);	// SSG.dec:246
+		AddSeq("ssg_one", "SSG", 13, 0, -1);	// SSG.dec:332
+		AddSeq("pistol", "BrutalPistol", 14, 0, -1);	// Pistol.dec:345
+		AddSeq("revolver", "BrutalRevolver", 100, 0, -1);	// BrutalRevolver.dec:140
+		AddSeq("minigun", "MiniGun", 20, 0, -1);	// Minigun.dec:308
+		AddSeq("rifle", "Rifle", 20, 0, 0);	// Rifle.dec:348
+		AddSeq("rifle_aim", "Rifle", 20, 0, 1);	// Rifle.dec:395
+		AddSeq("assault", "AssaultShotgun", 11, 0, 0);	// AssaultShotgun.dec:273
+		AddSeq("assault_aim", "AssaultShotgun", 11, 0, 1);	// AssaultShotgun.dec:325
+		AddSeq("shotvolver", "Revolver", 22, 0, -1);	// Revolver.dec:268
+		AddVolley("pump", 4, 5, 1, 3, 2.5, 13, 0, false);	// Shotgun.dec:483
+		AddVolley("pump", 5, 2.5, 2.5, 3, 2.5, 13, 0, false);	// Shotgun.dec:484
+		AddVolley("pump", 5, 6, 3, 3, 2.5, 13, 0, true);	// Shotgun.dec:486
+		AddVolley("pump_slug", 1, 0, 0, 0, 0, 150, 0, false);	// Shotgun.dec:713
+		AddVolley("ssg", 1, 0, 0, 0, 0, 40, 300, false);	// SSG.dec:246
+		AddVolley("ssg", 9, 10, 1, 10, 1, 13, 0, false);	// SSG.dec:252
+		AddVolley("ssg", 9, 6, 3, 6, 3, 13, 0, false);	// SSG.dec:253
+		AddVolley("ssg", 10, 11, 3, 11, 3, 13, 0, true);	// SSG.dec:255
+		AddVolley("ssg_one", 9, 5, 3, 5, 3, 13, 0, false);	// SSG.dec:332
+		AddVolley("ssg_one", 5, 6, 3, 6, 3, 13, 0, true);	// SSG.dec:342
+		AddVolley("pistol", 1, 1, 1, 1, 1, 14, 0, false);	// Pistol.dec:345
+		AddVolley("revolver", 1, 1, 1, 1, 1, 100, 0, false);	// BrutalRevolver.dec:140
+		AddVolley("minigun", 1, 3, 2, 3, 2, 20, 0, false);	// Minigun.dec:308
+		AddVolley("rifle", 1, 1, 1, 1, 1, 20, 0, false);	// Rifle.dec:348
+		AddVolley("rifle_aim", 1, 0.2, 0.2, 0.2, 0.2, 20, 0, false);	// Rifle.dec:395
+		AddVolley("assault", 9, 5, 5, 5, 5, 11, 0, false);	// AssaultShotgun.dec:273
+		AddVolley("assault", 5, 12, 4, 12, 4, 13, 0, true);	// AssaultShotgun.dec:275
+		AddVolley("assault_aim", 9, 5, 5, 5, 5, 11, 0, false);	// AssaultShotgun.dec:325
+		AddVolley("assault_aim", 5, 12, 4, 12, 4, 13, 0, true);	// AssaultShotgun.dec:329
+		AddVolley("shotvolver", 7, 20, 7, 20, 7, 22, 0, false);	// Revolver.dec:268
+		AddVolley("shotvolver", 2, 3, 3, 3, 3, 22, 0, false);	// Revolver.dec:269
+		AddVolley("shotvolver", 5, 12, 3, 12, 3, 22, 0, true);	// Revolver.dec:271
 	}
 }

@@ -6,6 +6,14 @@
 // copy: ld_g8_rules.zs raises the Upgrading meter there, RSLD_Handler.Capture writes it back on a swap).
 class RSLD_L2 play
 {
+	// BD22's VR axe / Dragonslayer blade hit (rsvr/melee.zs Strike: AxeAttack, AxeAttackNoDecal, DSAttack, DSAttack2)
+	static bool Blade(Actor a)
+	{
+		if (!a) return false;
+		string n = a.GetClassName();
+		return n.IndexOf("AxeAttack") >= 0 || n.Left(8) == "DSAttack";
+	}
+
 	// is gun w the one mirrored in LegenDoom's place of its slot (its tokens are live)
 	static bool Mirrored(PlayerPawn p, Weapon w, out int slot)
 	{

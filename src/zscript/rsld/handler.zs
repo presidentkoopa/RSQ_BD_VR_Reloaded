@@ -622,7 +622,10 @@ class RSLD_Handler : EventHandler
 			if (n == 'MeleeStrike1' || n == 'KickAttack') return true;
 		}
 		string s = a.GetClassName();
-		return s.IndexOf("MeleeStrike") >= 0 || s.IndexOf("KickAttack") >= 0;
+		// lane L2 2026-12-07: the VR axe / Dragonslayer blade (rsvr/melee.zs Strike launches BD22's AxeAttack /
+		// AxeAttackNoDecal / DSAttack / DSAttack2 where the blade meets the body) is a melee attack of the Fists slot's
+		// guns (data.zs Family "0|BrutalAxe", "0|DSweap"): without this the fists' effects never saw it (rig alt_0)
+		return s.IndexOf("MeleeStrike") >= 0 || s.IndexOf("KickAttack") >= 0 || s.IndexOf("AxeAttack") >= 0 || s.Left(8) == "DSAttack";
 	}
 
 	// which controller a player's projectile came from (nearest)
