@@ -17,7 +17,7 @@
 //   GetString("rarity", "<offer>")           COMMON / UNCOMMON / RARE / EPIC
 //   GetString("effect", "<offer>")           the effect's title (LegenDoom's LD_FX_TITLE_<Effect>), upper case
 //   GetString("desc", "<offer>")             the first line of its description (LD_FX_DESCR_<Effect>, colour codes out)
-//   GetString("class", "<offer>")            the BD22 VR gun the pickup shows and hands over (its class name)
+//   GetString("class", "<offer>")            the BD22 VR gun the offer shows (its class name)
 //   GetString("yours", "<offer>", 0, 0, player)  what the player holds on that slot, for the compare card:
 //                                            "<rarity>|<effect title>|<owns the gun 0/1>" (rarity -1 and "" when he has no
 //                                            legendary on that slot). 2.0.5f (owner 2026-11-22 "Yes, count the family"):
@@ -51,12 +51,13 @@
 //   GetInt("guns.v")                         1: this kiosk service knows guns (RSQ Miniboss asks before "guns")
 //   GetString("guns", "", 0, 0, player)      the weapon types the player carries, "Gun|Gun|..." (RSLD_KioskGuns order);
 //                                            "free" for "": only those whose own legendary record is empty
-//   GetString("types")                       every weapon type a kiosk can offer in this load order, "Gun|Gun|..."
+//   GetString("types")                       every weapon type a kiosk offer can name in this load order (a list for the rig;
+//                                            the kiosk offers only guns he carries: owner 2026-12-07 08:47)
 //   GetString("roll.gun", "<gun>", n, tier)  n offers (1..6) ON THAT ONE GUN, each a different effect, a Boss kiosk's
 //                                            rarity (KioskRarity: Common .. Rare); "" when the LD mode carries none there
 //   GetString("roll.gun.epic", "<gun>", n)   the same, every one Epic (a Big Boss's kiosk); fewer when fewer exist
-// "give" on a gun offer hands over THAT gun (unless he carries it or a copy) with the offer's effect on that gun's own
-// record (lane L1's RSLD_Legend.Give); "yours" / "yours.stats" / "yours.desc" read that gun's own record (RSLD_Legend.OfGun).
+// "give" puts the offer's effect on THAT gun's own record (lane L1's RSLD_Legend.Give) only when he already carries it:
+// the kiosk never gives a weapon (owner 2026-12-07 08:47); "yours" / "yours.stats" / "yours.desc" read that gun's own record (RSLD_Legend.OfGun).
 // One legendary per weapon stays (coordinator 2026-12-07): a gun with one already leaves the bought one lying (2), so
 // RSQ Miniboss sells only to a gun without one.
 class RSLD_KioskService : Service
@@ -245,16 +246,41 @@ class RSLD_KioskService : Service
 		int r; string e;
 		int s = SlotOf(offer, r, e);
 		if (s < 0) return 0;
-		// A GUN OFFER (2026-12-07): the gun shown is the gun given, its legendary on that gun's own record (lane L1's
-		// RSLD_Legend.Give, l1_legend.zs). replace false (coordinator 2026-12-07: keep LegenDoom's one legendary per weapon
-		// for now): a gun that has one already leaves it lying (2). RSQ Miniboss's kiosk rolls on guns without one first
-		// ("guns" "free") and refuses to sell an offer whose gun has one before it takes any gold (its "yours").
-		// A slot-only offer: a gun of that slot, as before ("").
+		// THE KIOSK NEVER GIVES A WEAPON (owner 2026-12-07 08:47: "we cant give the player weapons. they are enemy drops and
+		// map pickups like normal. bd22 has drop rules."): a purchase only puts the legendary on a gun he ALREADY carries
+		// (or a Purist / Dual / off-hand copy of it); not carried: 0, nothing made. A slot-only offer (an older RSQ
+		// Miniboss): a gun of that slot he carries, one without a legendary first; none: 0.
 		int ti = RSLD_KioskGuns.TypeIndex(GunOf(offer));
-		string gun = ti >= 0 ? RSLD_KioskGuns.TypeName(ti) : "";
-		int got = RSLD_Legend.Give(pp, s, r, e, gun, false);
+		if (ti < 0) ti = RSLD_KioskGuns.CarriedOfSlot(pp, s);
+		if (ti < 0 || !RSLD_KioskGuns.Carries(pp, ti))
+		{
+			if (RSLD.Debug()) Console.Printf("RSLD kiosk: %s not given: player %d carries no such gun (the kiosk never gives a weapon)", offer, pp.PlayerNumber());
+			return 0;
+		}
+		string gun = RSLD_KioskGuns.TypeName(ti);
+		// the gun shown is the gun that gets it, on its own record (lane L1's RSLD_Legend.Give, l1_legend.zs). replace
+		// false (coordinator 2026-12-07: keep LegenDoom's one legendary per weapon for now): a gun that has one already
+		// leaves it lying (2); RSQ Miniboss's kiosk offers guns without one first and refuses such a sale before any gold.
+		int got;
+		class<Weapon> pc = RSLD_Handler.GiveClassFor(2, null);
+		if (gun ~== "BrutalPistol" && pc && !(pc.GetClassName() == 'BrutalPistol'))
+		{
+			// "Silvergun Replaces Pistol" on: the pickup's Setup would make a Pistol legendary the Silvergun and hand that
+			// over; his own Pistol is what he bought for, so the pickup is made here and put back on the Pistol
+			let lp = RSLD_LegendaryPickup(Actor.Spawn("RSLD_LegendaryPickup", pp.pos + (0, 0, 8)));
+			if (!lp) return 0;
+			lp.angle = pp.angle;
+			lp.Setup(s, r, e, true, 'BrutalPistol');
+			lp.gun = 'BrutalPistol';
+			lp.look = (class<Weapon>)(RSLD.AC("BrutalPistol"));
+			bool ok; Actor dummy;
+			[ok, dummy] = lp.CallTryPickup(pp);
+			got = ok ? 1 : 2;
+			if (!ok && lp && !lp.bDestroyed) { lp.pickupDelay = 35; lp.bSPECIAL = false; }
+		}
+		else got = RSLD_Legend.Give(pp, s, r, e, gun, false);
 		if (RSLD.Debug()) Console.Printf("RSLD kiosk: gave %s %s %s (%s) to player %d: %s", RSLD_Data.Slots[s], RSLD_Data.Rarities[r], e,
-			gun != "" ? gun : "a gun of the slot", pp.PlayerNumber(), got == 1 ? "taken" : (got == 2 ? "left lying (that gun has a legendary)" : "not made"));
+			gun, pp.PlayerNumber(), got == 1 ? "taken" : (got == 2 ? "left lying (that gun has a legendary)" : "not made"));
 		return got;
 	}
 
@@ -449,7 +475,7 @@ extend class RSLD_Handler
 // RSQ_Hands (the off hand's empty hand, not a gun).
 class RSLD_KioskGuns play
 {
-	// "slot|Gun|copy|copy..." -- the gun first (the class handed over and shown), then what counts as carrying it
+	// "slot|Gun|copy|copy..." -- the gun first (the class shown, and whose record a purchase writes), then what counts as carrying it
 	static const string Types[] =
 	{
 		"0|Melee_Attacks",
@@ -532,6 +558,19 @@ class RSLD_KioskGuns play
 			for (int j = 1; j < f.Size(); j++) if (cn ~== f[j]) return true;
 		}
 		return false;
+	}
+	// a weapon type of slot s he carries, one without a legendary of its own first; -1 none
+	static int CarriedOfSlot(Actor who, int s)
+	{
+		int any = -1;
+		for (int i = 0; i < RSLD_KioskGuns.Types.Size(); i++)
+		{
+			if (SlotOfType(i) != s || !Carries(who, i)) continue;
+			int hr; string he; [hr, he] = GunLegend(who, TypeName(i));
+			if (he == "") return i;
+			if (any < 0) any = i;
+		}
+		return any;
 	}
 	// the weapon types he carries, in the rows' order, "Gun|Gun|..." (owner 2026-11-22: the kiosk offers only guns you have)
 	// free: only those whose own legendary record is empty (a kiosk can sell them one: one legendary per weapon)
