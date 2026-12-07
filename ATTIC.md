@@ -6,7 +6,9 @@ Read one only to learn history: `git show 9e9188ee8c:<path>` (the commit just be
 
 ## 2026-12-07, root docs (from 614e5d3001)
 
-Read with `git show 614e5d3001:<path>`.- `BUGS_FROM_CODE_READ_2026-11-24.md` (74 lines, last changed 2026-11-24): a bug snapshot; the code has moved past it (owner 2026-12-07: remove stale docs)
+Read with `git show 614e5d3001:<path>`.
+
+- `BUGS_FROM_CODE_READ_2026-11-24.md` (74 lines, last changed 2026-11-24): a bug snapshot; the code has moved past it (owner 2026-12-07: remove stale docs)
 
 ## 2026-12-07 (from 9e9188ee8c)
 
