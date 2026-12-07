@@ -1,9 +1,9 @@
 # ATTIC: removed docs (history, NOT instructions)
 
 These files were taken out of the tree because the code had moved past them. Do not follow them.
-Read one only to learn history: `git fetch origin attic/2026-12-07` then `git show origin/attic/2026-12-07:<path>`
+Read one only to learn history: `git show 9e9188ee8c:<path>` (the commit just before the removal; it is in this branch's history)
 
-## 2026-12-07 (branch `attic/2026-12-07`, from 9e9188ee8c)
+## 2026-12-07 (from 9e9188ee8c)
 
 - `renders/twohand_2.0.3l/` (8 PNG, 924 KB): Two-Hand Aim frames from 2.0.3l; cited by nothing (2.0.3m replaced it, and 2.0.3n's own frames are kept)
 - `renders/twohand_2.0.3m/` (4 PNG + 3 rig logs, 1.5 MB): Two-Hand Aim frames from 2.0.3m; cited by nothing
