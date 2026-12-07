@@ -28,6 +28,12 @@ OptionMenu "RSLD_Options"
 	// tip: LegenDoom's Slug replaces the shotguns' primary fire only.
 	Option "Slug Primary Only", "rsld_slug_primary", "OnOff"
 	StaticText " "
+	StaticText "Scaling", 1
+	// tip: A legendary gun hits harder as the monsters' colour (World Tier) goes up. Rarer legendaries gain more.
+	Option "Scale With Colour", "rsld_scale", "OnOff"
+	// tip: Extra damage a Common legendary gains for each colour above Common. Epic gains twice this.
+	Slider "Bonus Per Colour", "rsld_scale_step", 0.0, 0.10, 0.01, 2
+	StaticText " "
 	// tip: LegenDoom's own options.
 	Submenu "LegenDoom Options", "LegenDoom"
 	// tip: Drop rules, tuning and the debug log.

@@ -1,0 +1,145 @@
+# 3.0.5.1 Legendaries scale with the colour: rig only, not headset-confirmed. QuestZDoom 17.3 rig, doom2 -> LegenDoom 3.0 -> brutal22test6 -> 02_BD22_VoxelPack -> BD22 VR (test build) -> XMVE 04-07 -> a test pk3 (rsq_mon_worldtier defined as RSQ Monsters does; RSLDT lines: what the hit was after LD mode and what landed; BD22's headshot x1.5 sits between).
+# Same gun (Shot_Gun, 13 a pellet), same still BaronofHell2; Antiair forced (no damage change on a Baron).
+# script: rsld_debug 1; rsr_reload 0; god; notarget; give all; give Shot_Gun; give AmmoShell 50; wait 5; use Shot_Gun; wait 90; netevent rsldt_in; echo T1EPIC; set rsq_mon_worldtier 1; netevent rsld_fx:Antiair 4; netevent rsldt_q; netevent rsld_cleartargets; netevent rsld_target:BaronofHell2 96 30000 1; wait 8; +attack; wait 3; -attack; wait 45; echo T10EPIC; set rsq_mon_worldtier 10; netevent rsldt_q; netevent rsld_cleartargets; netevent rsld_target:BaronofHell2 96 30000 1; wait 8; +attack; wait 3; -attack; wait 45; echo T5EPIC; set rsq_mon_worldtier 5; netevent rsldt_q; netevent rsld_cleartargets; netevent rsld_target:BaronofHell2 96 30000 1; wait 8; +attack; wait 3; -attack; wait 45; echo T10COMMON; set rsq_mon_worldtier 10; netevent rsld_fx:Antiair 1; netevent rsldt_q; netevent rsld_cleartargets; netevent rsld_target:BaronofHell2 96 30000 1; wait 8; +attack; wait 3; -attack; wait 45; echo T10PLAIN; netevent rsld_fx_clear; netevent rsldt_q; netevent rsld_cleartargets; netevent rsld_target:BaronofHell2 96 30000 1; wait 8; +attack; wait 3; -attack; wait 45; echo T10OFF; set rsld_scale 0; netevent rsld_fx:Antiair 4; netevent rsldt_q; netevent rsld_cleartargets; netevent rsld_target:BaronofHell2 96 30000 1; wait 8; +attack; wait 3; -attack; wait 45; echo DONE; quit
+T1EPIC
+RSLD probe: Antiair on Shot_Gun slot Shotgun rarity Epic
+RSLDT service ld_scale Shot_Gun = "0.00" / 0.000; tier cvar 1
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9980
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9961
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9942
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9923
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9904
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9885
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9866
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9847
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9828
+T10EPIC
+RSLDT service ld_scale Shot_Gun = "0.54" / 0.540; tier cvar 10
+RSLD 159 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9969
+RSLD 159 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9939
+RSLD 159 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9909
+RSLD 159 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9879
+RSLD 160 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9849
+RSLD 160 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9819
+RSLD 160 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9789
+RSLD 160 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9759
+RSLD 160 Antiair p2 main Shot_Gun: colour bonus +54% (tier 10, Epic): 13 -> 20 on Baron_NobleHeadshot
+RSLDT in 20 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 30 on Baron_NobleHeadshot hp 9729
+T5EPIC
+RSLDT service ld_scale Shot_Gun = "0.24" / 0.240; tier cvar 5
+RSLD 216 Antiair p3 main Shot_Gun: colour bonus +24% (tier 5, Epic): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9975
+RSLD 216 Antiair p3 main Shot_Gun: colour bonus +24% (tier 5, Epic): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9951
+RSLD 217 Antiair p3 main Shot_Gun: colour bonus +24% (tier 5, Epic): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9927
+RSLD 217 Antiair p3 main Shot_Gun: colour bonus +24% (tier 5, Epic): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9903
+RSLD 217 Antiair p3 main Shot_Gun: colour bonus +24% (tier 5, Epic): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9879
+RSLD 217 Antiair p3 main Shot_Gun: colour bonus +24% (tier 5, Epic): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9855
+T10COMMON
+RSLD probe: Antiair on Shot_Gun slot Shotgun rarity Common
+RSLDT service ld_scale Shot_Gun = "0.27" / 0.270; tier cvar 10
+RSLD 271 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 17 on Baron_NobleHeadshot
+RSLDT in 17 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 25 on Baron_NobleHeadshot hp 9974
+RSLD 271 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9950
+RSLD 271 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 17 on Baron_NobleHeadshot
+RSLDT in 17 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 25 on Baron_NobleHeadshot hp 9925
+RSLD 271 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9901
+RSLD 272 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 17 on Baron_NobleHeadshot
+RSLDT in 17 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 25 on Baron_NobleHeadshot hp 9876
+RSLD 272 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9852
+RSLD 272 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 17 on Baron_NobleHeadshot
+RSLDT in 17 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 25 on Baron_NobleHeadshot hp 9827
+RSLD 272 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 16 on Baron_NobleHeadshot
+RSLDT in 16 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 24 on Baron_NobleHeadshot hp 9803
+RSLD 272 Antiair p4 main Shot_Gun: colour bonus +27% (tier 10, Common): 13 -> 17 on Baron_NobleHeadshot
+RSLDT in 17 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 25 on Baron_NobleHeadshot hp 9778
+T10PLAIN
+RSLD probe: cleared Shot_Gun (slot Shotgun)
+RSLDT service ld_scale Shot_Gun = "" / 0.000; tier cvar 10
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9980
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9961
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9942
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9923
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9904
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9885
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9866
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9847
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9828
+T10OFF
+RSLD probe: Antiair on Shot_Gun slot Shotgun rarity Epic
+RSLDT service ld_scale Shot_Gun = "0.00" / 0.000; tier cvar 10
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9980
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9961
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9942
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9923
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9904
+RSLDT in 13 (Baron_NobleHeadshot via Shotgunpuff2)
+RSLDT landed 19 on Baron_NobleHeadshot hp 9885
+DONE
+# without rsq_mon_worldtier (no RSQ Monsters): no bonus
+NOTIER_EPIC
+RSLDT service ld_scale Shot_Gun = "0.00" / 0.000; tier cvar -1
+RSLDT landed 19 on Baron_NobleHeadshot hp 9980
+RSLDT landed 19 on Baron_NobleHeadshot hp 9961

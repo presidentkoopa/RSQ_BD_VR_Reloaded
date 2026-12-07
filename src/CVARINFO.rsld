@@ -21,3 +21,8 @@ nosave noarchive int rsld_debug = 0;		// 1: what each effect did; 2: every hook 
 nosave bool rsld_mute_ld_sounds = false;	// round 3 (owner): LegenDoom's non-gun sounds (legendary pickup jingles, the legendary-monster
 						// aura) muted; off = they play as LegenDoom's (zscript/rsld/ldsounds.zs, SNDINFO.rsld). Round 4: on also
 						// brings back QuestZDoom's own menu and info-screen sounds (ldsounds.zs RSLD_MenuDelegate, InfoTick)
+// LEGENDARIES SCALE WITH THE COLOUR (3.0.5.1, owner 2026-12-07; zscript/rsld/ld_scale.zs): a hit from a gun that carries a
+// legendary deals rsld_scale_step x (World Tier - 1, capped at Red) x its rarity factor (Common 1, Uncommon 1.25, Rare 1.5,
+// Epic 2) extra damage: at Red +27% Common .. +54% Epic. The World Tier is RSQ Monsters' rsq_mon_worldtier (absent: no bonus).
+nosave bool rsld_scale = true;
+nosave float rsld_scale_step = 0.03;		// a Common legendary's extra damage per colour above Common (0 .. 0.10)

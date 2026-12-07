@@ -68,6 +68,7 @@ class RSLD_Handler : EventHandler
 	RSLD_Hit hit;
 	RSLD_Held held;
 	bool inDamage;
+	double scaleCarry[MAXPLAYERS];	// 3.0.5.1: what each player's legendary colour bonus left after its last hit (ld_scale.zs)
 	Array<Actor> probeTargets;	// rig probe: monsters spawned by rsld_target
 	RSLD_G3Reg g3reg;			// round 3: G3/G4 riders' registry (g3_core.zs RSLD_G3.Reg)
 
@@ -805,7 +806,24 @@ class RSLD_Handler : EventHandler
 		int nd = hit.setDamage >= 0 ? hit.setDamage : int(damage * hit.mult);
 		if (nd != damage && RSLD.Debug())
 			s.Log(String.Format("damage %d -> %d (x%.2f) on %s", damage, nd, hit.mult, victim ? victim.GetClassName() : 'none'));
-		return nd;
+		return ScaleHit(s, nd, victim);
+	}
+
+	// 3.0.5.1 LEGENDARIES SCALE WITH THE COLOUR (ld_scale.zs): the firing gun's legendary x the World Tier, one bonus on the
+	// hit's final damage; the int's leftover fraction carried to the player's next hit (deterministic)
+	int ScaleHit(RSLD_Shot s, int nd, Actor victim)
+	{
+		if (nd <= 1) return nd;	// Annoying's 1, a zeroed hit: left as the effect made it
+		double b = RSLD_Scale.OfShot(s);
+		if (b <= 0) return nd;
+		int pn = clamp(s.pn, 0, MAXPLAYERS - 1);
+		double x = nd * b + scaleCarry[pn];
+		int add = int(x);
+		scaleCarry[pn] = x - add;
+		if (RSLD.Debug())
+			s.Log(String.Format("colour bonus +%.0f%% (tier %d, %s): %d -> %d on %s", b * 100, RSLD_Scale.Tier(),
+				RSLD_Data.Rarities[clamp(s.rarity, 0, 3)], nd, nd + add, victim ? victim.GetClassName() : 'none'));
+		return nd + add;
 	}
 
 	bool Pickup(PlayerPawn mo, Inventory item)
@@ -1666,6 +1684,9 @@ class RSLD_ClassMemo : Service
 //        with no legendary of its own answers "" (shown plain). The local player's (a HUD's question).
 //   GetString[UI|Data]("ld_legend", "<weapon class>")  -> "<rarity 0-3>|<effect>|<Upgrading level>" of that gun's own
 //        legendary for the local player, "" for none: every gun's own, in hand or not (RSLD_Legend for play code)
+//   GetString[UI|Data]("ld_scale", "<weapon class>")  -> "0.54": 3.0.5.1, the extra damage that gun's own legendary deals
+//        at the World Tier now (ld_scale.zs, a fraction: +54%), "" for a gun with no legendary. GetDouble[UI|Data] the
+//        same as a number (0 for none). The local player's (a HUD's question; play code: RSLD_Scale.OfGun)
 class RSLDP_Service : Service
 {
 	// Prefix's answers by the class name asked (performance, 2026-11-27): GunBonsai's HUD asks for each hand's gun every
@@ -1720,12 +1741,27 @@ class RSLDP_Service : Service
 		return String.Format("%d|%s|%d", b.lgRar[i], b.lgEff[i], i < b.lgLvl.Size() ? b.lgLvl[i] : 0);
 	}
 
+	// 3.0.5.1: the colour bonus of that gun's own legendary (-1: it has none)
+	clearscope double Scale(string weaponClass)
+	{
+		let me = Me();
+		let b = me ? RSLD_GunBind(me.FindInventory("RSLD_GunBind")) : null;
+		int i = b ? b.Find(weaponClass) : -1;
+		if (i < 0 || b.lgEff[i] == "") return -1;
+		return RSLD_Scale.Bonus(b.lgRar[i]);
+	}
+
 	clearscope string Answer(string request, string arg)
 	{
 		if (request ~== "ld_prefix") return Mirrored(arg);
 		if (request ~== "ld_legend") return Legend(arg);
+		if (request ~== "ld_scale") { double v = Scale(arg); return v < 0 ? "" : String.Format("%.2f", v); }
 		return "";
 	}
+	clearscope double AnswerD(string request, string arg) { return (request ~== "ld_scale") ? max(0, Scale(arg)) : 0; }
+	override double GetDouble(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return AnswerD(request, stringArg); }
+	override double GetDoubleUI(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return AnswerD(request, stringArg); }
+	override double GetDoubleData(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return AnswerD(request, stringArg); }
 	override String GetString(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return Answer(request, stringArg); }
 	override String GetStringUI(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return Answer(request, stringArg); }
 	override String GetStringData(String request, string stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg) { return Answer(request, stringArg); }

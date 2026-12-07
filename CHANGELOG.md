@@ -11,9 +11,19 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 
 ## Builds, 2.0.2a to now
 
-Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.0.pk3`. Builds marked
+Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.1.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 3.0.5.1** (12-07; *rig only*). **Legendaries scale with the colour** (owner 2026-12-07). A hit from a
+  gun that carries a legendary deals extra damage: `rsld_scale_step` (0.03) x colours above Common (RSQ Monsters'
+  `rsq_mon_worldtier` - 1, capped at Red) x the rarity's factor (Common 1, Uncommon 1.25, Rare 1.5, Epic 2). At Red:
+  Common +27%, Uncommon +34%, Rare +40%, Epic +54%. One bonus on the hit's final damage (effect numbers are not scaled on
+  their own); it is read from the firing gun's own legendary; plain guns get nothing. Without RSQ Monsters, or with its
+  tier ladder off, no bonus. It stacks with RSQ Miniboss's +10% a colour for everyone. Options: LegenDoom x BD22 VR,
+  Scaling (`rsld_scale` on/off, `rsld_scale_step`), both `nosave`. A HUD can ask `RSLDP_Service` for `ld_scale`
+  (`src/zscript/rsld/ld_scale.zs`). Rig: the same shotgun pellet (13) did 13 at tier 1, 16 at tier 5 and 20 at Red with an
+  Epic, 16-17 with a Common at Red, 13 with a plain gun at Red (`ldl_patch/evidence/ldmode/SCALE_colour.log`). Loads to
+  MAP01 with and without LegenDoom 3.0, log identical to 3.0.5.0's.
 - **What's new in 3.0.5.0** (12-07; *rig only*). **LegenDoom mode, all of it.** Every gun carries its own legendary (no
   shared slot). The Boss kiosk offers three different guns you carry, each with its own legendary; buy one and it closes; it
   never gives a weapon. All 180 LegenDoom effects checked on BD22 VR's guns (`src/zscript/rsld/EFFECTS_STATUS.md`): 128

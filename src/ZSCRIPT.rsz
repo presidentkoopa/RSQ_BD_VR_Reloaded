@@ -9,6 +9,7 @@ version "4.14"
 #include "zscript/rsld/pickup.zs"
 #include "zscript/rsld/l1_legend.zs"     // 2026-12-07 lane L1: every gun its own legendary, the public calls (RSLD_Legend)
 #include "zscript/rsld/l2_legend.zs"     // 2026-12-07 lane L2: effects read the firing gun's own legendary (RSLD_L2)
+#include "zscript/rsld/ld_scale.zs"      // 3.0.5.1: legendaries scale with the colour (RSLD_Scale, one damage bonus)
 #include "zscript/rsld/l2_g2x.zs"        // 2026-12-07 lane L2: the bullet effects on rockets, plasma, BFG, punches and saw cuts
 #include "zscript/rsld/l2_numbers.zs"    // 2026-12-07 lane L2: their LegenDoom numbers
 #include "zscript/rsld/l2_flame.zs"      // 2026-12-07 lane L2: the Chainsaw slot's effects on its flame guns
