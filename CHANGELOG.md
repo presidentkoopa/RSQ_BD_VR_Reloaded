@@ -11,9 +11,20 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 
 ## Builds, 2.0.2a to now
 
-Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.4.4.pk3`. Builds marked
+Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.4.5.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 3.0.4.5** (12-07; *rig only*). **Casings with RSQ Optimization loaded.** Owner 2026-12-07 code triage:
+  RSQ Optimization's CheckReplacement swaps BD22's casings for its own copies (`PistolCasing` -> `RSQGO_G_PistolCasing`,
+  `EmptyBrass`, `ShotgunCasing`, `MGLinks` likewise), and `rsq/casings.zs` (the WorldThingSpawned filter, `Size()`) and
+  `rsq/casemodels.zs` (`Holder()`, so `Lend()`) matched BD22's names exactly: with Optimization on, no brass went to the
+  ejection port, none got its real 3D casing, none its real size. The filter now also passes the four `RSQGO_G_` copies,
+  and `RSQ_CaseModels.BDCasing()` strips that prefix (case-insensitive) before every name comparison. The lend needs no
+  MODELDEF change: `A_ChangeModel` resolves (holder class, the actor's live sprite and frame), and the copies fly BD22's
+  own `C4S1`/`C4S2`/`C4S3` frames. Rig, Optimization loaded, each casing spawned with replacement and the player as its
+  target: before, scale 0.15/0.25 and never moved; now the pistol, rifle and shotgun brass take the lent mesh (scale 1.0),
+  every one is moved to the port (23 to 32 units), and with Casing Models off the sprite takes its real size (0.1051,
+  0.1529). Without Optimization nothing changed.
 - **What's new in 3.0.4.4** (12-07; *rig: compile and load only*). **Enemies' brass no longer comes out of your gun.** Owner
   2026-12-07: "my guns are making noises and ejecting casings every time enemies fire". `rsq/casings.zs` Shooter() took a
   casing's owner's target as the shooter. BD22/XMVE zombies `A_SpawnItem` a `RifleCaseSpawn` / `PistolCaseSpawn`, whose

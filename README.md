@@ -2,7 +2,7 @@
 
 <h1 align="center"><img src="renders/readme/title_3043.gif" alt="BD22 VR Reloaded"></h1>
 
-<p align="center"><b>Brutal Doom v22 in VR. Version 3.0.4.4.</b></p>
+<p align="center"><b>Brutal Doom v22 in VR. Version 3.0.4.5.</b></p>
 
 Project conceptualized, directed and coordinated by **PresidentKoopa**. All coding done by
 agentic **Claude**.
@@ -25,7 +25,7 @@ rate of fire. Now you hold them.
 Everything is in the [pk3/](pk3/) folder. Load, in this order:
 
 ```
-doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_3.0.4.4.pk3
+doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_3.0.4.5.pk3
 ```
 
 - **Doom 2, not Freedoom.** The voxel pack names Doom 2's own sprites.
@@ -36,16 +36,18 @@ doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Relo
   [RSQ UBQ Series](https://github.com/presidentkoopa/RSQ_UBQSeries), not from this repo. Load its packs after the
   weapons. This pack finds each one by name and needs none of them
   ([With the rest of the Series](#with-the-rest-of-the-series)).
-- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3` (VERSION says 3.0.4.4;
+- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3` (VERSION says 3.0.4.5;
   the models go in LZMA, about 40 MB).
 
 <p align="center"><img src="renders/readme/divider.png" alt=""></p>
 
 <a name="whats-new"></a><img src="renders/readme/h2_whats-new.gif" alt="What's new">
 
-**Since 2.0.5n**, up to 3.0.4.4, from the [CHANGELOG](CHANGELOG.md) and the commit log. Every item was checked on the development rig (QuestZDoom 17.3 on a
+**Since 2.0.5n**, up to 3.0.4.5, from the [CHANGELOG](CHANGELOG.md) and the commit log. Every item was checked on the development rig (QuestZDoom 17.3 on a
 desktop); none has been confirmed in a headset yet.
 
+- **Your brass is right again with RSQ Optimization loaded** (3.0.4.5). Optimization swaps Brutal Doom's casings for its
+  own copies, and those were not recognised: no ejection port, no real 3D casing, no real size. They are now.
 - **Enemy brass stays with the enemy** (3.0.4.4). A zombie's spent casings were treated as yours: they flew out of your
   gun's ejection port and clinked at your hand every time an enemy fired. They now fall where the enemy drops them.
 - **True Bullets are back to how they were before any speed-up** (3.0.4.3). Every dot, puff and spark is an ordinary
