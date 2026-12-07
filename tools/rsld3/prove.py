@@ -22,7 +22,7 @@ HOME = 'netevent rsld_home -1600 0; netevent rsld_cleartargets; wait 3'
 POSE = '0.25 1.3 -0.3 30 0 0'
 
 def effects():
-    S = ['wait 30', 'god', 'rsr_reload 0', 'sv_rsq_true_bullets 0',
+    S = ['wait 30', 'god', 'rsr_reload 0', 'sv_rsq_true_bullets 0', 'qz_lhand "-0.25 1.1 -0.2 30 0 0"',
          'give BrutalPistol; give Shot_Gun; give Rifle; give AmmoShell 50; give Clip1 200; give Clip2 200; give BDPistolAmmo 60', 'wait 5']
     def sec(name, gun, fx, rar, body):
         S.extend(['echo RSLDT begin ' + name, 'use ' + gun, 'wait 100', HOME, 'netevent rsld_fx:%s %d' % (fx, rar + 1), 'wait 3', body, 'wait 5', 'netevent rsld3_unbind', 'echo RSLDT end ' + name])
@@ -32,8 +32,23 @@ def effects():
     swing = '; '.join('qz_rhand "%s 1.3 -0.3 30 0 0"; wait 1' % x for x in ['0.0', '0.25'] * 12)
     sec('Deflecting_SG', 'Shot_Gun', 'Deflecting', 3, tgt('Imp', 700, 2000) + '; netevent rsld3_where; netevent rsld3_incoming:DoomImpBall 200; wait 40; '
         'netevent rsld3_incoming:BaronBall 300; wait 50; netevent rsld3_incoming:DoomImpBall 120; ' + swing + '; qz_rhand "%s"; wait 30; netevent rsld3_tpos' % POSE)
-    sec('Tethering_SG', 'Shot_Gun', 'Tethering', 3, tgt('Imp', 320, 3000) + '; ' + fire(1, 2, 12) + '; netevent rsld3_tpos; wait 4; '
-        'qz_rhand "0.25 1.3 0.05 30 0 0"; wait 12; qz_rhand "%s"; netevent rsld3_tpos; wait 20; netevent rsld3_tpos' % POSE)
+    # Harvesting: three kills send three shards to the gun hand, the next hit launches them
+    kill = lambda d: tgt('Imp', d, 1) + '; ' + fire(1, 3, 45)
+    sec('Harvesting_SG', 'Shot_Gun', 'Harvesting', 2, kill(128) + '; wait 20; netevent rsld3_shards; ' + kill(128) + '; ' + kill(128) + '; wait 20; netevent rsld3_shards; '
+        + tgt('BaronofHell2', 160, 30000) + '; ' + fire(1, 3, 40) + '; netevent rsld3_shards')
+    # Flipping: the toss (the off hand beside the gun rises 3.5 cm a tic against it: slow enough that a pose the rig delivers
+    # two tics late is still under two tics of a punch), then four that must NOT toss: the off
+    # trigger held, a fast swing (12 cm a tic: a punch), both hands raised together (aiming), the off hand holding the
+    # dual pistol (+user3); then a ricochet off a hanging coin to an imp off to the side, and a two-coin chain
+    LH = '0.15 %.3f -0.3 30 0 0'
+    rest = '; qz_lhand "%s"; qz_rhand "%s"; wait 25' % (LH % 1.25, POSE)
+    toss = lambda: '; '.join('qz_lhand "%s"; wait 1' % (LH % (1.25 + 0.035 * i)) for i in range(7)) + rest
+    fast = '; '.join('qz_lhand "%s"; wait 1' % (LH % (1.25 + 0.12 * i)) for i in range(4)) + rest
+    both = '; '.join('qz_lhand "%s"; qz_rhand "0.25 %.3f -0.3 30 0 0"; wait 1' % (LH % (1.25 + 0.045 * i), 1.3 + 0.045 * i) for i in range(6)) + rest
+    sec('Flipping_PI', 'BrutalPistol', 'Flipping', 3, 'qz_lhand "%s"; wait 10; echo FLIP toss; ' % (LH % 1.25) + toss() + '; echo FLIP trigger held; qz_ltrigger 1; wait 2; ' + toss()
+        + '; qz_ltrigger 0; wait 10; echo FLIP fast; ' + fast + '; echo FLIP both hands; ' + both + '; echo FLIP dual; +user3; wait 2; -user3; wait 40; ' + toss() + '; +user3; wait 2; -user3; wait 40; '
+        + 'qz_lhand "-0.25 1.1 -0.2 30 0 0"; netevent rsld_cleartargets; netevent rsld3_side:Imp 300 -150 400; wait 4; netevent rsld3_coin 80 0 80; wait 2; ' + fire(1, 3, 30)
+        + '; netevent rsld3_coin 80 0 80; netevent rsld3_coin 200 40 80; wait 2; ' + fire(1, 3, 30) + '; netevent rsld3_tpos')
     S.extend(['echo RSLDT begin Rolls', 'netevent rsld3_roll 3 3 400', 'netevent rsld3_roll 7 2 400', 'netevent rsld3_roll 3 0 100',
               'rsld_new_effects 0', 'wait 2', 'netevent rsld3_roll 3 3 100', 'wait 2', 'rsld_new_effects 1', 'echo RSLDT end Rolls', 'wait 5', 'quit'])
     return '; '.join(S)
@@ -58,4 +73,4 @@ if __name__ == '__main__':
     for name, fn in (('rsld3_effects', effects), ('rsld3_dilate', dilate)):
         if which in ('all', name.split('_')[1]):
             t = rig.run(name, order, fn(), secs=400)
-            print('\n'.join(l for l in t.splitlines() if l.startswith(('RSLDT', 'RSLD3', 'RSLD ')) and 'slowed to' not in l))
+            print('\n'.join(l for l in t.splitlines() if l.startswith(('RSLDT', 'RSLD3', 'RSLD ', 'FLIP')) and 'slowed to' not in l))

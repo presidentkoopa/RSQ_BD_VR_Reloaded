@@ -22,20 +22,26 @@ is not changed. Each is an `RSLD_Fx_<Name>` class on the same shot context as th
   shown for ours; new_fx.zs `Announce` prints the name and the first line of the description instead, once per gun.
 
 ## Overlap with the RSQ mods (rsq_ubqseries WHO_OWNS_WHAT.md: one home per mechanic)
-- **Tethering vs RSQ Grapple: ON HOLD.** Pulling monsters to the player is Grapple's mechanic, and the owner took it
-  out of Grapple on 11-24 ("no more yank, no more pull monsters to me"). A sharp gun-hand pull-back can also be a
-  pump, a reload or a recoil motion. Tethering's code stays (the probe can force it) but it is never rolled
-  (rarity -1 in new_fx.zs) until the owner decides.
 - **Deflecting vs RSQ Melee / ShieldSaw:** swatting with your body is Melee's (Swat Back, the Guard's reflect) and the
   shield plate's deflect is ShieldSaw's. Deflecting is GUNS ONLY (slots 2-4; it does nothing on fists, the axe or the
   chainsaw), and a projectile Melee or ShieldSaw already sent back is the player's, so it is never taken twice.
 - **Juggling vs RSQ Melee's Juggle:** Melee's is a glove uppercut re-lifted by punches (Gun Bonsai VR's Juggle);
   ours is the guns'. A monster a glove of this player launched is left to Melee while it flies (asked by name:
-  `RSQML_Service` "launch.age"). The names are close; the owner may want ours renamed (Uplifting?).
+  `RSQML_Service` "launch.age"). The names are close; the owner keeps ours (2026-12-07).
 - **Dilating vs RSQ SlowMo:** SlowMo owns slowing the world's time. The bubble is a place, not the clock: while
   SlowMo's slow motion runs (`RSQSM_Service` "slowmo.active") the bubble adds none of its own and lets go of the
   projectiles it slowed, so the two never stack; it takes over again when SlowMo's ends.
+- **Flipping vs the off-hand mods:** every RSQ off-hand move is a button (Grapple's, Distance Grab's and Melee's grip,
+  the off trigger) or a fast swing (Melee's punches from 2 m/s). The toss is neither: a slow rise (1 to 2 m/s, under
+  Melee's Punch Min Speed, read from its cvar) of a free hand that starts beside the gun hand and rises against it. It
+  stands down while the off hand holds a gun or presses its trigger or alt, steadies the gun, or while Distance Grab
+  holds anything ("hold.full"), Melee's Guard is up or its Headlock has the grip ("guard", "headlock.claim"), or
+  Grapple's hook is busy ("g2.mode"). RSQ Grenade stands down for BD22 VR's own grenade, so it is never live here.
+- **Harvesting vs RSQ VisualRewards' Kill Rewards:** those fly health / armour / ammo / gold bits from kills to you as
+  pickups; a shard is an attack kept at the gun hand (teal, orbiting the wrist), so the two read differently.
 - Exposing and Conducting: no RSQ mod has weak spots or chained lightning (only ideas in Score's notes).
+- Chains, shards and ricochets never go to BD22's dying bodies (Dying_* actors: +ISMONSTER, 9999 health, no
+  COUNTKILL) (new_fx.zs `RSLD_NewFx.Foe`).
 
 ## The concepts
 
@@ -60,23 +66,7 @@ Status: **BUILT** = implemented and rig-tested; **DESIGN** = awaiting the owner'
 - Not in LegenDoom: Shielding is a passive wall that absorbs; Redirecting bends YOUR shots. Nothing in LegenDoom
   touches enemy projectiles with your hands.
 
-### 2. Tethering (Epic) — BUILT, rig-verified, ON HOLD (overlaps RSQ Grapple: never rolled)
-*Fantasy:* a harpoon line from your gun to what you shot; yank the gun back and the monster comes flying to you.
-- A pull that damages a monster ties a glowing line from the muzzle to its chest (one per hand; a new hit moves
-  it). It lasts 5 s, breaks past 1024 units or when the monster dies.
-- Yank: the muzzle moves 9+ units in 3 tics AWAY from the target (a sharp pull back, about 3 m/s): the monster is
-  thrown at you on a short arc (speed = distance / 18, 6 to 24 units a tic, 7 up), scaled by 400 / mass for
-  heavies (mass > 400), at least 4; bosses and mass 1000+ only flinch (forced pain). The line snaps. For 35 tics
-  after a yank your hits on it do 2x (the catch-and-blast).
-- Flat play (no VR): the yank fires on its own 20 tics after the line attaches.
-- Guns: Shotguns (slot 3), SSG (4).
-- VR hook: the drawn muzzle, the controller's speed. The camera never moves (owner: nothing moves the VR camera).
-- Quest cost: 8 textured particles every 2 tics per live line; hand distance math per tic while held.
-- Not in LegenDoom: Vacuum pulls monsters toward a projectile's path; nothing is driven by your hand's motion.
-- Rig: a shotgun hit ties the line (320 units); the rig hand pulled back 35 cm in a tic reads 12.0 back: YANK, the
-  imp is thrown from 426 units at 23.7 a tic and lands 35 units from the player 20 tics later.
-
-### 3. Exposing (Rare) — BUILT, rig-verified
+### 2. Exposing (Rare) — BUILT, rig-verified
 *Fantasy:* your first hit opens a glowing weak spot on the monster; shoot THAT point for a critical.
 - A hit on a monster without a spot opens one: a small gold glow on its body on the side facing you (its angle
   within 50 degrees of you, at 35-85% of its height), turning with the monster. A pellet whose impact point is
@@ -90,7 +80,7 @@ Status: **BUILT** = implemented and rig-tested; **DESIGN** = awaiting the owner'
 - Rig: the spot opens on a Baron; a round landing 1.7 from it is CRITICAL (+28 on 14); rounds 18-20 units off are not.
   In the frames the spot reads as a gold ring on the body.
 
-### 4. Conducting (Rare) — BUILT, rig-verified
+### 3. Conducting (Rare) — BUILT, rig-verified
 *Fantasy:* lightning from your muzzle leaps through the crowd.
 - A pull's first hit on a monster arcs on: to the nearest other hostile monster within 320 units that the last
   one can see, then on from there, 3 jumps, 3 tics apart, for 60% / 45% / 30% of that first hit's damage (at
@@ -104,7 +94,7 @@ Status: **BUILT** = implemented and rig-tested; **DESIGN** = awaiting the owner'
   cyan-white line.
 - Not in LegenDoom: no LegenDoom effect chains between enemies (Arcing is bouncing grenades).
 
-### 5. Juggling (Uncommon) — BUILT, rig-verified
+### 4. Juggling (Uncommon) — BUILT, rig-verified
 *Fantasy:* shoot them into the air and keep them there.
 - A hit lifts a monster (not a boss, mass under 1000, not a flyer): its upward speed is raised by 0.35 x damage x
   100 / mass, 3 to 9 a pull. While a juggled monster is off the ground, your hits do 1.5x and keep it up.
@@ -113,7 +103,7 @@ Status: **BUILT** = implemented and rig-tested; **DESIGN** = awaiting the owner'
 - Not in LegenDoom: Heavy is horizontal knockback; Gravitic slows and grounds.
 - Rig: the Rifle lifts an imp 7.0 a tic; the next rounds while it is up do 20 -> 30 and keep it up (9.0).
 
-### 6. Dilating (Epic) — BUILT, rig-verified
+### 5. Dilating (Epic) — BUILT, rig-verified
 *Fantasy:* a kill opens a bubble of slowed time where it died; inside it monsters and their fireballs crawl, so
 you can step around them, Matrix-style.
 - A kill opens a sphere of radius 192 for 3 s at the victim. Inside it monsters act at 1/3 speed (their states
@@ -127,11 +117,37 @@ you can step around them, Matrix-style.
 - Not in LegenDoom: Chronostrike freezes the whole world at map start; Stasis stuns forever. This is a place in
   the room, born from a kill, that you can see and use.
 
-### 7. Harvesting (Rare) — DESIGN
+### 6. Harvesting (Rare) — BUILT, rig-verified
 *Fantasy:* kills leave soul shards orbiting your gun hand; the next hit sends them all into the target.
-- Each kill adds a shard (max 3) that orbits the controller at 8 units; the next pull that hits launches every
-  shard from the hand as a homing seeker (15 damage each) at that target.
-- VR hook: the orbit is around YOUR wrist, so the stock is visible without a HUD. Cost: up to 3 actors.
+- A kill sends a teal shard from the body to the hand that fired (you watch it come); it orbits the controller around
+  the barrel's axis, 6 units out (at most 3 per hand: the stock is read by looking at your own wrist, no HUD). The next
+  pull that hits a living monster launches every orbiting shard at it, 3 tics apart: each homes in and does 15 (BD22's
+  Plasma type). A shard whose target died seeks the nearest monster within 384 once, else it fades. Shards wait,
+  hidden, while another gun is in that hand; they are lost on death or a new map.
+- Guns: Chainsaw family (1), Shotguns (3), SSG (4), Rocket family (6).
+- Quest cost: at most 3 small actors per hand, moved once a tic; one trail particle a tic while one flies.
+- Not in LegenDoom: nothing in LegenDoom stores an attack from kills on your body.
+- Rig: three shotgun kills send three shards that reach the hand in 10 tics and orbit 6.0 from it; the next hit on a
+  Baron launches all three: 15, 15, 15 (29883 -> 29838). In the frames a shard is a teal glow at the wrist (its size
+  was cut to about 10 cm after the first frames).
+
+### 7. Flipping (Epic) — BUILT, rig-verified (VR only)
+*Fantasy:* toss a coin up with your free hand beside the gun; shoot the coin and the shot bounces to the nearest enemy.
+- THE TOSS: the off hand is free (empty hands or the free fist; no gun, no trigger or alt, not steadying the gun),
+  starts within 12 units (~35 cm) of the gun hand, and rises against the gun hand by 2.4+ units over 3 tics (about
+  1 m/s or more), on average slower than RSQ Melee's slowest punch and with no tic faster than two tics of one.
+  15 tics between tosses, 2 coins at once. The coin flies up 5.5 a tic with the hand's sideways motion under a
+  quarter gravity (about 1.2 s, 1.5 m up), spinning gold, then lands and fades.
+- THE SHOT: a pellet whose line from the drawn muzzle passes within 10 units of a coin, nothing in between, ends at
+  the coin and bounces: to the player's other coin in the air first if one is in sight within 640 (x2 again), then
+  to the nearest enemy in sight within 1024, for 2x its damage (4x through two coins). Gold tracers on every leg.
+- Guns: Pistols (2), the shotgun slot (3: the shotguns and the Revolver).
+- Quest cost: per tic while held, two hand positions (no trace); a line test per coin per pellet only while a coin is up.
+- Not in LegenDoom: no LegenDoom effect uses the free hand or bends a shot.
+- Rig: the toss (3.5 cm a tic beside the gun) throws a coin; four that must not do not: off trigger held, a fast
+  swing (12 cm a tic), both hands raised together, the dual pistol in the off hand. A coin hung 80 units out
+  bounces a pistol round to an imp 150 units to the side: 14 x2 = 28; through two coins: 14 x4 = 56. In the frames
+  the coin is a small gold disc.
 
 ### 8. Hurling (Uncommon) — DESIGN
 *Fantasy:* a kill sends the body flying down the line of the shot, bowling over what stands behind.
@@ -145,14 +161,7 @@ you can step around them, Matrix-style.
 - Overlap: slow motion of the world is RSQ SlowMo's. Built, it would ask SlowMo for the slow by name
   (`RSQSM_Service` "start", reason "LAST ROUND") when SlowMo is loaded, and use its own bubble only without it.
 
-### 10. Flipping (Epic) — DESIGN
-*Fantasy:* flick a coin into the air with your free hand; shoot the coin and the shot bounces to the nearest
-enemy for 2x.
-- An off-hand flick (free hand moving up 8+ units a tic, trigger pressed) throws a coin with the hand's velocity;
-  a round passing within 8 units of it is re-fired from the coin at the nearest hostile monster (x2, then x4 for
-  a coin chain). Pistols and the revolver. Needs a free off hand.
-
-### 11. Resonating (Rare) — DESIGN
+### 10. Resonating (Rare) — DESIGN
 *Fantasy:* elemental reactions. Hits leave a charge (visible arcs); a monster charged by Conducting that is then
 set on fire or frozen by LegenDoom's Igniting / Freezing overloads (a blast of 3x the hit). A layer that makes
 LegenDoom's elemental effects react with ours.
@@ -165,16 +174,19 @@ LegenDoom's elemental effects react with ours.
 | Conducting  | Rare      | 2 Pistol, 5 Chaingun, 7 Plasma                             |
 | Exposing    | Rare      | 2 Pistol, 5 Chaingun                                       |
 | Deflecting  | Epic      | 2 Pistol, 3 Shotgun, 4 SSG                                 |
-| Tethering   | ON HOLD   | (3 Shotgun, 4 SSG when the owner says so)                  |
+| Harvesting  | Rare      | 1 Chainsaw, 3 Shotgun, 4 SSG, 6 Rocket                     |
+| Flipping    | Epic      | 2 Pistol, 3 Shotgun / Revolver                             |
 | Dilating    | Epic      | 5 Chaingun, 6 Rocket, 7 Plasma, 8 BFG                      |
 
 A drop of rarity r on slot s takes one of these whose rarity is r and whose slots include s. The kiosk sells up to
 Rare (as for LegenDoom's), so the Epics come from Boss drops.
 
+## Cut
+- **Tethering** (a harpoon line from the gun; yank the controller back and the monster flies to you): cut by the owner
+  on 2026-12-07. Pulling monsters to the player is the mechanic he took out of RSQ Grapple on 11-24 ("no more yank, no
+  more pull monsters to me"), and a sharp gun-hand pull-back is also a pump, a reload or a recoil motion.
+
 ## Next, for the owner's go
-1. **Harvesting**: the shard orbit around the real wrist is the most VR-native of the designs (a stock you read by
-   looking at your hand). About 3 actors; no RSQ overlap found.
-2. **Flipping**: the coin flick with the free hand and the ricochet shot; the best skill toy, but it needs a free off
-   hand and a throw read (Gestures' "reading the hands" could answer it by name).
-3. **Tethering**: built and proven, waiting on the Grapple question (keep it held, roll it, or move the pull into
-   RSQ Grapple as an upgrade and drop it here).
+1. **Resonating**: our Conducting reacting with LegenDoom's Igniting / Freezing (an overload blast): makes the two
+   effect sets play together.
+2. **Hurling**: a kill bowls the body down the line of the shot.

@@ -12,23 +12,24 @@
 #include "zscript/rsld/new_conduct.zs"
 #include "zscript/rsld/new_expose.zs"
 #include "zscript/rsld/new_deflect.zs"
-#include "zscript/rsld/new_tether.zs"
+#include "zscript/rsld/new_harvest.zs"
+#include "zscript/rsld/new_flip.zs"
 #include "zscript/rsld/new_dilate.zs"
 
 // the table (a class of its own: on QZD 17.3 a static function cannot read its own class's static array unqualified)
 class RSLD3_Data
 {
-	// name | rarity (0 Common .. 3 Epic, RSLD_Data.Rarities; -1 ON HOLD: registered, so the rig probe can force it, but
-	// never rolled) | LegenDoom slots it rolls on (RSLD_Data.Slots)
+	// name | rarity (0 Common .. 3 Epic, RSLD_Data.Rarities; -1: registered, so the rig probe can force it, but never
+	// rolled) | LegenDoom slots it rolls on (RSLD_Data.Slots)
 	static const string Table[] =
 	{
 		"Juggling|1|2,3,4,5,7",
 		"Conducting|2|2,5,7",
 		"Exposing|2|2,5",
 		"Deflecting|3|2,3,4",		// guns only: a fist's swat is RSQ Melee's (WHO_OWNS_WHAT.md, Hands and melee)
-		"Tethering|-1|3,4",			// ON HOLD (owner 2026-12-07 "what if i use rsq grapple"): pulling monsters to you is RSQ
-									// Grapple's mechanic, which the owner took out of it on 11-24; not rolled until he decides
-		"Dilating|3|5,6,7,8"
+		"Dilating|3|5,6,7,8",
+		"Harvesting|2|1,3,4,6",
+		"Flipping|3|2,3"			// VR only: the free off hand tosses the coin
 	};
 }
 
@@ -45,6 +46,17 @@ class RSLD_NewFx play
 			if (bar > 0 && row.Left(bar) ~== e) return true;
 		}
 		return false;
+	}
+
+	// a living enemy worth a shot. BD22's dying bodies (Dying_Headshot, DyingBaron1 ...) are +ISMONSTER +SHOOTABLE with 9999
+	// health and no COUNTKILL while their death plays out: a chain, a shard or a ricochet must not go to a corpse
+	static bool Foe(Actor a)
+	{
+		if (!a || !a.bIsMonster || !a.bSHOOTABLE || a.health <= 0 || a.bFRIENDLY || a.player) return false;
+		if (a.bCOUNTKILL || a.bBOSS) return true;
+		string cn = a.GetClassName();
+		cn = cn.MakeLower();
+		return cn.IndexOf("dying") < 0;
 	}
 
 	static bool On()
@@ -122,6 +134,21 @@ class RSLD3_Barrel play
 {
 	Vector3 base, tip, dir;
 	bool vr;
+
+	// the controller only (no muzzle, no trace: cheap enough for every tic): where the hand is and where it points
+	static Vector3, Vector3 Hand(PlayerPawn mo, int hand)
+	{
+		double ps = mo.Level.pixelstretch;
+		if (ps <= 0) ps = 1.2;
+		if (RSVR_VRHand.InVR(mo))
+		{
+			if (hand == RSLD.OFF) return RSVR_VRHand.OffPos(mo), RSVR_VRHand.OffDir(mo, 0, 0, ps);
+			return RSVR_VRHand.HandPos(mo), RSVR_VRHand.HandDir(mo, 0, 0, ps);
+		}
+		double cp = cos(mo.pitch);
+		Vector3 d = (cp * cos(mo.angle), cp * sin(mo.angle), -sin(mo.pitch));
+		return (mo.pos.x, mo.pos.y, mo.player ? mo.player.viewz - 14 : mo.pos.z + 30) + d * 18, d;
+	}
 
 	// fills b for this hand; false when the player has no body
 	static bool Get(PlayerPawn mo, int hand, RSLD3_Barrel b)
@@ -281,14 +308,64 @@ class RSLD3_Handler : EventHandler
 		if (n == "rsld3_gfx")	// the particle textures found, and a test pattern in front of the gun (left: textured, right: plain)
 		{
 			string l = "";
-			static const string tn[] = { "R3PCA0", "R3POA0", "R3PGA0", "R3PVA0", "R3PWA0", "R3WSA0" };
-			for (int i = 0; i < 6; i++) { TextureID t = RSLD3_Gfx.Tex(tn[i]); l = l .. String.Format(" %s %s", tn[i], t.IsValid() ? "ok" : "MISSING"); }
+			static const string tn[] = { "R3PCA0", "R3SHA0", "R3PGA0", "R3PVA0", "R3PWA0", "R3WSA0", "R3CNA0" };
+			for (int i = 0; i < 7; i++) { TextureID t = RSLD3_Gfx.Tex(tn[i]); l = l .. String.Format(" %s %s", tn[i], t.IsValid() ? "ok" : "MISSING"); }
 			Console.Printf("RSLD3 probe: textures:%s", l);
 			Vector3 at = b.tip + b.dir * 64;
 			RSLD3_Gfx.Bolt(at + (0, 24, 20), at + (0, 24, -20), RSLD3_Gfx.Tex("R3PCA0"), 6, 70);
-			RSLD3_Gfx.Line(at + (0, -24, 20), at + (0, -24, -20), RSLD3_Gfx.Tex("R3POA0"), 4, 70, 4);
+			RSLD3_Gfx.Line(at + (0, -24, 20), at + (0, -24, -20), RSLD3_Gfx.Tex("R3SHA0"), 4, 70, 4);
 			RSLD3_Gfx.Ring(at, 16, RSLD3_Gfx.Tex("R3PVA0"), 16, 5, 70, 90, 0);
 			p.A_SpawnParticle(0xFF00FF, SPF_FULLBRIGHT, 70, 6, 0, 64, -40, 40);
+			return;
+		}
+		// a Flipping coin hanging still Args[0] units out along the barrel, Args[1] up, for Args[2] tics (default 60)
+		if (n == "rsld3_coin")
+		{
+			let fl = RSLD_Fx_Flipping(RSLD.H() ? RSLD.H().FindFx("Flipping") : null);
+			if (!fl) return;
+			Vector3 at = b.tip + b.dir * max(16, e.Args[0]) + (0, 0, e.Args[1]);
+			let cn = fl.ProbeCoin(p, at, e.Args[2] > 0 ? e.Args[2] : 60);
+			if (cn) Console.Printf("RSLD3 probe: a coin hangs at (%.0f %.0f %.0f)", cn.pos.x, cn.pos.y, cn.pos.z);
+			return;
+		}
+		// a hostile still probe target <class> Args[0] ahead of the player and Args[1] to his left, health Args[2]
+		if (n.Left(10) == "rsld3_side")
+		{
+			let h = RSLD.H();
+			class<Actor> c = n.Mid(11);
+			if (!h || !c) { Console.Printf("RSLD3 probe: no class %s", n.Mid(11)); return; }
+			Vector3 at = p.Vec3Offset(cos(p.angle) * e.Args[0] - sin(p.angle) * e.Args[1], sin(p.angle) * e.Args[0] + cos(p.angle) * e.Args[1], 0);
+			let m = Actor.Spawn(c, at, NO_REPLACE);
+			if (!m) return;
+			m.angle = m.AngleTo(p); m.speed = 0; m.vel = (0, 0, 0);
+			if (e.Args[2] > 0) m.health = e.Args[2];
+			let hold = new("RSLD_ProbeHold"); hold.m = m;
+			h.probeTargets.Push(m);
+			Console.Printf("RSLD3 probe: target %s at (%.0f %.0f), %.0f from the player", m.GetClassName(), m.pos.x, m.pos.y, m.Distance2D(p));
+			return;
+		}
+		// the Harvesting shards: each one's hand, state and place
+		if (n == "rsld3_shards")
+		{
+			let hv = RSLD_Fx_Harvesting(RSLD.H() ? RSLD.H().FindFx("Harvesting") : null);
+			if (!hv) return;
+			int k = 0;
+			for (int i = 0; i < hv.shards.Size(); i++) if (hv.shards[i])
+			{
+				let sh = hv.shards[i];
+				Console.Printf("RSLD3 probe: shard %d, %s hand, %s, at (%.0f %.0f %.0f), %.1f from the hand", i, RSLD.HandName(sh.hand), sh.mode == 0 ? "incoming" : sh.mode == 1 ? "orbiting" : "flying",
+					sh.pos.x, sh.pos.y, sh.pos.z, (sh.pos - hv.anchor[sh.pn * 2 + sh.hand]).Length());
+				k++;
+			}
+			Console.Printf("RSLD3 probe: %d shard(s)", k);
+			return;
+		}
+		if (n == "rsld3_offhand")	// the off hand: what it holds, where it is beside the gun hand
+		{
+			let ow = p.player.OffhandWeapon;
+			Vector3 o = RSVR_VRHand.OffPos(p), g = RSVR_VRHand.HandPos(p);
+			Console.Printf("RSLD3 probe: off hand holds %s (free %d), at (%.1f %.1f %.1f), %.1f from the gun hand (%.1f %.1f %.1f)", ow ? ow.GetClassName() : 'nothing',
+				RSLD_Fx_Flipping.OffFree(p), o.x, o.y, o.z, (o - g).Length(), g.x, g.y, g.z);
 			return;
 		}
 		if (n == "rsld3_misspeed")	// the monsters' projectiles in flight: speed now

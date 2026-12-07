@@ -16,7 +16,7 @@ class RSLD_Fx_Conducting : RSLD_Effect
 	override void OnHit(RSLD_Shot s, RSLD_Hit h)
 	{
 		let t = h.target;
-		if (!s.mo || s.b1 || !t || !t.bIsMonster || t.bFRIENDLY) return;
+		if (!s.mo || s.b1 || !RSLD_NewFx.Foe(t)) return;
 		int k = s.pn * 2 + s.hand;
 		if (level.maptime - last[k] < GAP && last[k] > 0) return;
 		s.b1 = true;	// this pull has chained
@@ -56,7 +56,7 @@ class RSLD3_Chain : Thinker
 		while (it.Next())
 		{
 			let a = it.thing;
-			if (!a || a == cur || !a.bIsMonster || !a.bSHOOTABLE || a.health <= 0 || a.bFRIENDLY || a.player) continue;
+			if (a == cur || !RSLD_NewFx.Foe(a)) continue;
 			if (done.Find(a) < done.Size()) continue;
 			double d = cur.Distance3D(a);
 			if (d >= bd || !cur.CheckSight(a, SF_IGNOREVISIBILITY)) continue;

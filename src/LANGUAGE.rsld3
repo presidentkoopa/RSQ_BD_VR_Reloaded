@@ -3,14 +3,16 @@
 [enu default]
 
 LD_FX_TITLE_Deflecting = "Deflecting";
-LD_FX_TITLE_Tethering = "Tethering";
+LD_FX_TITLE_Harvesting = "Harvesting";
+LD_FX_TITLE_Flipping = "Flipping";
 LD_FX_TITLE_Exposing = "Exposing";
 LD_FX_TITLE_Conducting = "Conducting";
 LD_FX_TITLE_Juggling = "Juggling";
 LD_FX_TITLE_Dilating = "Dilating";
 
 LD_FX_DESCR_Deflecting = "Swat enemy projectiles with the barrel: they fly back where it points, swing for a home run\n[BD22 VR]";
-LD_FX_DESCR_Tethering = "Hits tie a line to the enemy: yank the gun back to pull it to you, then blast it for 2x\n[BD22 VR]";
+LD_FX_DESCR_Harvesting = "Kills send a soul shard to orbit your gun hand: your next hit launches them all at the target\n[BD22 VR]";
+LD_FX_DESCR_Flipping = "Toss a coin up with your free hand beside the gun: shoot it and the shot bounces to the nearest enemy, 2x\n[BD22 VR]";
 LD_FX_DESCR_Exposing = "Hits open a glowing weak spot: shoot that spot for triple damage\n[BD22 VR]";
 LD_FX_DESCR_Conducting = "Hits arc lightning on through three more enemies\n[BD22 VR]";
 LD_FX_DESCR_Juggling = "Hits lift enemies into the air, where they take 50% more damage\n[BD22 VR]";

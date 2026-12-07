@@ -63,7 +63,7 @@ class RSLD_Fx_Exposing : RSLD_Effect
 			else sp.Destroy();
 			return;
 		}
-		if (thing.health <= 0 || !thing.bIsMonster) return;
+		if (!RSLD_NewFx.Foe(thing)) return;
 		if (spots.Size() >= MAXSPOTS) { if (spots[0]) spots[0].Destroy(); spots.Delete(0); }
 		let ns = RSLD3_WeakSpot(Actor.Spawn("RSLD3_WeakSpot", thing.pos));
 		if (!ns) return;

@@ -40,7 +40,7 @@ def save(im, name):
 
 os.makedirs(OUT, exist_ok=True)
 save(glow(16, (90, 200, 255), core=0.45), 'R3PCA0')		# Conducting: electric cyan
-save(glow(16, (255, 120, 30), core=0.3), 'R3POA0')		# Tethering: hot orange line
+save(glow(20, (60, 255, 200), core=0.35), 'R3SHA0')		# Harvesting: a soul shard, teal
 save(glow(16, (255, 200, 60), core=0.4), 'R3PGA0')		# Exposing / Deflecting sparks: gold
 save(glow(16, (170, 90, 255), core=0.25), 'R3PVA0')		# Dilating: violet
 save(glow(16, (255, 255, 255), core=0.6), 'R3PWA0')		# white flash
@@ -49,4 +49,19 @@ for f, (s, rr) in enumerate([(1.0, 0.72), (0.8, 0.6)]):
     g = glow(24, (255, 190, 40), core=0.35 * s)
     r = ring(24, (255, 230, 120), width=0.16)
     save(Image.alpha_composite(g, r), 'R3WS' + 'AB'[f] + '0')
+# Flipping's coin: a gold disc face-on (A) and nearly edge-on (B); it spins by swapping them
+def coin(w, h):
+    im = Image.new('RGBA', (16, 16)); c = 7.5
+    for y in range(16):
+        for x in range(16):
+            dx, dy = (x - c) / (w / 2.0), (y - c) / (h / 2.0)
+            d = (dx * dx + dy * dy) ** 0.5
+            if d > 1: continue
+            rim = d > 0.72
+            col = (255, 235, 140) if rim else (235, 180, 40)
+            if not rim and (x + y) % 5 == 0: col = (255, 250, 210)	# a glint
+            im.putpixel((x, y), col + (255,))
+    return im
+save(coin(14, 14), 'R3CNA0')
+save(coin(14, 4), 'R3CNB0')
 print('sprites in', OUT, sorted(os.listdir(OUT)))
