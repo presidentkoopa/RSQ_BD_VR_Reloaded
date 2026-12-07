@@ -67,6 +67,7 @@ class RSLD_G3 play
 			if (n == 'IncendiaryRocket') return 400, 128, true;				// IncendiaryLauncher.dec:105 A_Explode(400, 128)
 			if (n == 'revenantseekermissiles') return 7, 120, true;			// Revenant.dec:915 A_Explode(7, 120, 1)
 			if (n == 'ShortGrenade2') return GRENADE_DMG, GRENADE_RAD, false;	// its GrenadeExplosion: Explosives.dec:388 A_Explode(100, 300)
+			if (n == 'NuclearRocket') return 0, 0, true;	// NukeLauncher.dec: its NuclearExplosion is its own; gone the tic it bursts
 		}
 		return BLAST_DMG, BLAST_RAD, false;
 	}
@@ -398,6 +399,7 @@ class RSLD_Rider : Thinker
 	int blastDmg;			// lane L2: the projectile's own blast (RSLD_G3.BlastOf): damage, radius, and whether it
 	double blastRad;		// explodes itself (no blast actor to replace: its own explosion is scaled in ModifyDamage)
 	bool blastInside;
+	double lastAngle;
 	bool dead, child, claimed, sky, started;
 	Vector3 last, blastPos, from;	// from: where it was on its first tic (round 4: Arcing / Proximity distances)
 	// what the rider changes (multipliers on our projectile's own numbers)
@@ -451,6 +453,7 @@ class RSLD_Rider : Thinker
 		bool bounced = m.bouncecount < prevBounce;
 		if (bounced) bounces++;
 		last = m.pos;
+		lastAngle = m.angle;	// lane L2: for a death after the projectile is gone
 		if (fx) fx.RiderTick(self, bounced);
 		if (m) prevBounce = m.bouncecount;
 	}

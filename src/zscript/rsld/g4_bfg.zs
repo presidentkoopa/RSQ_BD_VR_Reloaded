@@ -25,6 +25,27 @@ class RSLD_G4 play
 class RSLD_G4Fx : RSLD_G3Fx
 {
 	override bool Rides(int k) { return k == RSLD_G3.K_BFG; }
+
+	// lane L2 2026-12-07: the BFG slot's other guns since 2.0.5o (BFG 10k, Nuke Launcher, Unmaker, Hellish Missile
+	// Launcher: data.zs Family) fire no BFG ball, so no G4 effect rode them (rig alt_3: Annihilating, Nova, Shockwave,
+	// Stasis did nothing). What LegenDoom's ball does where it lands (a blast, a cascade, a stun, an anomaly) is done
+	// where their projectile lands; what needs the ball's own rays stays on the BFG 9000 (OtherGuns false: Energetic).
+	// A gun that fires several projectiles a shot (the Unmaker's 8 lasers, the Hellish launcher's 3) gets it once a
+	// shot (OncePerShot), except a per-hit effect (Stasis), so a cascade / blast is LegenDoom's one per trigger pull.
+	virtual bool OtherGuns() { return true; }
+	virtual bool OncePerShot() { return true; }
+	override void OnMissile(RSLD_Shot s, Actor m)
+	{
+		int k = RSLD_G3.Kind(m);
+		if (k == RSLD_G3.K_BFG) { Super.OnMissile(s, m); return; }
+		if (k == RSLD_G3.K_NONE || s.slot != 8 || !OtherGuns()) return;
+		if (OncePerShot() && s.b2) { OtherMore(s, m); return; }
+		s.b2 = true;
+		let r = RSLD_G3.Ride(s, m, self);
+		if (r) RiderSpawn(r);
+	}
+	// a second projectile of the same shot (OncePerShot)
+	virtual void OtherMore(RSLD_Shot s, Actor m) {}
 }
 
 // Annihilating (E: BF): "Dangerous explosion on impact, rays also explode": A_Explode(256, 256, 0) at the ball and
@@ -34,7 +55,7 @@ class RSLD_Fx_Annihilating : RSLD_G4Fx
 {
 	override void RiderDeath(RSLD_Rider r)
 	{
-		if (r.sky || !r.m) return;
+		if (r.sky || (!r.m && r.kind == RSLD_G3.K_BFG)) return;	// lane L2: another gun's projectile may be gone already (r.last)
 		double rad = RSLD_G3.N("Annihilating", "rad");
 		RSLD_G3.BoomAt(r.s, r.last, int(RSLD_G3.N("Annihilating", "expl")), rad, 0, 0, 0, 'Desintegrate');
 		// its own rays (this tic or the next): a blast where each one lands (caught as its flash is first seen)
@@ -48,6 +69,7 @@ class RSLD_Fx_Annihilating : RSLD_G4Fx
 // Energetic (U: BF): "Emits twice as many BFG rays" (A_BFGSpray("LDBFGFlash", 80) = 2 x 40): our 50, then 50 more
 class RSLD_Fx_Energetic : RSLD_G4Fx
 {
+	override bool OtherGuns() { return false; }	// lane L2: twice the BFG ball's rays: the other BFG-slot guns have none
 	override void RiderAfter(RSLD_Rider r)
 	{
 		if (r.sky || r.deadAge != 2 || !r.m) return;
@@ -111,12 +133,14 @@ class RSLD_Fx_Nova : RSLD_G4Fx
 {
 	override void RiderDeath(RSLD_Rider r)
 	{
-		if (r.sky || !r.m) return;
-		RSLD_G3.SkipSpray(r.m, r);
+		if (r.sky || (!r.m && r.kind == RSLD_G3.K_BFG)) return;	// lane L2: another gun's projectile may be gone already (r.last)
+		if (r.m) RSLD_G3.SkipSpray(r.m, r);
 		let c = RSLD.AC("LDNovaBFGBall2");
 		if (!c) return;
 		double ofs = 0;
-		if (r.m.ceilingz - r.last.z < 16) ofs = -8; else if (r.last.z - r.m.floorz < 16) ofs = 8;
+		let sec = level.PointInSector(r.last.xy);
+		double cz = r.m ? r.m.ceilingz : sec.ceilingplane.ZAtPoint(r.last.xy), fz = r.m ? r.m.floorz : sec.floorplane.ZAtPoint(r.last.xy);
+		if (cz - r.last.z < 16) ofs = -8; else if (r.last.z - fz < 16) ofs = 8;
 		Vector3 at = r.last + (0, 0, ofs);
 		let sp = RSLD.AC("LDNovaLightningSparks");
 		if (sp) Actor.Spawn(sp, r.last, NO_REPLACE);
@@ -127,7 +151,7 @@ class RSLD_Fx_Nova : RSLD_G4Fx
 				let b = Actor.Spawn(c, at, NO_REPLACE);
 				if (!b) continue;
 				b.target = r.s.mo;
-				b.angle = r.m.angle + a; b.pitch = p;
+				b.angle = (r.m ? r.m.angle : r.lastAngle) + a; b.pitch = p;
 				b.Vel3DFromAngle(b.Speed, b.angle, -p);
 				n++;
 			}
@@ -159,9 +183,12 @@ class RSLD_Fx_Raycaster : RSLD_G3Fx
 // barrel, and the shot gives back what LegenDoom saves (20 of 40: half of what ours took).
 class RSLD_Fx_Scattering : RSLD_G4Fx
 {
+	// lane L2: the shot is rays: the shot's other projectiles (the Unmaker's 8 lasers) are not fired either
+	override void OtherMore(RSLD_Shot s, Actor m) { let r = RSLD_G3.Ride(s, m, self); if (r) r.b2 = true; }	// gone on its first tic (RiderStart)
 	override void RiderStart(RSLD_Rider r)
 	{
 		if (r.child || !r.m) return;
+		if (r.b2) { r.m.Destroy(); return; }	// lane L2: another projectile of a shot that is already rays
 		double a, p;
 		[a, p] = RSLD_G3.Dir(r.m);
 		let b = RSLD_G3.BoomAt(r.s, r.m.pos, 0, 0, 0, 0, 1);	// a carrier for the spray: its angle, the player as target
@@ -187,8 +214,8 @@ class RSLD_Fx_Shockwave : RSLD_G4Fx
 	override void RiderSpawn(RSLD_Rider r) { r.noRays = true; }
 	override void RiderDeath(RSLD_Rider r)
 	{
-		if (r.sky || !r.m) return;
-		RSLD_G3.SkipSpray(r.m, r);
+		if (r.sky || (!r.m && r.kind == RSLD_G3.K_BFG)) return;	// lane L2: another gun's projectile may be gone already (r.last)
+		if (r.m) RSLD_G3.SkipSpray(r.m, r);
 		int d = int(RSLD_G3.N("Shockwave", "dmg") * RSLD_G4.OUR_RAYS / RSLD_G3.N("Base3", "bfg_rays")) * random(1, 8);
 		double rad = RSLD_G3.N("Shockwave", "rad");
 		RSLD_G3.BoomAt(r.s, r.last, d, rad, 0, 0, 0, 'Desintegrate');
@@ -201,12 +228,18 @@ class RSLD_Fx_Shockwave : RSLD_G4Fx
 // rays; LegenDoom's stasis actor, its own sounds stopped, SLOWON on the enemy (scope 4 effects/stasis).
 class RSLD_Fx_Stasis : RSLD_G4Fx
 {
+	override bool OncePerShot() { return false; }	// lane L2: every projectile of the shot stuns what it hits
 	override void RiderSpawn(RSLD_Rider r) { r.dmgMul = 0; r.noExpl = true; r.noRays = true; r.m.bHITTRACER = true; }
+	// lane L2: the first monster it hits, remembered (a projectile gone the tic it bursts has no tracer to read)
+	override void RiderDamage(RSLD_Shot s, RSLD_Hit h, RSLD_Rider r)
+	{
+		if (r && !r.a1 && h.target && h.target.bISMONSTER && h.inflictor == r.m) r.a1 = h.target;
+	}
 	override void RiderDeath(RSLD_Rider r)
 	{
-		if (!r.m) return;
-		RSLD_G3.SkipSpray(r.m, r);
-		let t = r.m.tracer;
+		if (r.m) RSLD_G3.SkipSpray(r.m, r);
+		let t = r.m ? r.m.tracer : null;
+		if (!t) t = r.a1;
 		if (r.sky || !t || !t.bISMONSTER || t.health <= 0) { RSLD_G3.Log(r, "no enemy hit"); return; }
 		let c = RSLD.AC(t.bBOSS ? "LDStasisEffectBoss" : "LDStasisEffect");
 		if (!c) return;
