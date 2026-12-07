@@ -32,6 +32,11 @@ class RSLD_G3 play
 	static int Kind(Actor m)
 	{
 		if (!m) return K_NONE;
+		// lane L2 2026-12-07: BD22's glass-breaker helpers fly beside the real projectile (GrenadeLaunch.dec fires
+		// GrenadeMissileBreaksGlass : ShortGrenade with its ShortGrenade2; RocketLauncher.dec its RocketGlassBreaker):
+		// never a projectile of ours (rig: Plasmatic turned the grenade launcher's helper into a second plasma rocket)
+		string gn = m.GetClassName();
+		if (gn.MakeLower().IndexOf("glass") >= 0) return K_NONE;
 		for (class<Actor> c = m.GetClass(); c && c != "Actor"; c = (class<Actor>)(c.GetParentClass()))
 		{
 			Name n = c.GetClassName();
@@ -249,6 +254,7 @@ class RSLD_G3Reg : Thinker
 	}
 
 	RSLD_G3Plasmatic plasmatic;
+	Array<RSLD_L2Ride> l2ride;	// lane L2: the G2 effects' projectile riders (l2_g2x.zs)
 	// TORGUE: enemies that explode when they die (and the pull that marked them)
 	Array<Actor> marked;
 	Array<RSLD_Shot> markedBy;

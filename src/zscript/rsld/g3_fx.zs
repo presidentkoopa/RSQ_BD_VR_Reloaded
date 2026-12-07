@@ -792,9 +792,13 @@ class RSLD_G3Plasmatic : RSLD_G3Fx
 	static void Rocket(RSLD_Shot s, Actor m)
 	{
 		int k = RSLD_G3.Kind(m);
-		if (k != RSLD_G3.K_ROCKET && k != RSLD_G3.K_GRENADE) return;
+		// lane L2 2026-12-07: the Devastator (a Rocket Launcher slot gun since 2.0.5o) fires four DEvastatorMissile mini
+		// rockets (Devastator.dec:164, Damage 20, blast A_Explode(7, 120, 1) from revenantseekermissiles' Death,
+		// Revenant.dec:915): each becomes LegenDoom's plasma rocket too (rig sweep: Plasmatic did nothing on it)
+		if (k != RSLD_G3.K_ROCKET && k != RSLD_G3.K_GRENADE && !Mini(m)) return;
 		RSLD_G3.Ride(s, m, Get());
 	}
+	static bool Mini(Actor m) { return m && m.GetClassName() == 'DEvastatorMissile'; }
 	override void RiderStart(RSLD_Rider r)
 	{
 		let c = RSLD.AC("LDPlasmaticRocket");
@@ -812,8 +816,9 @@ class RSLD_G3Plasmatic : RSLD_G3Fx
 	{
 		if (r.sky || !r.m) return;
 		RSLD_G3.Silence(r.m, 6);
-		RSLD_G3.BoomAt(r.s, r.last, RSLD_G3.BLAST_DMG, RSLD_G3.BLAST_RAD, 0, XF_HURTSOURCE, 0, 'ExplosiveImpact', 0, "Explosion");
-		RSLD_G3.Log(r, "burst: our blast 100/150");
+		bool mini = r.cls && r.cls.GetClassName() == 'DEvastatorMissile';	// lane L2: its own small blast, not the rocket's
+		RSLD_G3.BoomAt(r.s, r.last, mini ? 7 : RSLD_G3.BLAST_DMG, mini ? 120 : RSLD_G3.BLAST_RAD, 0, mini ? 0 : XF_HURTSOURCE, 0, 'ExplosiveImpact', 0, "Explosion");
+		RSLD_G3.Log(r, mini ? "burst: the Devastator missile's own blast 7/120" : "burst: our blast 100/150");
 	}
 	// called from RSLD_Fx_Plasmatic.ModifyDamage
 	static bool Dmg(RSLD_Shot s, RSLD_Hit h)

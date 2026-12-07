@@ -44,10 +44,19 @@ class RSLD_G5Speed : RSLD_G5Effect
 // 14 tics) over its FireRapid (12 - 5 = 7): x2 on our gun's own cycle. Hand actions at hand speed.
 class RSLD_Fx_Rapid : RSLD_G5Speed
 {
-	override double Speed(RSLD_Held c)
+	double Factor()
 	{
 		double r = Num("pi_cyc") - Num("pi_rf");
 		return r > 0 ? RSLD_G5.BaseCycle() / r : 1.0;
+	}
+	override double Speed(RSLD_Held c) { return Factor(); }
+	// lane L2 2026-12-07: a VR punch or saw cut has no fire cycle to quicken (the arm is the cycle; the saw cuts on
+	// contact), so it did nothing there (rig sweep: Rapid@Fists, Rapid@Chainsaw as the plain weapon). LegenDoom's fists /
+	// chainsaw Rapid (Fist.dec:1270 FireRapid, Chainsaw.dec:1202) is twice the attacks: a strike lands for x2 instead.
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h)
+	{
+		if (!RSLD_L2G2.StrikeHit(s, h) || (s.slot != 0 && s.slot != 1)) return;
+		h.mult *= Factor();
 	}
 }
 
@@ -55,12 +64,21 @@ class RSLD_Fx_Rapid : RSLD_G5Speed
 // its four 1-tic prefire frames at health <= 75, two at <= 50, three at <= 25 (14 -> 13 / 12 / 11 tics a shot).
 class RSLD_Fx_Trailblazing : RSLD_G5Speed
 {
-	override double Speed(RSLD_Held c)
+	double Factor(Actor mo)
 	{
 		double base = Num("pre") + Num("end") - Num("end_rf");
-		int hp = c.mo.health;
+		int hp = mo ? mo.health : 100;
 		int k = (hp <= Num("hp1") ? 1 : 0) + (hp <= Num("hp2") ? 1 : 0) + (hp <= Num("hp3") ? 1 : 0);
 		return base - k > 0 ? base / (base - k) : 1.0;
+	}
+	override double Speed(RSLD_Held c) { return Factor(c.mo); }
+	// lane L2 2026-12-07: as Rapid's, on a VR punch / saw cut the faster cycle becomes the strike's damage (Fist.dec:615
+	// FireTrailblazing, Chainsaw.dec:609: the same frames skipped at health <= 75 / 50 / 25)
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h)
+	{
+		if (!RSLD_L2G2.StrikeHit(s, h) || (s.slot != 0 && s.slot != 1)) return;
+		double f = Factor(s.mo);
+		if (f != 1) h.mult *= f;
 	}
 }
 

@@ -45,6 +45,14 @@ class RSLD_Fx_Renegade : RSLD_G2_Effect
 // roll of its own volley's spread; the twin takes no ammo.
 class RSLD_Fx_TwinShot : RSLD_G2_Effect
 {
+	// lane L2 2026-12-07 (l2_g2x.zs): on the rocket launcher, plasma rifle and BFG a second projectile; a VR punch or
+	// saw cut lands twice (Fist.dec:1480 / Chainsaw.dec:1401: two A_CustomPunch / A_Saw: x2)
+	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_TWIN, name); }
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h)
+	{
+		if (RSLD_L2G2.StrikeHit(s, h)) { h.mult *= 2; return; }
+		RSLD_L2G2.Forward(s, h);
+	}
 	override bool OnPellet(RSLD_Shot s, RSLD_Pellet p)
 	{
 		int n = PatternIndex(s, p);
@@ -68,6 +76,23 @@ class RSLD_Fx_TwinShot : RSLD_G2_Effect
 // two copies at aim +-15 deg, rolled uniformly (frandom, as LD) inside our volley's spread.
 class RSLD_Fx_TripleThreat : RSLD_G2_Effect
 {
+	// lane L2 2026-12-07 (l2_g2x.zs): two more projectiles at +-15; a VR punch / saw cut also hits at +-15 deg at
+	// LegenDoom's reach (Fist.dec:1471 range 64, Chainsaw.dec:1386 range 65 with +-2.8125 jitter)
+	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_TRIPLE, name); }
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h) { RSLD_L2G2.Forward(s, h); }
+	override void OnMelee(RSLD_Shot s, Actor strike)
+	{
+		if (!s.mo || !strike || (s.slot != 0 && s.slot != 1)) return;
+		bool saw = s.slot == 1;
+		double rng = Num(saw ? "cs_range" : "fi_range"), jit = saw ? Num("cs_jitter") : 0;
+		// reach from the hand, as the VR strike's own: the strike's distance from the player plus LegenDoom's reach
+		rng += s.mo.Distance3D(strike);
+		double a = s.mo.AngleTo(strike), pt = s.mo.pitch;
+		int dmg = max(1, strike.GetMissileDamage(0, 1));
+		for (int sd = -1; sd <= 1; sd += 2)
+			s.FirePellet(a + sd * Num("offset") + frandom[rsld_l2](-jit, jit), pt, dmg, "BulletPuff", rng);
+		s.Log(String.Format("triple threat: %s also hits at +-%g deg, %d damage, reach %.0f", saw ? "the cut" : "the punch", Num("offset"), dmg, rng));
+	}
 	override bool OnPellet(RSLD_Shot s, RSLD_Pellet p)
 	{
 		int n = PatternIndex(s, p);
@@ -89,6 +114,9 @@ class RSLD_Fx_TripleThreat : RSLD_G2_Effect
 // Under MISSILERANGE they stay hitscans in True Bullets mode, as LD's do (playerrounds.zs:233).
 class RSLD_Fx_ShortRange : RSLD_G2_Effect
 {
+	// lane L2 2026-12-07 (l2_g2x.zs): three projectiles on one line that burst at LegenDoom's short reach
+	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_SHORT, name); }
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h) { RSLD_L2G2.Forward(s, h); }
 	override bool OnPellet(RSLD_Shot s, RSLD_Pellet p)
 	{
 		int n = PatternIndex(s, p);
@@ -267,8 +295,13 @@ class RSLD_Fx_Gauss : RSLD_G2_Effect
 // puff's ProjectileKickBack, else the weapon's Kickback; x the skill factor; damage * 0.125 * kickback / mass, max 32).
 class RSLD_Fx_Heavy : RSLD_G2_Effect
 {
+	// lane L2 2026-12-07 (l2_g2x.zs): LegenDoom's Heavy rocket / plasma ball / BFG ball (ProjectileKickBack 4000) on ours,
+	// and LDHeavyFistsPuff's 4000 on a VR punch
+	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_HEAVY, name); }
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h) { RSLD_L2G2.Forward(s, h); }
 	override void OnHit(RSLD_Shot s, RSLD_Hit h)
 	{
+		if (s && s.slot == 0 && RSLD_L2G2.StrikeHit(s, h)) { RSLD_L2G2.Thrust(s, h, Num("kick")); return; }
 		let t = h.target;
 		if (!t || !s || s.pull == 0 || s.melee || !s.mo || h.damage <= 0 || RSLD_G2.Ours(h.inflictor)) return;
 		if (t.bNOCLIP || t.bDONTTHRUST || (h.inflictor && h.inflictor.bNODAMAGETHRUST) || t.Mass <= 0) return;
@@ -306,6 +339,19 @@ class RSLD_G2_Boom : Actor
 
 class RSLD_Fx_Explosive : RSLD_G2_Effect
 {
+	// lane L2 2026-12-07 (l2_g2x.zs): projectiles burst into LegenDoom's small blasts; a VR punch / saw cut explodes
+	// where it lands (LDRareExplosiveFistPuff / LDExplosiveChainsawPuff: LDExplosiveBulletPuff's 15/64)
+	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_EXPLOSIVE, name); }
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h) { RSLD_L2G2.Forward(s, h); }
+	override void OnHit(RSLD_Shot s, RSLD_Hit h)
+	{
+		if (!RSLD_L2G2.StrikeHit(s, h)) return;
+		if (s.slot == 1 && level.maptime < s.i1) return;	// the saw cuts every other tic: one blast a cut
+		s.i1 = level.maptime + 1;
+		RSLD_L2G2.Boom(s, h.target.pos + (0, 0, h.target.Height * 0.5), !s.b2);
+		s.b2 = true;
+		if (RSLD.Debug()) s.Log(String.Format("explosive strike: 15/64 on %s", h.target.GetClassName()));
+	}
 	override void OnPelletEnd(RSLD_Shot s, RSLD_Pellet p, int res, Vector3 at, Actor thing)
 	{
 		if (res == RSLD.RES_NONE || !s.mo || s.melee) return;
@@ -392,6 +438,9 @@ class RSLD_Fx_Flak : RSLD_G2_Effect
 // monster costs 5, with LegenDoom's own cooldown and hit items on the player. A sky shot: no puff in LD, no cost here.
 class RSLD_Fx_Cursed : RSLD_G2_Effect
 {
+	// lane L2 2026-12-07 (l2_g2x.zs): x4 projectiles; one that hits no monster hurts you
+	override void OnMissile(RSLD_Shot s, Actor m) { RSLD_L2G2.OnMissile(s, m, RSLD_L2G2.M_CURSED, name); }
+	override void ModifyDamage(RSLD_Shot s, RSLD_Hit h) { RSLD_L2G2.Forward(s, h); }
 	override bool OnPellet(RSLD_Shot s, RSLD_Pellet p)
 	{
 		int mult = int(Num("dmg") / RSLD.Num("Base", "sg_dmg"));	// 20 / 5
@@ -407,7 +456,7 @@ class RSLD_Fx_Cursed : RSLD_G2_Effect
 
 	override void OnPullEnd(RSLD_Shot s)
 	{
-		if (!s.mo) return;
+		if (!s.mo || s.pellets == 0) return;	// lane L2: a projectile pull's misses are its riders' (l2_g2x.zs)
 		string why;
 		if (s.b1) why = "a monster was hit: no cost";
 		else if (!s.b2) why = "no puff (the sky): no cost";
@@ -587,6 +636,21 @@ class RSLD_G2_Blastwave : Actor
 
 class RSLD_Fx_Blastwave : RSLD_G2_Effect
 {
+	// lane L2 2026-12-07 (l2_g2x.zs): LegenDoom's rocket / plasma / BFG blastwave from the muzzle with every shot; its
+	// knife / saw blastwave where a VR punch or saw cut lands
+	override void OnMissile(RSLD_Shot s, Actor m)
+	{
+		if (s.b1 || RSLD_G3.Kind(m) == RSLD_G3.K_NONE || !s.mo) return;
+		s.b1 = true;
+		Vector3 at; double a, pt;
+		[at, a, pt] = RSLD_G2.Muzzle(s.mo, s.hand, s.mo.angle, s.mo.pitch);
+		RSLD_L2G2.Blastwave(s, at, a, pt, true);
+	}
+	override void OnMelee(RSLD_Shot s, Actor strike)
+	{
+		if (!strike || (s.slot != 0 && s.slot != 1)) return;
+		RSLD_L2G2.Blastwave(s, strike.pos, 0, 0, false);
+	}
 	override bool OnPellet(RSLD_Shot s, RSLD_Pellet p)
 	{
 		if (s.b1) return false;
