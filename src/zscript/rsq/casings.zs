@@ -89,7 +89,11 @@ class RSA_Casings : EventHandler
 		let t = c.target;
 		if (PlayerPawn(t))
 			return PlayerPawn(t);
-		return t ? PlayerPawn(t.target) : null;
+		// fix (owner 2026-12-07: "my guns are making noises and ejecting casings every time enemies fire"):
+		// only a SPAWNER (a missile) hands its owner on. BD22/XMVE zombies A_SpawnItem a RifleCaseSpawn whose
+		// A_CustomMissile walks the owner chain to the MONSTER (Casing.dec), and a monster's target is its enemy:
+		// you. So t.target turned every enemy's brass into yours -- moved to your port, clinking at your hand.
+		return (t && t.bMissile) ? PlayerPawn(t.target) : null;
 	}
 
 	override void WorldThingSpawned(WorldEvent e)
