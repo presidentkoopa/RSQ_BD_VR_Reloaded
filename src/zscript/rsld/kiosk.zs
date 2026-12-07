@@ -49,13 +49,16 @@
 // every BD22 / BD22 VR weapon type, off-hand / Purist / Dual copies read as their gun); every request below reads it,
 // and a 3-field offer works as before. New requests:
 //   GetInt("guns.v")                         1: this kiosk service knows guns (RSQ Miniboss asks before "guns")
-//   GetString("guns", "", 0, 0, player)      the weapon types the player carries, "Gun|Gun|..." (RSLD_KioskGuns order)
+//   GetString("guns", "", 0, 0, player)      the weapon types the player carries, "Gun|Gun|..." (RSLD_KioskGuns order);
+//                                            "free" for "": only those whose own legendary record is empty
 //   GetString("types")                       every weapon type a kiosk can offer in this load order, "Gun|Gun|..."
 //   GetString("roll.gun", "<gun>", n, tier)  n offers (1..6) ON THAT ONE GUN, each a different effect, a Boss kiosk's
 //                                            rarity (KioskRarity: Common .. Rare); "" when the LD mode carries none there
 //   GetString("roll.gun.epic", "<gun>", n)   the same, every one Epic (a Big Boss's kiosk); fewer when fewer exist
-// "give" on a gun offer hands over THAT gun (unless he carries it or a copy) with the offer's effect bound to it; a
-// legendary that gun already holds is replaced (the strip's SWAP EFFECT): he chose it at the kiosk and paid for it.
+// "give" on a gun offer hands over THAT gun (unless he carries it or a copy) with the offer's effect on that gun's own
+// record (lane L1's RSLD_Legend.Give); "yours" / "yours.stats" / "yours.desc" read that gun's own record (RSLD_Legend.OfGun).
+// One legendary per weapon stays (coordinator 2026-12-07): a gun with one already leaves the bought one lying (2), so
+// RSQ Miniboss sells only to a gun without one.
 class RSLD_KioskService : Service
 {
 	// LEGENDARY ECONOMY (2.0.5w, CVARINFO.rsld rsq_ld_economy): on unless switched off
@@ -237,49 +240,22 @@ class RSLD_KioskService : Service
 	// the real legendary, made at the player and offered to him the way touching it would
 	static play int Give(string offer, Actor who)
 	{
-		if (!RSLD.On() || !who || !who.player) return 0;
+		let pp = PlayerPawn(who);
+		if (!RSLD.On() || !pp || !pp.player) return 0;
 		int r; string e;
 		int s = SlotOf(offer, r, e);
 		if (s < 0) return 0;
-		// A GUN OFFER (2026-12-07): that gun, and a legendary it already holds is replaced (he chose SWAP EFFECT and paid);
-		// without this the pickup's one-legendary-per-gun rule would leave the bought one lying at his feet for good
-		string gun = GunOf(offer);
-		int ti = RSLD_KioskGuns.TypeIndex(gun);
-		if (ti >= 0)
-		{
-			gun = RSLD_KioskGuns.TypeName(ti);
-			int hr; string he;
-			[hr, he] = RSLD_KioskGuns.GunLegend(who, gun);
-			if (he != "" || hr >= 0)
-			{
-				RSLD_KioskGuns.ForgetGun(who, gun);
-				if (RSLD.Debug()) Console.Printf("RSLD kiosk: the %s's %s %s makes way for the one bought", gun, hr >= 0 ? RSLD_Data.Rarities[hr] : "", he);
-			}
-		}
-		let p = RSLD_LegendaryPickup(Actor.Spawn("RSLD_LegendaryPickup", who.pos + (0, 0, 8)));
-		if (!p) return 0;
-		p.angle = who.angle;
-		if (ti >= 0)
-		{
-			p.Setup(s, r, e, true, gun);	// the gun shown is the gun given
-			// Setup turns a BrutalPistol into the Silvergun with "Silvergun Replaces Pistol" (a drop's rule); a kiosk
-			// offer for the Pistol he carries is the Pistol, so it is put back
-			if (p.gun != Name(gun))
-			{
-				p.gun = gun;
-				p.look = (class<Weapon>)(RSLD.AC(gun));
-				if (p.look) { let d = GetDefaultByType(p.look); if (d.SpawnState) { p.sprite = d.SpawnState.sprite; p.frame = d.SpawnState.frame; } p.scale = d.scale; }
-			}
-		}
-		else p.Setup(s, r, e, true);
-		bool ok; Actor dummy;
-		[ok, dummy] = p.CallTryPickup(who);
-		if (RSLD.Debug()) Console.Printf("RSLD kiosk: gave %s %s %s to player %d: %s", RSLD_Data.Slots[s], RSLD_Data.Rarities[r], e,
-			who.PlayerNumber(), ok ? "taken" : "left lying (he carries a legendary of that slot)");
-		if (ok) return 1;
-		// left lying: it waits a moment before it can be touched (not taken straight back when he steps off)
-		if (p && !p.bDestroyed) { p.pickupDelay = 35; p.bSPECIAL = false; }
-		return 2;
+		// A GUN OFFER (2026-12-07): the gun shown is the gun given, its legendary on that gun's own record (lane L1's
+		// RSLD_Legend.Give, l1_legend.zs). replace false (coordinator 2026-12-07: keep LegenDoom's one legendary per weapon
+		// for now): a gun that has one already leaves it lying (2). RSQ Miniboss's kiosk rolls on guns without one first
+		// ("guns" "free") and refuses to sell an offer whose gun has one before it takes any gold (its "yours").
+		// A slot-only offer: a gun of that slot, as before ("").
+		int ti = RSLD_KioskGuns.TypeIndex(GunOf(offer));
+		string gun = ti >= 0 ? RSLD_KioskGuns.TypeName(ti) : "";
+		int got = RSLD_Legend.Give(pp, s, r, e, gun, false);
+		if (RSLD.Debug()) Console.Printf("RSLD kiosk: gave %s %s %s (%s) to player %d: %s", RSLD_Data.Slots[s], RSLD_Data.Rarities[r], e,
+			gun != "" ? gun : "a gun of the slot", pp.PlayerNumber(), got == 1 ? "taken" : (got == 2 ? "left lying (that gun has a legendary)" : "not made"));
+		return got;
 	}
 
 	override int GetInt(String request, String stringArg, int intArg, double doubleArg, Object objectArg, Name nameArg)
@@ -298,35 +274,26 @@ class RSLD_KioskService : Service
 		}
 		return -1;
 	}
+	// the gun an offer is about: a gun offer's own, a slot-only offer's stand-in (RSLD_Handler.GiveClassFor)
+	static play string OfferGun(string offer, int s, Actor who)
+	{
+		int ti = RSLD_KioskGuns.TypeIndex(GunOf(offer));
+		if (ti >= 0) return RSLD_KioskGuns.TypeName(ti);
+		class<Weapon> g = RSLD_Handler.GiveClassFor(s, who);
+		if (!g) return "";
+		string gn = g.GetClassName();	// (a ?: of a Name and a string does not compile on QZD 17.3)
+		return gn;
+	}
+
+	// 2026-12-07 (lane L1: every gun its own legendary; LegenDoom's slot tokens now only mirror the gun in hand): what the
+	// offer's GUN holds, from its own record (RSLD_Legend.OfGun), and whether he carries it
 	static play string Yours(string offer, Actor who)
 	{
 		int r; string e;
 		int s = SlotOf(offer, r, e);
 		if (s < 0 || !who) return "";
-		string sn = RSLD_Data.Slots[s];
-		// a gun offer (2026-12-07): what THAT gun holds, and whether he carries it (or an off-hand / Purist / Dual copy)
-		int ti = RSLD_KioskGuns.TypeIndex(GunOf(offer));
-		if (ti >= 0)
-		{
-			int gr; string ge;
-			[gr, ge] = RSLD_KioskGuns.GunLegend(who, RSLD_KioskGuns.TypeName(ti));
-			string gt = "";
-			if (ge != "")
-			{
-				string k3 = "LD_FX_TITLE_" .. ge;
-				gt = StringTable.Localize("$" .. k3);
-				if (gt == k3 || gt == "$" .. k3 || gt == "") gt = ge;
-				gt = gt.MakeUpper();
-			}
-			return String.Format("%d|%s|%d", ge == "" ? -1 : gr, gt, RSLD_KioskGuns.Carries(who, ti) ? 1 : 0);
-		}
-		int hr = -1;
-		for (int k = 0; k < 4; k++)
-		{
-			class<Inventory> rc = "LD" .. sn .. "Legendary" .. RSLD_Data.Rarities[k];
-			if (rc && who.CountInv(rc) > 0) hr = k;
-		}
-		string he = RSLD_Reroll.EffectOf(who, s);
+		int hr; string he;
+		[hr, he] = RSLD_KioskGuns.GunLegend(who, OfferGun(offer, s, who));
 		string title = "";
 		if (he != "")
 		{
@@ -335,21 +302,28 @@ class RSLD_KioskService : Service
 			if (title == k2 || title == "$" .. k2 || title == "") title = he;
 			title = title.MakeUpper();
 		}
-		class<Weapon> g = RSLD_Handler.GiveClassFor(s, who);
-		// 2.0.5f: the gun's family counts (the Rifle for a Chaingun offer, the Silvergun for a Pistol one)
-		bool owns = RSLD_Handler.OwnsGun(who, s, g) || RSLD_Handler.OwnsFamily(who, s);
+		bool owns;
+		int ti = RSLD_KioskGuns.TypeIndex(GunOf(offer));
+		// a gun offer: that gun or one of its copies (an off-hand one too)
+		if (ti >= 0) owns = RSLD_KioskGuns.Carries(who, ti);
+		else
+		{
+			// 2.0.5f: the gun's family counts (the Rifle for a Chaingun offer, the Silvergun for a Pistol one)
+			class<Weapon> g = RSLD_Handler.GiveClassFor(s, who);
+			owns = RSLD_Handler.OwnsGun(who, s, g) || RSLD_Handler.OwnsFamily(who, s);
+		}
 		return String.Format("%d|%s|%d", he == "" ? -1 : hr, title, owns ? 1 : 0);
 	}
 
-	// the effect the player holds on an offer's slot ("" none)
+	// the effect the offer's gun holds ("" none)
 	static play string YourEffect(string offer, Actor who)
 	{
 		int r; string e;
 		int s = SlotOf(offer, r, e);
 		if (s < 0 || !who) return "";
-		int ti = RSLD_KioskGuns.TypeIndex(GunOf(offer));	// a gun offer: that gun's (2026-12-07)
-		if (ti >= 0) { int gr; string ge; [gr, ge] = RSLD_KioskGuns.GunLegend(who, RSLD_KioskGuns.TypeName(ti)); return ge; }
-		return RSLD_Reroll.EffectOf(who, s);
+		int hr; string he;
+		[hr, he] = RSLD_KioskGuns.GunLegend(who, OfferGun(offer, s, who));
+		return he;
 	}
 
 	// ================================================================ THE NUMBERS (2.0.5f)
@@ -423,7 +397,7 @@ class RSLD_KioskService : Service
 		// 2026-12-07 (owner: "all brutaldoom weapon types. one weapon per kiosk."): one gun's offers, the guns he carries
 		if (request ~== "roll.gun") return RollGun(stringArg, intArg, int(doubleArg), false);
 		if (request ~== "roll.gun.epic") return RollGun(stringArg, intArg, int(doubleArg), true);
-		if (request ~== "guns") return RSLD_KioskGuns.CarriedList(Actor(objectArg));
+		if (request ~== "guns") return RSLD_KioskGuns.CarriedList(Actor(objectArg), stringArg ~== "free");	// "free": only guns with no legendary of their own
 		if (request ~== "types") return RSLD_KioskGuns.Offerable();
 		if (request ~== "yours") return Yours(stringArg, Actor(objectArg));
 		if (request ~== "stats") { int r; string e; return SlotOf(stringArg, r, e) >= 0 ? Stats(e) : ""; }
@@ -560,7 +534,8 @@ class RSLD_KioskGuns play
 		return false;
 	}
 	// the weapon types he carries, in the rows' order, "Gun|Gun|..." (owner 2026-11-22: the kiosk offers only guns you have)
-	static string CarriedList(Actor who)
+	// free: only those whose own legendary record is empty (a kiosk can sell them one: one legendary per weapon)
+	static string CarriedList(Actor who, bool free = false)
 	{
 		if (!who) return "";
 		Array<bool> has;
@@ -572,7 +547,12 @@ class RSLD_KioskGuns play
 			if (ti >= 0) has[ti] = true;
 		}
 		string res = "";
-		for (int i = 0; i < has.Size(); i++) if (has[i]) res = res .. (res == "" ? "" : "|") .. TypeName(i);
+		for (int i = 0; i < has.Size(); i++)
+		{
+			if (!has[i]) continue;
+			if (free) { int hr; string he; [hr, he] = GunLegend(who, TypeName(i)); if (he != "") continue; }
+			res = res .. (res == "" ? "" : "|") .. TypeName(i);
+		}
 		return res;
 	}
 	// every type a kiosk can offer in this load order: its class is loaded and its slot has an effect the LD mode carries
@@ -608,21 +588,15 @@ class RSLD_KioskGuns play
 		return pool.Size() ? pool[random(0, pool.Size() - 1)] : "";
 	}
 
-	// ---- THE ONE PLACE THE KIOSK READS AND CLEARS A GUN'S LEGENDARY (lane L1 is moving legendaries from per-slot to
-	// per-weapon storage, owner: "every gun can carry a legendoom effect, no shared"; when its lookup / setter lands, these
-	// two bodies switch to it and nothing else in the kiosk changes). Today: 2.0.5q's per-gun store, RSLD_GunBind.
-	// the rarity (-1 none) and effect ("" none) the player's gun holds
-	static int, string GunLegend(Actor who, Name gun)
+	// THE ONE PLACE THE KIOSK READS A GUN'S LEGENDARY: lane L1's per-weapon record (l1_legend.zs RSLD_Legend.OfGun; owner
+	// 2026-12-07, "every gun can carry a legendoom effect, no shared"). The rarity (-1 none) and effect ("" none) the player's
+	// gun holds (any copy of it), whether or not he still carries it
+	static int, string GunLegend(Actor who, string gun)
 	{
-		let b = RSLD_GunBind.Get(who);
-		int i = b ? b.Find(gun) : -1;
-		if (i < 0) return -1, "";
-		return b.lgRar[i], b.lgEff[i];
-	}
-	// that gun's legendary forgotten, so the one just bought takes its place
-	static void ForgetGun(Actor who, Name gun)
-	{
-		let b = RSLD_GunBind.Get(who);
-		if (b) b.Remove(gun);
+		let pp = PlayerPawn(who);
+		if (!pp || gun == "") return -1, "";
+		string e; int r, lvl;
+		[e, r, lvl] = RSLD_Legend.OfGun(pp, gun);
+		return e == "" ? -1 : r, e;
 	}
 }
