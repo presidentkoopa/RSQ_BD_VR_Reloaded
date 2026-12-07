@@ -11,7 +11,7 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 
 ## Builds, 2.0.2a to now
 
-Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_2.0.5l.pk3`. Builds marked
+Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.4.3.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
 - **What's new in 3.0.4.3** (12-05; *rig only*). **True Bullets put back as they were before any optimisation, no second

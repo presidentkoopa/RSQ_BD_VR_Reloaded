@@ -1,8 +1,8 @@
 <p align="center"><img src="renders/hero.gif" alt="BD22 VR Weapons"></p>
 
-<h1 align="center"><img src="renders/readme/title.gif" alt="BD22 VR Weapons 2.0"></h1>
+<h1 align="center"><img src="renders/readme/title_3043.gif" alt="BD22 VR Reloaded"></h1>
 
-<p align="center"><b>Brutal Doom v22 in VR.</b></p>
+<p align="center"><b>Brutal Doom v22 in VR. Version 3.0.4.3.</b></p>
 
 Project conceptualized, directed and coordinated by **PresidentKoopa**. All coding done by
 agentic **Claude**.
@@ -11,9 +11,12 @@ A VR weapon pack for **Brutal Doom v22** (`brutal22test6.pk3`) on **QuestZDoom 1
 Quest**. Stock engine, no engine changes, all script. Brutal Doom's guns stay Brutal Doom's guns: same damage, same
 rate of fire. Now you hold them.
 
-![Every weapon in hand, 2.0](renders/2.0_every_weapon_in_hand.png)
+<p align="center"><img src="renders/readme/armoury.png" alt="The armoury: 31 weapons in hand, framed by what they do" width="100%"></p>
 
-**[Install](#install)** · **[What you get](#what-you-get)** · **[LegenDoom](#legendoom-built-in)** · **[Alongside](#released-alongside-it)** · **[Options](#options)** · **[Good to know](#good-to-know)** · **[Changelog](CHANGELOG.md)** · **[Credits](#credits)**
+<p align="center"><sub>Every weapon in the pack, each in its own VR hands. Tiles from the 2.0 rig sheet
+(<code>renders/2.0_every_weapon_in_hand.png</code>): the desktop rig, not a headset.</sub></p>
+
+**[Install](#install)** · **[What's new](#whats-new)** · **[What you get](#what-you-get)** · **[LegenDoom](#legendoom-built-in)** · **[Under the hood](#under-the-hood)** · **[Options](#options)** · **[Good to know](#good-to-know)** · **[Changelog](CHANGELOG.md)** · **[Credits](#credits)**
 
 <p align="center"><img src="renders/readme/divider.png" alt=""></p>
 
@@ -22,18 +25,44 @@ rate of fire. Now you hold them.
 Everything is in the [pk3/](pk3/) folder. Load, in this order:
 
 ```
-doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_2.0.5n.pk3
+doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_3.0.4.3.pk3
 ```
 
 - **Doom 2, not Freedoom.** The voxel pack names Doom 2's own sprites.
 - **LegenDoom 3.0** goes right after doom2. Nothing else is needed for it, and the old `LD_BD22VR_Patch.pk3` must not
   be loaded.
 - **XMVE** (files 04 to 07) is the optional monster expansion, loaded after the weapons in number order.
-- **Released alongside:** `RSQ_Melee.pk3`, `RSQ_TacticalRig.pk3`, `RSQ_GunCards.pk3` and `RSQ_LaserSight.pk3`, after the
-  weapons. See [Released alongside it](#released-alongside-it).
-- **RSQ_BDXMTiers** (twelve files, one a colour) is the painted colour art for RSQ Monsters' tiers on Brutal Doom's
-  and XMVE's monsters. Only for the [RSQ UBQ Series](https://github.com/presidentkoopa/RSQ_UBQSeries).
-- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3`.
+- **The RSQ UBQ Series** (RSQ Melee, Tactical Rig, Gun Cards, Miniboss and the rest) ships on its own, from the
+  [RSQ UBQ Series](https://github.com/presidentkoopa/RSQ_UBQSeries), not from this repo. Load its packs after the
+  weapons. This pack finds each one by name and needs none of them
+  ([With the rest of the Series](#with-the-rest-of-the-series)).
+- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3` (VERSION says 3.0.4.3;
+  the models go in LZMA, about 40 MB).
+
+<p align="center"><img src="renders/readme/divider.png" alt=""></p>
+
+<a name="whats-new"></a><img src="renders/readme/h2_whats-new.gif" alt="What's new">
+
+**Since 2.0.5n**, up to 3.0.4.3, from the [CHANGELOG](CHANGELOG.md) and the commit log. Every item was checked on the development rig (QuestZDoom 17.3 on a
+desktop); none has been confirmed in a headset yet.
+
+- **True Bullets are back to how they were before any speed-up** (3.0.4.3). Every dot, puff and spark is an ordinary
+  actor again, as on 11-26. With True Bullets on, Brutal Doom's own little `DecorativeTracer` no longer flies beside
+  each round, so you see one bullet per shot, not two.
+- **Two new sliders under True Bullets:** **Bullet Dot Spacing** (12 to 48) and **Bullet Dot Limit** (100 to 600).
+  The defaults (12 and 600) draw exactly what came before. Spacing 48 draws about a third of the dots.
+- **The Reload Gesture works** (3.0.4.2). Point the gun down and pull the trigger, and it reloads. Before this, its
+  gate was never made, so the gun just fired.
+- **You no longer shoot yourself** pointing down. A True Bullet now never hits the player who fired it.
+- **The Flamethrower in the off hand,** and a gun in each hand no longer stops nine guns reloading. When the hand
+  reload stands down, the Minigun, Flamethrower, MG42, Machinegun, Unmaker, Devastator and the Incendiary, Nuke and
+  Hellish launchers top up from your pouch at their own reload sounds.
+- **Instant Switch for both hands.** Drawing a gun in the off hand no longer drops the main gun.
+- **Legendary Economy** (on), at the top of the options. On: gold, Boss kiosks and legendary guns only from a
+  Boss fight (with RSQ Miniboss). Off: LegenDoom's own drops.
+- **The map-start stall is gone.** The first tic of a map took 0.5 to 1 second (the hand skin tones). It takes about
+  60 ms now.
+- **Still open:** the off-hand Rifle lets one round out on the tic it reloads (it does no damage).
 
 <p align="center"><img src="renders/readme/divider.png" alt=""></p>
 
@@ -114,10 +143,12 @@ turns the scope off and on, which saves the Quest a second view of the world.
 
 <a name="a-gun-in-each-hand"></a><img src="renders/readme/h3_a-gun-in-each-hand.gif" alt="A gun in each hand">
 
-- **13 guns have an off-hand twin:** Pistol, Silvergun, Shotvolver, SMG, MP40, Rifle, Plasma Gun, Shotgun, Super
-  Shotgun, Assault Shotgun, Railgun, Minigun and the Axe.
+- **14 guns have an off-hand twin:** Pistol, Silvergun, Shotvolver, SMG, MP40, Rifle, Plasma Gun, Shotgun, Super
+  Shotgun, Assault Shotgun, Railgun, Minigun, Flamethrower and the Axe. The Shotgun, Super Shotgun, Assault Shotgun
+  and Railgun twins are off until you turn them on (Dual Wield page).
 - **Pick a gun up and you already own its twin,** loaded. Brutal Doom's Dual key draws it.
 - **Reload by pointing the gun at the floor and pulling its trigger,** or press Reload and both hands reload.
+- **A Shotgun in each hand fires both on the same pull.** The off one used to pump instead.
 
 <a name="grenades-blades-and-doors"></a><img src="renders/readme/h3_grenades-blades-and-doors.gif" alt="Grenades, blades and doors">
 
@@ -153,16 +184,44 @@ and Hellish Missile Launcher (Rocket Launcher), Flame Cannon (Flamethrower), Inc
 
 <p align="center"><img src="renders/readme/divider.png" alt=""></p>
 
+<a name="under-the-hood"></a><img src="renders/readme/h2_under-the-hood.gif" alt="Under the hood">
+
+No engine changes: all of it is script on stock QuestZDoom 17.3, about **34,700 lines of ZScript in 92 files**
+under `src/zscript/`, each family with its own prefix so nothing collides with Brutal Doom or the Series.
+
+| Family | Lines | What it does |
+|---|---|---|
+| `rsq/` | 10,040 in 39 files | The hands (`hands.zs`, the biggest at 1,436), dual wield (`dual.zs`, `dualtable.zs`), True Bullets (`playerrounds.zs`, `shotfx.zs`, the Dakka dots ported to ZScript), Ballistics, the muzzle and Two-Hand Spread, the Reload Gesture and its gate (`flick.zs`), live scopes, rocket lock-on, casings, skin tones, Instant Switch |
+| `rsr/` | 8,182 in 9 files | Reloading by hand: magazines and the off hand (`vreload.zs`), break-open guns (`rsr_break.zs`), the pump and its shell port (`rsr_pump.zs`), the under-barrel launcher (`rsr_m203.zs`), revolvers, and the capture zones that guide a magazine home (`rsr_assist.zs`) |
+| `rsvr/` | 3,427 in 5 files | Melee (`melee.zs`, 2,066 lines: the axe, the Dragonslayer, the chainsaw, punches, pistol whips), the axe pool (carry ten, throw from either hand), lifting doors by hand |
+| `rsld/` | 12,128 in 36 files | LegenDoom mode: 178 effects on Brutal Doom's guns, one file per group, the drops, the re-rolls and the Boss kiosk |
+| `rsg/`, `nosniper/` | 880 | The grenade (pins, teeth, cooking, shooting it out of the air) and the stand-ins for the six switched-off guns |
+
+The rest of the repo:
+
+- **`pk3/`**: the release. `02_BD22_VoxelPack.pk3` (Brutal Doom's voxels for doom2's sprites), this pack, and
+  **XMVE**, the optional monster expansion (files 04 to 07).
+- **`ldl_patch/`**: how the LegenDoom mode was built and proven, effect by effect, with every rig log in
+  `ldl_patch/evidence/` (indexed in its `EVIDENCE.md`).
+- **`tools/fitter/`**: the FBX hand fitter that can rebuild every hand in the pack. It moved here from RS_ModelSwapper
+  when that repo was retired; `python3 tools/fitter/handfit/port/rebake.py check` proves the shipped hands match.
+- **`tools/readme_art/`**: the art on this page (`arcade.py` is the Series' README kit; `make_bd22_art.py` draws the
+  title, the heading and the armoury card).
+
+<p align="center"><img src="renders/readme/divider.png" alt=""></p>
+
 <a name="options"></a><img src="renders/readme/h2_options.gif" alt="Options">
 
-**Options → BD22 VR Weapons** (also in Brutal Doom's own menu). The main page is short: hands and skin tone,
-reloading, the HUD (Brutal Doom's status bar or the **VR Row**: each hand's ammo on its side, the face between health
-and armour), True Bullets, Ballistics, throwing, punching and Instant Switch. Under it are **Dual Wield**, **Voxels**
-and **Test and Debug**, where everything else lives. With LegenDoom loaded there is a **LEGENDOOM x BD22 VR** page too.
+**Options → BD22 VR Weapons** (also in Brutal Doom's own menu). Every option is on this one page:
+**Legendary Economy** at the top, then hands and skin tone, the HUD (Brutal Doom's status bar or the **VR Row**: each
+hand's ammo on its side, the face between health and armour), and blocks for **Reloading** (VR Reloading, the Reload
+Gesture, what grabs the ammo, where a magazine comes from), **Combat** (True Bullets and its two sliders, Ballistics,
+throwing, punching, Instant Switch), **Weapons**, **Bullets**, **Grenades** and **Casings**. Under it are
+**Dual Wield**, **Voxels** and **Test and Debug** (fine-tuning sliders and the debug switches). With LegenDoom loaded
+there is a **LEGENDOOM x BD22 VR** page too.
 
 **Off until you turn them on:**
 
-- **Butt Strike**
 - **Pistol Semi Auto** and **Shotgun Slug**
 - **Silvergun For Pistol**, **Two Silverguns**, **Machinegun For MG42**
 - **Dual Wield:** Shotgun, Super Shotgun, Assault Shotgun and Railgun
@@ -177,7 +236,8 @@ Everything else described on this page is on. The pack binds no keys.
 
 <a name="good-to-know"></a><img src="renders/readme/h2_good-to-know.gif" alt="Good to know">
 
-- **With a gun in your off hand there is no hand reloading.** Each gun reloads by the gesture or the Reload button.
+- **With a gun in your off hand the main gun does not reload by hand.** Point it down and pull the trigger (the Reload
+  Gesture) or press Reload. The nine guns with a drum, box or canister top up from your pouch by themselves.
 - **The under-barrel launcher only unlatches while you two-hand the gun,** and the latch is always the off trigger.
 - **Scopes and Hand Skin Tone are single player only.**
 - **The Voxels page's Casings row overrides Casing Models.**
@@ -224,6 +284,8 @@ Weapon models: **br_vr** by ajantaju (Brutal Doom VR Weapons, BD v21), made from
 <a name="more-pictures"></a><img src="renders/readme/h2_more-pictures.gif" alt="More pictures">
 
 ![Kitbash M4 + M203](renders/m4_m203.png)
+
+![Every weapon in hand: the 2.0 rig sheet](renders/2.0_every_weapon_in_hand.png)
 
 ![Hands on the guns](renders/hands_on_guns_2.png)
 ![Hands on the guns](renders/hands_on_guns_3.png)

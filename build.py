@@ -1,8 +1,8 @@
 """Zip src/ into BD22_VR-Reloaded_<version>.pk3 (load after brutal22test6.pk3).
 
-The version comes from the VERSION file next to this script. On main it is the public
-number (1.9x); on dev it is the internal number (2.x). Pass a version on the command
-line to override it for one build: python build.py 1.96c-test
+The version comes from the VERSION file next to this script (3.0.4.3 now; the release
+copy in pk3/ is renamed 03_BD22_VR-Reloaded_<version>.pk3). Pass a version on the command
+line to override it for one build: python build.py 3.0.4.3-test
 """
 import os, sys, zipfile
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools'))
