@@ -111,6 +111,7 @@ class RSLD_KioskService : Service
 				if (r + d <= (kiosk ? 2 : 3)) { e = RSLD_Reroll.PickAt(s, r + d); if (e != "") { r += d; break; } }
 			}
 			if (e == "") continue;
+			e = RSLD_NewFx.Maybe(s, r, e);	// L3: or one of BD22 VR's own effects (new_fx.zs)
 			res = res .. (made ? ";" : "") .. String.Format("%d|%d|%s", s, r, e);
 			made++;
 		}

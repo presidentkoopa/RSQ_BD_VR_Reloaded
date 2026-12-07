@@ -1,0 +1,6 @@
+// LD mode, BD22 VR's own legendary effects: the hostile-projectile list and the rig probes
+// (zscript/rsld/new_fx.zs RSLD3_Handler; returns at once without LegenDoom)
+gameinfo
+{
+	AddEventHandlers = "RSLD3_Handler"
+}

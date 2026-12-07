@@ -1,0 +1,17 @@
+// LD mode: BD22 VR's own legendary effects (zscript/rsld/new_*.zs), named the way LegenDoom names its own
+// (LD_FX_TITLE_<Effect>, LD_FX_DESCR_<Effect>: the kiosk, the HUD name and the pickup message read them)
+[enu default]
+
+LD_FX_TITLE_Deflecting = "Deflecting";
+LD_FX_TITLE_Tethering = "Tethering";
+LD_FX_TITLE_Exposing = "Exposing";
+LD_FX_TITLE_Conducting = "Conducting";
+LD_FX_TITLE_Juggling = "Juggling";
+LD_FX_TITLE_Dilating = "Dilating";
+
+LD_FX_DESCR_Deflecting = "Swat enemy projectiles with the barrel: they fly back where it points, swing for a home run\n[BD22 VR]";
+LD_FX_DESCR_Tethering = "Hits tie a line to the enemy: yank the gun back to pull it to you, then blast it for 2x\n[BD22 VR]";
+LD_FX_DESCR_Exposing = "Hits open a glowing weak spot: shoot that spot for triple damage\n[BD22 VR]";
+LD_FX_DESCR_Conducting = "Hits arc lightning on through three more enemies\n[BD22 VR]";
+LD_FX_DESCR_Juggling = "Hits lift enemies into the air, where they take 50% more damage\n[BD22 VR]";
+LD_FX_DESCR_Dilating = "Kills open a bubble of slowed time: enemies and their projectiles crawl inside it\n[BD22 VR]";

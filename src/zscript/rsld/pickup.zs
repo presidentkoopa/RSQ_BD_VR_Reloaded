@@ -129,7 +129,7 @@ class RSLD_LegendaryPickup : Inventory
 		gun = g != 'None' ? g : RSLD_Data.PickDropGun(s);
 		// the Silvergun stands in for the pistol with "Silvergun Replaces Pistol" (GiveClassFor)
 		if (gun == 'BrutalPistol') { class<Weapon> m = RSLD_Handler.GiveClassFor(2, null); if (m) gun = m.GetClassName(); }
-		effect = keep ? eff : RSLD_Reroll.Reroll(s, r, eff);
+		effect = keep ? eff : RSLD_NewFx.Maybe(s, r, RSLD_Reroll.Reroll(s, r, eff));	// L3: or one of BD22 VR's own effects (new_fx.zs)
 		string sn = RSLD_Data.Slots[s];
 		GiveTok("LD" .. sn .. "EffectActive");
 		if (r >= 0) GiveTok("LD" .. sn .. "Legendary" .. RSLD_Data.Rarities[r]);
@@ -215,7 +215,8 @@ class RSLD_LegendaryPickup : Inventory
 		if (unlock) toucher.GiveInventory(unlock, 1);
 		// LegenDoom's pickup screen (EffectScreen: name, icons, description) and its delayed effects (Scrambling)
 		class<Inventory> disp = "LD" .. sn .. "LegendaryEffectDisplay";
-		if (disp) toucher.GiveInventory(disp, 1);
+		if (RSLD_NewFx.IsNew(effect)) RSLD_NewFx.Announce(toucher, gun, effect, rarity);	// L3: BD22 VR's own effect: LegenDoom's screen has no page for it (it prints "fuck it broke"); named by new_fx.zs
+		else if (disp) toucher.GiveInventory(disp, 1);
 		toucher.ACS_NamedExecuteAlways("LDWeaponPickupEffectActivation", 0);
 		RSLD_LDSounds.Jingle(toucher, effect, rarity);	// round 3: LegenDoom's jingle, behind rsld_mute_ld_sounds (ldsounds.zs)
 		toucher.A_StartSound("misc/w_pkup", CHAN_ITEM);

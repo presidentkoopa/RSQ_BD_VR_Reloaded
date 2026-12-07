@@ -1,0 +1,3 @@
+// LD mode: BD22 VR's own legendary effects (zscript/rsld/new_fx.zs, NEW_EFFECTS.md). Only read when LegenDoom 3.0 is loaded.
+server bool rsld_new_effects = true;	// BD22 VR's own effects (Deflecting, Exposing, Conducting, Juggling, Dilating; Tethering is on hold, never rolled) can roll on legendary drops and kiosk offers
+server int rsld_new_chance = 25;		// the chance (%) a legendary drop or kiosk offer rolls one of them instead of LegenDoom's, when one fits its slot and rarity

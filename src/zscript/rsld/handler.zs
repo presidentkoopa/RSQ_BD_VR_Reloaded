@@ -125,6 +125,7 @@ class RSLD_Handler : EventHandler
 			string en = cn.Mid(8);
 			bool known = false;
 			for (int s = 0; s < 9 && !known; s++) { class<Inventory> tk = "LD" .. RSLD_Data.Slots[s] .. "Effect_" .. en; if (tk) known = true; }
+			if (!known && RSLD_NewFx.IsNew(en)) known = true;	// L3: BD22 VR's own effect, no LegenDoom token (new_fx.zs)
 			if (!known) { Console.Printf("RSLD: %s is not a LegenDoom effect name (no LD<Slot>Effect_%s token): ignored", cn, en); continue; }
 			bool dup = false;
 			for (int k = 0; k < fx.Size(); k++) if (fx[k].name ~== en) dup = true;

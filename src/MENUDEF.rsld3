@@ -1,0 +1,10 @@
+// LD mode: BD22 VR's own legendary effects, added under LegenDoom x BD22 VR's options (MENUDEF.rsld)
+AddOptionMenu "RSLD_Options"
+{
+	StaticText " "
+	StaticText "BD22 VR Effects", 1
+	// tip: BD22 VR's own legendary effects (Deflecting, Exposing, Conducting, Juggling, Dilating) can roll on drops and kiosk offers.
+	Option "BD22 VR Effects", "rsld_new_effects", "OnOff"
+	// tip: How often a legendary rolls one of them instead of LegenDoom's, when one fits its gun and rarity.
+	Slider "Chance (%)", "rsld_new_chance", 0, 100, 5, 0
+}

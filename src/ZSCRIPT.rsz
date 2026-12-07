@@ -47,3 +47,5 @@ version "4.14"
 // Round 4 (2026-11-06): the streams (Beam, Blazing, Prototype), their LegenDoom numbers (g11.rules)
 #include "zscript/rsld/numbers_g11.zs"
 #include "zscript/rsld/ld_g11_stream.zs"
+// Lane L3 (2026-12-07): BD22 VR's own legendary effects (zscript/rsld/NEW_EFFECTS.md); new_fx.zs includes the rest
+#include "zscript/rsld/new_fx.zs"
