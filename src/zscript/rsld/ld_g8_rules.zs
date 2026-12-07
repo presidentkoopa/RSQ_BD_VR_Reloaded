@@ -263,6 +263,18 @@ class RSLD_B play
 		return -1;
 	}
 
+	// lane L2 2026-12-07: a gun of slot s in one of the player's hands carries Hoarder as its OWN legendary (l1_legend.zs;
+	// the slot's tokens mirror only the main hand's gun when both hands hold guns of one slot)
+	static bool HoarderHeld(PlayerPawn p, int s)
+	{
+		for (int h = 0; h < 2; h++)
+		{
+			string e; int r; Weapon w;
+			[e, r, w] = RSLD_Legend.Hand(p, h);
+			if (w && e ~== "Hoarder" && RSLD_Legend.Slot(w.GetClassName()) == s) return true;
+		}
+		return false;
+	}
 	static bool SlotUses(RSLD_BState st, int slot, String ammo)
 	{
 		st.BuildRes();
@@ -335,7 +347,7 @@ class RSLD_B play
 		}
 		for (int s = 0; s < 9; s++)
 		{
-			if (!(RSLD.EffectOf(p, s) ~== "Hoarder") || !RSLD.HeldSlot(p, s) || !SlotUses(st, s, parent.GetClassName())) continue;	// round 3: the gun in hand only
+			if (!HoarderHeld(p, s) || !SlotUses(st, s, parent.GetClassName())) continue;	// round 3: the gun in hand only
 			// +100% for each Hoarder slot whose gun uses this ammo (LD_ClipActivate: pistol and chaingun slots)
 			double hr = N("Hoarder", "clip_add") / max(1.0, N("Scrounger", "clip_base"));
 			int add = int(base * hr + 0.5);
@@ -405,6 +417,7 @@ class RSLD_B play
 			}
 		}
 		st.giving = g;
+		if (RSLD_L2.FeedRecords(p, pts, what) > 0) ok = true;	// lane L2 2026-12-07: the carried Upgrading guns not in a slot place (l2_legend.zs)
 		return ok;
 	}
 
@@ -661,7 +674,7 @@ class RSLD_B play
 			String n = am.GetClassName();
 			int ba = am.BackpackAmount;
 			int add = sc * int(ceil(ba * r - 0.0001));
-			for (int s = 0; s < 9; s++) if (RSLD.EffectOf(p, s) ~== "Hoarder" && RSLD.HeldSlot(p, s) && SlotUses(st, s, n)) add += ba;
+			for (int s = 0; s < 9; s++) if (HoarderHeld(p, s) && SlotUses(st, s, n)) add += ba;
 			if (add <= 0) continue;
 			int a0 = am.Amount;
 			RSLD.AddAmmo(am, add);

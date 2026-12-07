@@ -8,6 +8,7 @@ version "4.14"
 #include "zscript/rsld/handler.zs"
 #include "zscript/rsld/pickup.zs"
 #include "zscript/rsld/l1_legend.zs"     // 2026-12-07 lane L1: every gun its own legendary, the public calls (RSLD_Legend)
+#include "zscript/rsld/l2_legend.zs"     // 2026-12-07 lane L2: effects read the firing gun's own legendary (RSLD_L2)
 #include "zscript/rsld/kiosk.zs"         // 2.0.4y: the Boss kiosk's legendaries, asked by name (RSLD_KioskService)
 #include "zscript/rsld/menu.zs"
 #include "zscript/rsld/numbers_g0.zs"

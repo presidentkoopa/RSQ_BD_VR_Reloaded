@@ -172,7 +172,7 @@ class RSLD_G2 play
 		let mo = PlayerPawn(a);
 		if (!mo || !mo.player || !RSLD.On() || RSLD.Has(mo, "LDPerfectJammed") <= 0) return false;
 		let w = hand == RSLD.OFF ? mo.player.OffhandWeapon : mo.player.ReadyWeapon;
-		return RSLD.EffectOf(mo, RSLD.SlotOf(w)) ~== "Perfect";
+		return RSLD_L2.Eff(w) ~== "Perfect";	// lane L2 2026-12-07: the hand's own gun's legendary (l2_legend.zs), not its slot's mirror
 	}
 
 	// the muzzle and the drawn barrel's direction (angles) of a hand: muzzle.zs's own tables and wall guard

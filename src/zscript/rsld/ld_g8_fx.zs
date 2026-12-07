@@ -56,7 +56,7 @@ class RSLD_Fx_Upgrading : RSLD_G8Passive
 	int Level(RSLD_Shot s)
 	{
 		if (!s.mo || s.slot < 0) return 0;
-		return RSLD.Has(s.mo, "LD" .. RSLD_Data.Slots[s.slot] .. "UpgradeLevel");
+		return RSLD_L2.UpLevel(s.mo, s.weapon);	// lane L2 2026-12-07: the firing gun's own level (l2_legend.zs), not its slot's mirror
 	}
 
 	static string Bul(int s) { switch (s) { case 2: return "pi"; case 3: return "sg"; case 4: return "ss"; } return "cg"; }
