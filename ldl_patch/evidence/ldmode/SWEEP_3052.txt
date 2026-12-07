@@ -1,0 +1,1127 @@
+# BD22 VR Reloaded 3.0.5.2 LegenDoom-effects sanity sweep, 2026-12-07 (TEST ONLY: QuestZDoom 17.3 rig, not headset).
+# Build: the release pk3 itself, pk3/03_BD22_VR-Reloaded_3.0.5.2.pk3 (sha256 eed6404f601eb337...), main @ 4069a5e.
+# Same sweep as L2_SWEEP.txt, same probe (lane L2's probe.pk3 + ldarena.wad), same scripts and section bodies, same load order:
+#   doom2 -> LegenDoom 3.0 -> brutal22test6 -> 02_BD22_VoxelPack -> 3.0.5.2 -> XMVE 04 -> probe -> arena.
+#   No RSQ Monsters, so rsq_mon_worldtier is absent and the colour bonus (115cc17) is off: 0 "colour bonus" lines in every run.
+# Runs: swSG / swHS / swPRJ_0-2 / alt_0-3 / g2x1 / re1 re2 re3 re4 re6 re8 re9 (re9 rebuilt from L2's re9.log; its script was
+#   not kept). L2's re5 / re7 / re11 (left out of L2_SWEEP.txt, logs in L2's runs) are used as the after-fix reference for Slug,
+#   Cluster, Bouncy, Convincing and Violent. Every differing section was run twice more (rr1, rr2), re4/6/8/9 twice in all.
+# 1063 sections (59 plain-gun baselines), 1004 effect@gun sections, 787 distinct effect@gun pairs. 0 VM aborts / script errors.
+#
+# Line: effect@gun, effect log lines, kills, damage by inflictor|type|M(onster)/T(hing) n hits sum, then the verdict vs L2:
+#   EXACT          the same line as L2's (461)
+#   PERHIT         the same damage keys and the same damage per hit; only the number of trigger presses that went off differs
+#                  (the rig drops a press now and then, in L2's runs as in these: a 3-tic press can land before the gun is ready) (286)
+#   SUPERSEDED     L2's line in that run was replaced by a later L2 after-fix run; that pair is compared there (149)
+#   RANDOM         the effect acts as in L2 (same effect damage keys, effect active), the numbers differ by a random roll:
+#                  Decaying / Lucky / Marksman / Unlikely rolls, Prototype's ball colours, Gyrojet and Plasmatic spread,
+#                  BD22's own random damage (AxeAttack, flames, splash fall-off), or one dropped press of two (70)
+#   L2-BEFORE-FIX  L2's line came from a "before" run and the effect was FIXED / RETOOLED after it (EFFECTS_STATUS.md); 3.0.5.2
+#                  shows the fixed behaviour (e.g. Arcing / Overkill / Cluster on the Devastator, Slug on the Assault Shotgun
+#                  and Revolver, Irradiated / Kinetic / Vacuum on the BFG) (35)
+#   DROPPED        a section whose presses all dropped (re1 Violent@Sg; the same effect fired in swSG: kill blast + fear) (1)
+#   NOREF          no L2 line (L2's alt_1 stopped on the old Choked crash before the Sniper) (2)
+# Differences that point at 3.0.5.2's changes: none. rsld_fx forces an effect whatever the roll rule says, so the pairs 4069a5e
+#   now never rolls (Energetic off the BFG 9000, the 26 projectile effects on the RailGun, Quartermaster) were still swept and
+#   behave as in L2. Scaling is neutral here (no World Tier).
+#
+# Also on this pk3:
+# - Harvesting / Flipping (tools/rsld3/prove.py effects): 3 kills -> 3 shards orbiting 6.0 from the hand (10 tics out), the next
+#   hit 15 x3 (29883 -> 29838); toss throws a coin, trigger held / fast swing / both hands / dual pistol do not; ricochets
+#   14 x2 = 28 and 14 x4 = 56. Same as 324e290 / NEW_EFFECTS.md.
+# - Colour scaling (SCALE_colour.log script + test pk3): tier 1 Epic +0%, tier 10 Epic +54% (13 -> 20), tier 5 Epic +24% (16),
+#   tier 10 Common +27% (16/17, remainder carried), plain gun / rsld_scale 0 / no RSQ Monsters: 13. Same as 115cc17; which pellets
+#   land on the head hitbox (x1.5) and how many presses fire varies run to run.
+# - Combined play run: doom2 -> LegenDoom 3.0 -> brutal22test6 -> VoxelPack -> 3.0.5.2 -> XMVE 04-07 -> RSQ Monsters, Score,
+#   SlowMo, Miniboss, VisualRewards, GunCards; World Tier 5 (rsqmb_rank_on 0: Miniboss's Rank writes the tier otherwise);
+#   15 legendaries forced C/U/R/E on 15 guns + 3 rolled by the pickup path; all 28 BD22 VR guns fired on MAP01, then MAP02
+#   (level change without intermission, legendaries kept): 0 VM aborts, 0 script errors beyond the stack's load-time ones,
+#   0 zero/negative player hits (1300+ hits), no NaN, ld_scale 0.12 / 0.15 / 0.18 / 0.24 for C / U / R / E, actors peak 3120
+#   (MAP02, Nuke/BFG volleys) and fall back, no runaway.
+# - FOUND, NOT 3.0.5.2's: an engine death "Out of vertex memory ... 1999500 vertices" when an XMVE trooper (LabguyB,
+#   ZSpecOps, Major, DemonTechTroop, ZombiemanHelmets) dies by fire: they spawn Brutal Doom 22 test6's BurningZombie
+#   (actors/Gore/Burn.dec), whose Spawn is "BDT1 B 0 A_CustomMissile(BurnParticles); Loop", a 0-tic loop: "Infinite state loop
+#   in Actor 'BurningZombie'", then the crash a few tics later. brutal22test6 alone + "summon BurningZombie" crashes the same;
+#   seen on 3.0.5.0 too and with rsld_scale 0. Every crash had the loop line, no run without it crashed. A replacement whose
+#   Spawn goes to See (tested in the play run's probe) stops it. Not fixed here (not a 3.0.5.2 regression): owner's call.
+
+## SG
+base1@Sg                     fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+ActionHero@Sg                fx   1  kills 0 dmg             EXACT
+Agitating@Sg                 fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] PERHIT
+Annoying@Sg                  fx 100  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum20] [Shotgunpuff2|Shotgun|M n25 sum25] PERHIT
+Antiair@Sg                   fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum156] [Shotgunpuff2|Shotgun|M n5 sum195] EXACT
+AntiTree@Sg                  fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Armorer@Sg                   fx   2  kills 0 dmg             PERHIT
+Artifact@Sg                  fx   3  kills 3 dmg [Shotgunpuff|Shotgun|M n3 sum39] EXACT
+Augmented@Sg                 fx   3  kills 0 dmg             EXACT
+Berserker@Sg                 fx   0  kills 0 dmg             RANDOM
+Blastwave@Sg                 fx   2  kills 0 dmg [RSLD_G2_Blastwave|None|M n2 sum51] [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] L2-BEFORE-FIX
+Blessed@Sg                   fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum156] [Shotgunpuff2|Shotgun|M n5 sum195] EXACT
+Bloodthirsty@Sg              fx   2  kills 2 dmg [Shotgunpuff|Shotgun|M n2 sum26] EXACT
+Burst@Sg                     fx   3  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum156] [Shotgunpuff2|Shotgun|M n15 sum195] EXACT
+Champion@Sg                  fx   1  kills 0 dmg             EXACT
+Chargeup@Sg                  fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n16 sum208] [Shotgunpuff2|Shotgun|M n20 sum260] PERHIT
+Choked@Sg                    fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Chronostrike@Sg              fx   5  kills 0 dmg             PERHIT
+Collector@Sg                 fx   2  kills 0 dmg             EXACT
+Comrade@Sg                   fx  10  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum104] [Shotgunpuff2|Shotgun|M n5 sum130] SUPERSEDED
+Convincing@Sg                fx  18  kills 0 dmg             PERHIT
+CQC@Sg                       fx  20  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum312] [Shotgunpuff2|Shotgun|M n10 sum390] RANDOM
+Crippling@Sg                 fx  18  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] PERHIT
+Cursed@Sg                    fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum416] [Shotgunpuff2|Shotgun|M n10 sum520] EXACT
+Decaying@Sg                  fx  50  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum364] [Shotgunpuff2|Shotgun|M n25 sum455] RANDOM
+DemonSlayer@Sg               fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum260] [Shotgunpuff2|Shotgun|M n10 sum325] EXACT
+Desperate@Sg                 fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Determined@Sg                fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Divine@Sg                    fx   3  kills 3 dmg [Shotgunpuff|Shotgun|M n3 sum39] EXACT
+Doubletap@Sg                 fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Endless@Sg                   fx   3  kills 3 dmg [Shotgunpuff|Shotgun|M n3 sum39] EXACT
+Exorcist@Sg                  fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum312] [Shotgunpuff2|Shotgun|M n5 sum390] EXACT
+Explosive@Sg                 fx  18  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [RSLD_G2_Boom|None|M n18 sum270] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Extinguishing@Sg             fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum280] [Shotgunpuff2|Shotgun|M n5 sum350] EXACT
+Freezing@Sg                  fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Gauss@Sg                     fx  36  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Ghostly@Sg                   fx   1  kills 0 dmg             EXACT
+Gravitic@Sg                  fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Gyrojet@Sg                   fx  35  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n13 sum793] RANDOM
+Hardened@Sg                  fx   1  kills 0 dmg             EXACT
+Heavy@Sg                     fx  10  kills 0 dmg [Shotgunpuff|Shotgun|M n5 sum71] [Shotgunpuff2|Shotgun|M n6 sum78] PERHIT
+Heroic@Sg                    fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum156] [Shotgunpuff2|Shotgun|M n5 sum195] EXACT
+Hoarder@Sg                   fx   1  kills 0 dmg             EXACT
+Hopeful@Sg                   fx   1  kills 1 dmg [Shotgunpuff|Shotgun|M n1 sum13] EXACT
+Hunting@Sg                   fx  19  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum156] [Shotgunpuff2|Shotgun|M n5 sum195] EXACT
+Igniting@Sg                  fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Illegal@Sg                   fx  10  kills 0 dmg [Shotgunpuff|Shotgun|M n6 sum138] [Shotgunpuff2|Shotgun|M n8 sum184] SUPERSEDED
+Impossible@Sg                fx  11  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum260] [Shotgunpuff2|Shotgun|M n25 sum325] PERHIT
+Improbable@Sg                fx  10  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum260] [Shotgunpuff2|Shotgun|M n25 sum325] PERHIT
+Incinerating@Sg              fx   3  kills 3 dmg [Shotgunpuff|Shotgun|M n3 sum39] EXACT
+Infiltrator@Sg               fx   3  kills 3 dmg [Shotgunpuff|Shotgun|M n3 sum39] EXACT
+Intimidating@Sg              fx   1  kills 0 dmg             EXACT
+Killstreaker@Sg              fx   3  kills 3 dmg [Shotgunpuff|Shotgun|M n3 sum57] EXACT
+Lucky@Sg                     fx  14  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum692] [Shotgunpuff2|Shotgun|M n25 sum865] EXACT
+Marksman@Sg                  fx  45  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum560] [Shotgunpuff2|Shotgun|M n25 sum700] EXACT
+Medic@Sg                     fx   3  kills 0 dmg             EXACT
+Murderous@Sg                 fx   2  kills 2 dmg [Shotgunpuff|Shotgun|M n2 sum97] RANDOM
+NanoCircuit@Sg               fx   3  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum572] [Shotgunpuff2|Shotgun|M n15 sum715] RANDOM
+Nuclear@Sg                   fx  22  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum56] [Shotgunpuff2|Shotgun|M n10 sum70] EXACT
+Optional@Sg                  fx  24  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum40] [Shotgunpuff2|Shotgun|M n10 sum50] SUPERSEDED
+Overflowing@Sg               fx  16  kills 0 dmg [Shotgunpuff|Shotgun|M n7 sum133] [RSLD_Boom|ExplosiveImpact|M n14 sum98] [Shotgunpuff2|Shotgun|M n7 sum133] PERHIT
+Painful@Sg                   fx   0  kills 0 dmg             EXACT
+Patient@Sg                   fx  15  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum72] [Shotgunpuff2|Shotgun|M n5 sum90] EXACT
+Persistent@Sg                fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] [None|None|M n18 sum90] PERHIT
+Plasmatic@Sg                 fx  20  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n9 sum252] L2-BEFORE-FIX
+Pristine@Sg                  fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+ProStrat@Sg                  fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Quickdraw@Sg                 fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Raging@Sg                    fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum156] [Shotgunpuff2|Shotgun|M n5 sum195] PERHIT
+Rampaging@Sg                 fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum104] [Shotgunpuff2|Shotgun|M n5 sum130] RANDOM
+Rapid@Sg                     fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Recursive@Sg                 fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Recycling@Sg                 fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] PERHIT
+Regenerating@Sg              fx   3  kills 0 dmg             EXACT
+Renegade@Sg                  fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum156] [Shotgunpuff2|Shotgun|M n16 sum208] EXACT
+Replicating@Sg               fx   3  kills 0 dmg             EXACT
+Resourceful@Sg               fx   3  kills 0 dmg             EXACT
+Restoring@Sg                 fx   5  kills 0 dmg             PERHIT
+Resupplying@Sg               fx   5  kills 0 dmg             PERHIT
+Sadistic@Sg                  fx  18  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Scanner@Sg                   fx   1  kills 0 dmg             EXACT
+Scrambling@Sg                fx   4  kills 0 dmg             PERHIT
+Scrapper@Sg                  fx   0  kills 0 dmg             EXACT
+Scrounger@Sg                 fx   1  kills 0 dmg             EXACT
+Sensing@Sg                   fx   3  kills 0 dmg             EXACT
+Serious@Sg                   fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum156] [Shotgunpuff2|Shotgun|M n10 sum195] EXACT
+Shaman@Sg                    fx   2  kills 0 dmg             EXACT
+ShortRange@Sg                fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n16 sum208] [Shotgunpuff2|Shotgun|M n20 sum260] EXACT
+Slug@Sg                      fx  21  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum268] L2-BEFORE-FIX
+Sniper@Sg                    fx  20  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Soulstorm@Sg                 fx   2  kills 0 dmg             EXACT
+Spiritual@Sg                 fx   3  kills 0 dmg             EXACT
+Stealth@Sg                   fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Survivor@Sg                  fx   2  kills 0 dmg             EXACT
+Suspenseful@Sg               fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] PERHIT
+Sustained@Sg                 fx   1  kills 0 dmg             SUPERSEDED
+Thematic@Sg                  fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+Trailblazing@Sg              fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Transmogrifier@Sg            fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] SUPERSEDED
+TripleThreat@Sg              fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n11 sum143] [Shotgunpuff2|Shotgun|M n13 sum169] PERHIT
+TwinShot@Sg                  fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n16 sum208] [Shotgunpuff2|Shotgun|M n20 sum260] PERHIT
+Unfathomable@Sg              fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n37 sum481] [Shotgunpuff2|Shotgun|M n44 sum572] PERHIT
+Unknown@Sg                   fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Unlikely@Sg                  fx   7  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum260] [Shotgunpuff2|Shotgun|M n25 sum325] EXACT
+Unstoppable@Sg               fx   2  kills 2 dmg [Shotgunpuff|Shotgun|M n2 sum26] PERHIT
+Upgrading@Sg                 fx   5  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum156] [Shotgunpuff2|Shotgun|M n15 sum195] PERHIT
+Vanguard@Sg                  fx   5  kills 0 dmg             PERHIT
+Violent@Sg                   fx   1  kills 1 dmg [Shotgunpuff|Shotgun|M n4 sum98] [Shotgunpuff2|Shotgun|M n5 sum115] RANDOM
+WarmUp@Sg                    fx   5  kills 6 dmg [Shotgunpuff|Shotgun|M n6 sum78] PERHIT
+Whittling@Sg                 fx  18  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum125] [Shotgunpuff2|Shotgun|M n10 sum176] EXACT
+Wildfire@Sg                  fx   5  kills 0 dmg             PERHIT
+Wrangler@Sg                  fx   9  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum156] [Shotgunpuff2|Shotgun|M n5 sum195] EXACT
+base2@Sg                     fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum104] [Shotgunpuff2|Shotgun|M n10 sum130] EXACT
+## HS
+base1@Pi                     fx   0  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+Advanced@Pi                  fx  36  kills 0 dmg [WeakPuff|Minor|M n12 sum316] PERHIT
+Blastwave@Pi                 fx   4  kills 0 dmg [RSLD_G2_Blastwave|None|M n4 sum4] [WeakPuff|Minor|M n2 sum28] PERHIT
+Burst@Pi                     fx  10  kills 0 dmg [WeakPuff|Minor|M n9 sum126] EXACT
+Chargeup@Pi                  fx   9  kills 0 dmg [WeakPuff|Minor|M n4 sum56] EXACT
+Cursed@Pi                    fx   4  kills 0 dmg [WeakPuff|Minor|M n2 sum112] EXACT
+DualWield@Pi                 fx   2  kills 0 dmg             EXACT
+Explosive@Pi                 fx   2  kills 0 dmg [WeakPuff|Minor|M n2 sum28] [RSLD_G2_Boom|None|M n2 sum30] EXACT
+Flak@Pi                      fx   0  kills 0 dmg             PERHIT
+Gauss@Pi                     fx   2  kills 0 dmg [WeakPuff|Minor|M n1 sum14] PERHIT
+Gyrojet@Pi                   fx   8  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n2 sum98] RANDOM
+Heavy@Pi                     fx   2  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+Hunting@Pi                   fx  12  kills 0 dmg [WeakPuff|Minor|M n4 sum168] EXACT
+Illegal@Pi                   fx   7  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+Machine@Pi                   fx  31  kills 0 dmg [WeakPuff|Minor|M n16 sum448] EXACT
+Nuclear@Pi                   fx   6  kills 0 dmg [WeakPuff|Minor|M n2 sum16] EXACT
+Optional@Pi                  fx   8  kills 0 dmg [WeakPuff|Minor|M n2 sum10] PERHIT
+Overflowing@Pi               fx   4  kills 0 dmg [WeakPuff|Minor|M n2 sum42] [RSLD_Boom|ExplosiveImpact|M n2 sum14] EXACT
+Perfect@Pi                   fx   4  kills 0 dmg [WeakPuff|Minor|M n2 sum56] EXACT
+Plasmatic@Pi                 fx   8  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n2 sum77] EXACT
+PointBlank@Pi                fx  15  kills 0 dmg [WeakPuff|Minor|M n5 sum70] EXACT
+Quickdraw@Pi                 fx   0  kills 0 dmg [WeakPuff|Minor|M n1 sum14] EXACT
+Rapid@Pi                     fx   9  kills 0 dmg [WeakPuff|Minor|M n9 sum126] PERHIT
+Recursive@Pi                 fx   7  kills 0 dmg [WeakPuff|Minor|M n6 sum84] EXACT
+Recycling@Pi                 fx   1  kills 0 dmg [WeakPuff|Minor|M n11 sum154] PERHIT
+ShortRange@Pi                fx   4  kills 0 dmg [WeakPuff|Minor|M n4 sum56] EXACT
+SixShooter@Pi                fx  12  kills 0 dmg [WeakPuff|Minor|M n3 sum392] RANDOM
+Sniper@Pi                    fx   4  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+SteadyShot@Pi                fx   3  kills 0 dmg [WeakPuff|Minor|M n2 sum56] EXACT
+Suspenseful@Pi               fx   2  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+Trailblazing@Pi              fx   6  kills 0 dmg [WeakPuff|Minor|M n6 sum84] EXACT
+Transmogrifier@Pi            fx   4  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+TripleThreat@Pi              fx   2  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+TwinShot@Pi                  fx   2  kills 0 dmg [WeakPuff|Minor|M n4 sum56] EXACT
+Unfathomable@Pi              fx   1  kills 0 dmg [WeakPuff|Minor|M n16 sum224] EXACT
+Unknown@Pi                   fx   4  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+base2@Pi                     fx   0  kills 0 dmg [WeakPuff|Minor|M n2 sum28] EXACT
+base1@Cg                     fx   0  kills 0 dmg [HitPuff|Bullet|M n2 sum40] [HitPuffDM|Bullet|M n1 sum20] PERHIT
+Blastwave@Cg                 fx   4  kills 0 dmg [RSLD_G2_Blastwave|None|M n5 sum14] [HitPuffDM|Bullet|M n1 sum20] [HitPuff|Bullet|M n1 sum20] PERHIT
+Chargeup@Cg                  fx  10  kills 0 dmg [HitPuffDM|Bullet|M n5 sum100] PERHIT
+Cursed@Cg                    fx   6  kills 0 dmg [HitPuff|Bullet|M n2 sum160] [HitPuffDM|Bullet|M n1 sum80] PERHIT
+Entrenched@Cg                fx  24  kills 0 dmg [HitPuffDM|Bullet|M n6 sum240] [HitPuff|Bullet|M n6 sum240] EXACT
+Explosive@Cg                 fx   3  kills 0 dmg [HitPuffDM|Bullet|M n2 sum40] [RSLD_G2_Boom|None|M n3 sum45] [HitPuff|Bullet|M n1 sum20] PERHIT
+Flak@Cg                      fx   2  kills 0 dmg [HitPuff|Bullet|M n1 sum20] [RSLD_G2_Flak|None|M n10 sum224] [HitPuffDM|Bullet|M n1 sum20] RANDOM
+Focusing@Cg                  fx  13  kills 0 dmg [HitPuff|Bullet|M n6 sum120] [HitPuffDM|Bullet|M n6 sum120] EXACT
+Gauss@Cg                     fx   4  kills 0 dmg [HitPuff|Bullet|M n1 sum20] [HitPuffDM|Bullet|M n1 sum20] PERHIT
+Heavy@Cg                     fx   2  kills 0 dmg [HitPuff|Bullet|M n1 sum20] [HitPuffDM|Bullet|M n1 sum20] PERHIT
+Hunting@Cg                   fx  30  kills 0 dmg [HitPuff|Bullet|M n5 sum300] [HitPuffDM|Bullet|M n5 sum300] EXACT
+Illegal@Cg                   fx  13  kills 0 dmg [HitPuff|Bullet|M n2 sum40] [HitPuffDM|Bullet|M n2 sum40] EXACT
+Nuclear@Cg                   fx   3  kills 0 dmg [HitPuff|Bullet|M n1 sum12] PERHIT
+Optional@Cg                  fx   8  kills 0 dmg [HitPuffDM|Bullet|M n1 sum8] [HitPuff|Bullet|M n1 sum8] EXACT
+Overflowing@Cg               fx   0  kills 0 dmg             EXACT
+Perfect@Cg                   fx   2  kills 0 dmg [HitPuffDM|Bullet|M n1 sum40] EXACT
+Plasmatic@Cg                 fx  12  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n3 sum120] L2-BEFORE-FIX
+PointBlank@Cg                fx  20  kills 0 dmg [HitPuffDM|Bullet|M n3 sum60] [HitPuff|Bullet|M n2 sum40] PERHIT
+Quickdraw@Cg                 fx   0  kills 0 dmg             RANDOM
+Rapid@Cg                     fx  24  kills 0 dmg [HitPuff|Bullet|M n12 sum240] [HitPuffDM|Bullet|M n12 sum240] EXACT
+Recursive@Cg                 fx  16  kills 0 dmg [HitPuff|Bullet|M n7 sum140] [HitPuffDM|Bullet|M n7 sum140] PERHIT
+Recycling@Cg                 fx   0  kills 0 dmg [HitPuff|Bullet|M n11 sum220] [HitPuffDM|Bullet|M n10 sum200] PERHIT
+Shielding@Cg                 fx  12  kills 0 dmg             EXACT
+ShortRange@Cg                fx   6  kills 0 dmg [HitPuffDM|Bullet|M n4 sum80] [HitPuff|Bullet|M n2 sum40] EXACT
+Sniper@Cg                    fx   2  kills 0 dmg [HitPuff|Bullet|M n1 sum20] EXACT
+Suspenseful@Cg               fx   2  kills 0 dmg [HitPuffDM|Bullet|M n1 sum20] [HitPuff|Bullet|M n1 sum20] EXACT
+Trailblazing@Cg              fx  14  kills 0 dmg [HitPuffDM|Bullet|M n7 sum140] [HitPuff|Bullet|M n7 sum140] EXACT
+Transmogrifier@Cg            fx   4  kills 0 dmg [HitPuffDM|Bullet|M n1 sum20] [HitPuff|Bullet|M n1 sum20] PERHIT
+TripleThreat@Cg              fx   3  kills 0 dmg [HitPuffDM|Bullet|M n2 sum40] [HitPuff|Bullet|M n1 sum20] PERHIT
+TwinShot@Cg                  fx   6  kills 0 dmg [HitPuff|Bullet|M n6 sum120] [HitPuffDM|Bullet|M n6 sum120] PERHIT
+Unfathomable@Cg              fx   1  kills 0 dmg [HitPuff|Bullet|M n31 sum620] EXACT
+Unknown@Cg                   fx   6  kills 0 dmg [HitPuffDM|Bullet|M n2 sum40] [HitPuff|Bullet|M n1 sum20] PERHIT
+WindUp@Cg                    fx  23  kills 0 dmg [HitPuff|Bullet|M n6 sum120] [HitPuffDM|Bullet|M n5 sum100] PERHIT
+base2@Cg                     fx   0  kills 0 dmg [HitPuffDM|Bullet|M n3 sum60] [HitPuff|Bullet|M n2 sum40] PERHIT
+base1@SS                     fx   0  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] EXACT
+Blastwave@SS                 fx   2  kills 0 dmg [shotpuff|SSG|M n1 sum8] [RSLD_G2_Blastwave|None|M n2 sum70] [Shotgunpuff|Shotgun|M n18 sum234] PERHIT
+Burst@SS                     fx   2  kills 0 dmg [shotpuff|SSG|M n1 sum8] [Shotgunpuff|Shotgun|M n18 sum234] EXACT
+Chargeup@SS                  fx   7  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] EXACT
+Choked@SS                    fx   4  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] EXACT
+Cursed@SS                    fx   2  kills 0 dmg [shotpuff|SSG|M n1 sum32] [Shotgunpuff|Shotgun|M n18 sum936] PERHIT
+Doubletap@SS                 fx   2  kills 0 dmg [shotpuff|SSG|M n1 sum8] [Shotgunpuff|Shotgun|M n18 sum234] EXACT
+Efficient@SS                 fx  10  kills 0 dmg [shotpuff|SSG|M n5 sum40] [Shotgunpuff|Shotgun|M n89 sum1157] EXACT
+Explosive@SS                 fx  38  kills 0 dmg [shotpuff|SSG|M n2 sum16] [RSLD_G2_Boom|None|M n38 sum570] [Shotgunpuff|Shotgun|M n36 sum468] PERHIT
+Gauss@SS                     fx  38  kills 0 dmg [shotpuff|SSG|M n1 sum8] [Shotgunpuff|Shotgun|M n18 sum234] EXACT
+Gyrojet@SS                   fx  67  kills 0 dmg [shotpuff|SSG|M n2 sum16] [LDGyrojetShotgunProjectile2|None|M n27 sum1339] RANDOM
+Heavy@SS                     fx  19  kills 0 dmg [shotpuff|SSG|M n1 sum8] [Shotgunpuff|Shotgun|M n18 sum234] EXACT
+Hunting@SS                   fx  39  kills 0 dmg [shotpuff|SSG|M n1 sum24] [Shotgunpuff|Shotgun|M n18 sum702] EXACT
+Illegal@SS                   fx  12  kills 0 dmg [Shotgunpuff|Shotgun|M n22 sum506] [shotpuff|SSG|M n1 sum200] PERHIT
+Nuclear@SS                   fx  42  kills 0 dmg [shotpuff|SSG|M n2 sum8] [Shotgunpuff|Shotgun|M n36 sum252] EXACT
+Optional@SS                  fx  12  kills 0 dmg [Shotgunpuff|Shotgun|M n27 sum279] [shotpuff|SSG|M n1 sum8] EXACT
+Overflowing@SS               fx  31  kills 0 dmg [shotpuff|SSG|M n3 sum36] [RSLD_Boom|ExplosiveImpact|M n29 sum241] [Shotgunpuff|Shotgun|M n26 sum494] PERHIT
+Plasmatic@SS                 fx  38  kills 0 dmg [shotpuff|SSG|M n1 sum8] [LDPlasmaticShotgunBall2|None|M n18 sum574] PERHIT
+Quickdraw@SS                 fx   0  kills 0 dmg [shotpuff|SSG|M n1 sum8] [Shotgunpuff|Shotgun|M n18 sum234] EXACT
+Rapid@SS                     fx   2  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] EXACT
+Recursive@SS                 fx   2  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] EXACT
+Recycling@SS                 fx   2  kills 0 dmg [shotpuff|SSG|M n3 sum24] [Shotgunpuff|Shotgun|M n53 sum689] PERHIT
+Renegade@SS                  fx   2  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n54 sum702] EXACT
+ShortRange@SS                fx   2  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n71 sum923] PERHIT
+Slug@SS                      fx  40  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n4 sum549] L2-BEFORE-FIX
+Sniper@SS                    fx  38  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] PERHIT
+Suspenseful@SS               fx   2  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] PERHIT
+Trailblazing@SS              fx   1  kills 0 dmg [shotpuff|SSG|M n1 sum8] [Shotgunpuff|Shotgun|M n18 sum234] EXACT
+Transmogrifier@SS            fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n18 sum234] PERHIT
+TripleThreat@SS              fx   2  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n54 sum702] PERHIT
+TwinShot@SS                  fx   2  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n72 sum936] PERHIT
+Unfathomable@SS              fx   0  kills 0 dmg [shotpuff|SSG|M n1 sum8] [Shotgunpuff|Shotgun|M n18 sum234] EXACT
+Unknown@SS                   fx   4  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] PERHIT
+base2@SS                     fx   0  kills 0 dmg [shotpuff|SSG|M n2 sum16] [Shotgunpuff|Shotgun|M n36 sum468] EXACT
+base1@Fi                     fx   2  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum20] EXACT
+Battlerage@Fi                fx  12  kills 3 dmg [MeleeStrikeNormal|Melee|M n3 sum45] EXACT
+Blaster@Fi                   fx  19  kills 0 dmg [Plasma_Ball|Plasma|M n6 sum180] EXACT
+Blastwave@Fi                 fx  10  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum30] [RSLD_G2_Blastwave|None|M n4 sum61] SUPERSEDED
+Burst@Fi                     fx  18  kills 0 dmg [MeleeStrikeNormal|Melee|M n9 sum105] EXACT
+Chargeup@Fi                  fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum36] EXACT
+ColdBlooded@Fi               fx  11  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum150] [MeleeStrike1Berserked|ExtremePunches|M n1 sum15] EXACT
+Explosive@Fi                 fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum30] [RSLD_G2_Boom|None|M n2 sum30] SUPERSEDED
+Extended@Fi                  fx  10  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum40] EXACT
+Facekicking@Fi               fx  11  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum50] EXACT
+Heavy@Fi                     fx   5  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum15] PERHIT
+Hunting@Fi                   fx  12  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum135] EXACT
+Lunging@Fi                   fx  11  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum90] EXACT
+NorthernStar@Fi              fx  16  kills 0 dmg [LDNorthernStarDamager|NorthernStar|M n4 sum140] EXACT
+OnePunch@Fi                  fx   5  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum16000] [RSLD_G7OnePunchLine|None|M n15 sum1713] PERHIT
+Overflowing@Fi               fx   4  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum22] EXACT
+Quartermaster@Fi             fx   1  kills 0 dmg             EXACT
+Rapid@Fi                     fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum90] SUPERSEDED
+RazorEdge@Fi                 fx  10  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum40] EXACT
+Scavenging@Fi                fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum30] EXACT
+Thieving@Fi                  fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum45] EXACT
+Trailblazing@Fi              fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum57] SUPERSEDED
+TripleThreat@Fi              fx   8  kills 0 dmg [HitPuff|Bullet|M n3 sum30] [MeleeStrikeNormal|Melee|M n2 sum30] SUPERSEDED
+TwinShot@Fi                  fx   6  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum60] SUPERSEDED
+Vampiric@Fi                  fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum30] EXACT
+base2@Fi                     fx   2  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum20] EXACT
+base1@Cs                     fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n21 sum120] PERHIT
+Blastwave@Cs                 fx  36  kills 0 dmg [SawDamageHorizontal|Cut|M n18 sum98] [RSLD_G2_Blastwave|None|M n18 sum360] SUPERSEDED
+Bloody@Cs                    fx  36  kills 6 dmg [SawDamageHorizontal|Cut|M n20 sum123] PERHIT
+Explosive@Cs                 fx  14  kills 0 dmg [SawDamageHorizontal|Cut|M n14 sum77] [RSLD_G2_Boom|None|M n14 sum210] SUPERSEDED
+Extended@Cs                  fx  16  kills 0 dmg [SawDamageHorizontal|Cut|M n16 sum87] PERHIT
+Imaginary@Cs                 fx  17  kills 0 dmg [SawDamageHorizontal|Cut|M n17 sum95] PERHIT
+Lacerating@Cs                fx  31  kills 0 dmg [SawDamageHorizontal|Cut|M n16 sum248] PERHIT
+Overflowing@Cs               fx  18  kills 0 dmg [SawDamageHorizontal|Cut|M n9 sum71] PERHIT
+Quickdraw@Cs                 fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n10 sum54] PERHIT
+Rapid@Cs                     fx  30  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum328] SUPERSEDED
+RazorEdge@Cs                 fx  20  kills 0 dmg [SawDamageHorizontal|Cut|M n20 sum110] PERHIT
+Scavenging@Cs                fx  19  kills 0 dmg [SawDamageHorizontal|Cut|M n19 sum104] PERHIT
+Thieving@Cs                  fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum164] PERHIT
+Trailblazing@Cs              fx  29  kills 0 dmg [SawDamageHorizontal|Cut|M n29 sum185] SUPERSEDED
+TripleThreat@Cs              fx  19  kills 0 dmg [HitPuff|Bullet|M n38 sum208] [SawDamageHorizontal|Cut|M n19 sum104] SUPERSEDED
+TwinShot@Cs                  fx  20  kills 0 dmg [SawDamageHorizontal|Cut|M n20 sum230] SUPERSEDED
+Vampiric@Cs                  fx  20  kills 0 dmg [SawDamageHorizontal|Cut|M n20 sum106] PERHIT
+base2@Cs                     fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n20 sum113] PERHIT
+## PRJ0
+base1@RL                     fx   0  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Accelerator@RL               fx   2  kills 0 dmg [Rocket2|Explosive|M n1 sum150] [LiquidExplosionEffectSpawner|CauseWaterSplash|T n2 sum2] [LiquidExplosionEffe EXACT
+ActionHero@RL                fx   1  kills 0 dmg             EXACT
+Agitating@RL                 fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Annoying@RL                  fx  14  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum2] [RocketExplosion|ExplosiveImpact|M n2 sum191 PERHIT
+Antiair@RL                   fx   0  kills 0 dmg [Alerter|Avoid|M n1 sum1] EXACT
+AntiTree@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 PERHIT
+Arcing@RL                    fx   3  kills 0 dmg [RocketExplosion|ExplosiveImpact|T n1 sum96] SUPERSEDED
+Armorer@RL                   fx   2  kills 0 dmg             EXACT
+Artifact@RL                  fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum450] [RocketExplosion|ExplosiveImpact|T n6 sum2 EXACT
+Augmented@RL                 fx   3  kills 0 dmg             EXACT
+Berserker@RL                 fx   1  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum585] [RocketExplosion|ExplosiveImpact|M n2 sum2 EXACT
+Blastwave@RL                 fx   4  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 SUPERSEDED
+Blazing@RL                   fx 610  kills 0 dmg [LDBlazingRocket2|Fire|M n242 sum2771] [LDBlazingRocket|Fire|M n80 sum918] PERHIT
+Blessed@RL                   fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum450] [RocketExplosion|ExplosiveImpact|M n1 sum8 EXACT
+Bloodthirsty@RL              fx   2  kills 2 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum300] [RocketExplosion|ExplosiveImpact|T n2 sum4 EXACT
+Bouncy@RL                    fx   3  kills 0 dmg [RocketExplosion|ExplosiveImpact|T n1 sum96] EXACT
+Burst@RL                     fx   6  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum300] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Champion@RL                  fx   1  kills 0 dmg             EXACT
+Chargeup@RL                  fx   9  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n4 sum600] [RocketExplosion|ExplosiveImpact|M n4 sum3 EXACT
+Chronostrike@RL              fx   5  kills 0 dmg             PERHIT
+Cluster@RL                   fx  14  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n4 sum375] [RocketExplosion|ExplosiveImpact|M n1 sum8 EXACT
+Collector@RL                 fx   3  kills 0 dmg             EXACT
+Comrade@RL                   fx   4  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum300] [RocketExplosion|ExplosiveImpact|M n1 sum8 EXACT
+Concentrating@RL             fx   2  kills 0 dmg             EXACT
+Convincing@RL                fx   0  kills 0 dmg             EXACT
+Crippling@RL                 fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Cursed@RL                    fx   5  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum600] [RSLD_Boom|ExplosiveImpact|M n1 sum332] SUPERSEDED
+Decaying@RL                  fx   6  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum240] [RocketExplosion|ExplosiveImpact|M n1 sum9 PERHIT
+DemonSlayer@RL               fx   1  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum750] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Desperate@RL                 fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Determined@RL                fx   0  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Divine@RL                    fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum450] [RocketExplosion|ExplosiveImpact|T n5 sum1 EXACT
+Endless@RL                   fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum450] [RocketExplosion|ExplosiveImpact|T n6 sum1 EXACT
+Exorcist@RL                  fx   0  kills 0 dmg [Alerter|Avoid|M n1 sum1] EXACT
+Explosive@RL                 fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RSLD_G2_Boom|None|M n4 sum60] [RSLD_G2_Bo SUPERSEDED
+Extinguishing@RL             fx   0  kills 0 dmg             EXACT
+Freezing@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Ghostly@RL                   fx   1  kills 0 dmg             EXACT
+Goldeneye@RL                 fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RSLD_Boom|ExplosiveImpact|M n64 sum3186] PERHIT
+Gravitic@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+GroupTherapy@RL              fx   3  kills 1 dmg [RocketGlassBreaker|None|M n1 sum1] [RSLD_Boom|ExplosiveImpact|M n1 sum1330] [Rocket2|Explosive|M n1 sum250] [ RANDOM
+Hardened@RL                  fx   1  kills 0 dmg             EXACT
+Heavy@RL                     fx   3  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|T n1 sum3 PERHIT
+Heroic@RL                    fx   0  kills 0 dmg             EXACT
+HighExplosive@RL             fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RSLD_Boom|ExplosiveImpact|T n2 sum809] [R EXACT
+Hoarder@RL                   fx   1  kills 0 dmg             EXACT
+Hopeful@RL                   fx   1  kills 1 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] EXACT
+Hunting@RL                   fx   5  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum450] [RocketExplosion|ExplosiveImpact|M n1 sum8 PERHIT
+Hyper@RL                     fx   2  kills 0 dmg             EXACT
+Igniting@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Illegal@RL                   fx   3  kills 0 dmg             EXACT
+Illuminating@RL              fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Impossible@RL                fx   4  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 PERHIT
+Improbable@RL                fx   7  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 PERHIT
+Incinerating@RL              fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum450] [RocketExplosion|ExplosiveImpact|T n3 sum1 EXACT
+Infiltrator@RL               fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum450] [RocketExplosion|ExplosiveImpact|T n7 sum2 PERHIT
+Intimidating@RL              fx   1  kills 0 dmg             EXACT
+Irradiated@RL                fx   2  kills 0 dmg [RSLD_Boom|Explosive|M n1 sum300] SUPERSEDED
+Killstreaker@RL              fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum675] [RocketExplosion|ExplosiveImpact|T n10 sum PERHIT
+Kinetic@RL                   fx   5  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum375] EXACT
+Lucky@RL                     fx   5  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum225] [RocketExplosion|ExplosiveImpact|M n1 sum1 PERHIT
+Marksman@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Medic@RL                     fx   3  kills 0 dmg             EXACT
+Murderous@RL                 fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum9] [Rocket2|Explosive|M n3 sum1350] [RocketExplosion|ExplosiveImpact|T n6 sum RANDOM
+Mysterious@RL                fx   1  kills 0 dmg [Rocket2|Explosive|M n1 sum600] [RocketExplosion|ExplosiveImpact|M n1 sum324] EXACT
+NanoCircuit@RL               fx   3  kills 0 dmg [RocketGlassBreaker|None|M n1 sum4] [Rocket2|Explosive|M n1 sum600] [RocketExplosion|ExplosiveImpact|M n1 sum3 RANDOM
+Nuclear@RL                   fx   8  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum180] [RSLD_Boom|ExplosiveImpact|M n2 sum103] [L SUPERSEDED
+Optional@RL                  fx   5  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum210] [RSLD_Boom|ExplosiveImpact|M n1 sum33] [Ro EXACT
+Overflowing@RL               fx   6  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n2 sum450] [RSLD_Boom|ExplosiveImpact|M n2 sum61] [RS EXACT
+Overkill@RL                  fx   6  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum333] [RSLD_Boom|ExplosiveImpact|M n1 sum976] [R L2-BEFORE-FIX
+Painful@RL                   fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Patient@RL                   fx   8  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum210] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Penetrating@RL               fx   5  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n3 sum99] [LiquidExplosionEffectSpawner|CauseWaterSpl EXACT
+Persistent@RL                fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Plasmatic@RL                 fx  10  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [LDPlasmaticRocket|None|M n2 sum733] [RSLD_Boom|ExplosiveImpact|M n2 sum17 PERHIT
+Pristine@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum450] [RocketExplosion|ExplosiveImpact|M n2 sum1 SUPERSEDED
+ProStrat@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum450] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Proximity@RL                 fx   3  kills 0 dmg [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum93] L2-BEFORE-FIX
+Quickdraw@RL                 fx   0  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Raging@RL                    fx   1  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum600] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Rampaging@RL                 fx   1  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum450] [RocketExplosion|ExplosiveImpact|M n2 sum1 RANDOM
+Rapid@RL                     fx   5  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum300] [RocketExplosion|ExplosiveImpact|M n2 sum1 PERHIT
+Raycaster@RL                 fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [BDoomer|Desintegrate|M n2 sum125] [RSLD_B PERHIT
+Recursive@RL                 fx   9  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Recycling@RL                 fx   3  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n2 sum300] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Redirecting@RL               fx   1  kills 0 dmg             EXACT
+Regenerating@RL              fx   3  kills 0 dmg             EXACT
+Replicating@RL               fx   3  kills 0 dmg             PERHIT
+Resourceful@RL               fx   3  kills 0 dmg             EXACT
+## PRJ1
+Restoring@RL                 fx   5  kills 0 dmg             PERHIT
+Resupplying@RL               fx   5  kills 0 dmg             PERHIT
+Sadistic@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Scanner@RL                   fx   1  kills 0 dmg             EXACT
+Scrambling@RL                fx   4  kills 0 dmg             PERHIT
+Scrapper@RL                  fx   0  kills 0 dmg             EXACT
+Scrounger@RL                 fx   1  kills 0 dmg             EXACT
+Seeker@RL                    fx   3  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum300] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Sensing@RL                   fx   3  kills 0 dmg             EXACT
+Serious@RL                   fx   1  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum450] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Shaman@RL                    fx   2  kills 0 dmg             EXACT
+ShapedCharge@RL              fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RSLD_Boom|ExplosiveImpact|M n1 sum91] EXACT
+ShortRange@RL                fx   2  kills 0 dmg [LiquidExplosionEffectSpawner|CauseWaterSplash|T n10 sum10] [RocketExplosion|ExplosiveImpact|T n6 sum466] [Roc SUPERSEDED
+Sluggish@RL                  fx   1  kills 0 dmg [LiquidExplosionEffectSpawner|CauseWaterSplash|T n1 sum1] EXACT
+Soulstorm@RL                 fx   2  kills 0 dmg             EXACT
+Spamtastic@RL                fx   7  kills 0 dmg [RSLD_Boom|ExplosiveImpact|T n2 sum48] L2-BEFORE-FIX
+Spiritual@RL                 fx   3  kills 0 dmg             EXACT
+Spreadfire@RL                fx   6  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n2 sum100] [RSLD_Boom|ExplosiveImpact|M n2 sum53] [RS PERHIT
+Stealth@RL                   fx   2  kills 0 dmg [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum92] PERHIT
+Survivor@RL                  fx   2  kills 0 dmg             EXACT
+Sustained@RL                 fx   1  kills 0 dmg             EXACT
+Thematic@RL                  fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+TORGUE@RL                    fx   9  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum450] [RSLD_Boom|ExplosiveImpact|T n5 sum6149] RANDOM
+Trailblazing@RL              fx   4  kills 0 dmg [RocketGlassBreaker|None|M n2 sum2] [Rocket2|Explosive|M n2 sum300] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Transmogrifier@RL            fx   4  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+Tricky@RL                    fx   3  kills 0 dmg             EXACT
+TripleThreat@RL              fx   3  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 PERHIT
+TwinShot@RL                  fx   0  kills 0 dmg             SUPERSEDED
+Unfathomable@RL              fx   0  kills 0 dmg             EXACT
+Unknown@RL                   fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 PERHIT
+Unlikely@RL                  fx   6  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 PERHIT
+Unstoppable@RL               fx   3  kills 3 dmg [RocketGlassBreaker|None|M n3 sum3] [Rocket2|Explosive|M n3 sum450] [RocketExplosion|ExplosiveImpact|T n5 sum1 EXACT
+Upgrading@RL                 fx   5  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|T n2 sum5 EXACT
+Vacuum@RL                    fx   1  kills 0 dmg             EXACT
+Vanguard@RL                  fx   5  kills 0 dmg             PERHIT
+Vidmaster@RL                 fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RSLD_Boom|ExplosiveImpact|T n3 sum2730] [ PERHIT
+Violent@RL                   fx   1  kills 1 dmg [Alerter|Avoid|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RSLD_ViolentBlast|None|T n1 sum38] [RocketGlassBrea EXACT
+WarmUp@RL                    fx   5  kills 6 dmg [RocketGlassBreaker|None|M n6 sum6] [Rocket2|Explosive|M n6 sum900] [RocketExplosion|ExplosiveImpact|T n11 sum EXACT
+Whittling@RL                 fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum1 EXACT
+Wildfire@RL                  fx   5  kills 0 dmg             PERHIT
+Wrangler@RL                  fx   0  kills 0 dmg             EXACT
+base2@RL                     fx   0  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+base1@PR                     fx   0  kills 0 dmg [Plasma_Ball|Plasma|M n2 sum80] EXACT
+Accelerator@PR               fx   1  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] PERHIT
+Beam@PR                      fx  53  kills 0 dmg [LD_PlasmaBeamPuff|Plasma|M n47 sum1942] [LD_FinalBeamPuff|Plasma|M n1 sum26] PERHIT
+Blastwave@PR                 fx   6  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] SUPERSEDED
+Blazing@PR                   fx 567  kills 0 dmg [LDBlazingPlasmaBall2|Plasma|M n420 sum4510] [LDBlazingPlasmaBall|Plasma|M n146 sum1664] PERHIT
+Bouncy@PR                    fx   0  kills 0 dmg             EXACT
+Chargeup@PR                  fx  11  kills 0 dmg [Plasma_Ball|Plasma|M n5 sum200] EXACT
+Cluster@PR                   fx   7  kills 0 dmg [Plasma_Ball|Plasma|M n7 sum160] PERHIT
+Concentrating@PR             fx   1  kills 0 dmg             EXACT
+Cursed@PR                    fx   4  kills 0 dmg [Plasma_Ball|Plasma|M n2 sum320] SUPERSEDED
+Entrenched@PR                fx  23  kills 0 dmg [Plasma_Ball|Plasma|M n6 sum480] PERHIT
+Explosive@PR                 fx   1  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] [RSLD_G2_Boom|None|M n1 sum15] SUPERSEDED
+Focusing@PR                  fx  17  kills 0 dmg [Plasma_Ball|Plasma|M n16 sum640] PERHIT
+Heavy@PR                     fx   4  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] PERHIT
+Hunting@PR                   fx  23  kills 0 dmg [Plasma_Ball|Plasma|M n4 sum480] EXACT
+Hyper@PR                     fx   1  kills 0 dmg             EXACT
+Illegal@PR                   fx  10  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] PERHIT
+Illuminating@PR              fx   2  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] PERHIT
+Irradiated@PR                fx   2  kills 0 dmg             EXACT
+Mysterious@PR                fx   2  kills 0 dmg             EXACT
+Nuclear@PR                   fx   9  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum72] PERHIT
+Optional@PR                  fx  16  kills 0 dmg [Plasma_Ball|Plasma|M n4 sum64] PERHIT
+Overflowing@PR               fx  12  kills 0 dmg [Plasma_Ball|Plasma|M n4 sum256] [RSLD_Boom|ExplosiveImpact|M n4 sum22] PERHIT
+Penetrating@PR               fx  19  kills 0 dmg [Plasma_Ball|Plasma|M n17 sum136] PERHIT
+Proximity@PR                 fx   3  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] EXACT
+Quickdraw@PR                 fx   0  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] EXACT
+Rapid@PR                     fx  30  kills 0 dmg [Plasma_Ball|Plasma|M n12 sum480] EXACT
+Recursive@PR                 fx  23  kills 0 dmg [Plasma_Ball|Plasma|M n9 sum360] PERHIT
+Recycling@PR                 fx   1  kills 0 dmg [Plasma_Ball|Plasma|M n9 sum360] RANDOM
+Redirecting@PR               fx   4  kills 0 dmg             PERHIT
+Seeker@PR                    fx   3  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] PERHIT
+Shielding@PR                 fx  15  kills 0 dmg [Plasma_Ball|Plasma|M n15 sum600] EXACT
+ShortRange@PR                fx   2  kills 0 dmg             SUPERSEDED
+Sluggish@PR                  fx   0  kills 0 dmg             EXACT
+Spamtastic@PR                fx   2  kills 0 dmg             EXACT
+Spreadfire@PR                fx   7  kills 0 dmg [Plasma_Ball|Plasma|M n5 sum65] EXACT
+Suppression@PR               fx   5  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum24] PERHIT
+Trailblazing@PR              fx  15  kills 0 dmg [Plasma_Ball|Plasma|M n15 sum600] EXACT
+Transmogrifier@PR            fx   4  kills 0 dmg [Plasma_Ball|Plasma|M n2 sum80] EXACT
+Tricky@PR                    fx  12  kills 0 dmg             PERHIT
+TripleThreat@PR              fx   6  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] PERHIT
+TwinShot@PR                  fx   1  kills 0 dmg [Plasma_Ball|Plasma|M n2 sum80] SUPERSEDED
+Unfathomable@PR              fx   1  kills 0 dmg [Plasma_Ball|Plasma|M n50 sum2000] EXACT
+Unknown@PR                   fx   4  kills 0 dmg [Plasma_Ball|Plasma|M n2 sum80] EXACT
+Vacuum@PR                    fx   1  kills 0 dmg             PERHIT
+Waveform@PR                  fx   2  kills 0 dmg [Plasma_Ball|Plasma|M n4 sum160] PERHIT
+WindUp@PR                    fx  31  kills 0 dmg [Plasma_Ball|Plasma|M n9 sum360] PERHIT
+base2@PR                     fx   0  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] PERHIT
+## PRJ2
+base1@BFG                    fx   0  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+Accelerator@BFG              fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1700] [SuperBFGBall|Desintegrate|T n3 sum570] [BDoomer|Desintegrate|M n11 s EXACT
+Annihilating@BFG             fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+Beam@BFG                     fx  26  kills 0 dmg [LD_BFGBeamPuff|Plasma|M n20 sum1358] [SuperBFGBall|Desintegrate|T n1 sum190] [RSLD_Boom|Desintegrate|T n1 sum RANDOM
+Blastwave@BFG                fx   4  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su SUPERSEDED
+Blazing@BFG                  fx 1198  kills 0 dmg [LDBlazingBFGBall2|BFGSplash|M n1083 sum10367] [LDBlazingBFGBall|BFGSplash|M n111 sum2425] [SuperBFGBall|Desin PERHIT
+Bouncy@BFG                   fx   3  kills 0 dmg             EXACT
+Burst@BFG                    fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|T n2 sum380] [SuperBFGBall|Desintegrate|M n2 sum1691] [BDoomer|Desintegrate|M n4 su EXACT
+Chargeup@BFG                 fx   9  kills 0 dmg [SuperBFGBall|Desintegrate|T n12 sum2268] [BDoomer|Desintegrate|M n22 sum1488] [SuperBFGBall|Desintegrate|M n8 PERHIT
+Cluster@BFG                  fx  34  kills 0 dmg [SuperBFGBall|Desintegrate|M n6 sum3081] [SuperBFGBall|Desintegrate|T n10 sum1045] [BDoomer|Desintegrate|M n8 PERHIT
+Concentrating@BFG            fx  15  kills 0 dmg [SuperBFGBall|Desintegrate|T n12 sum1298] [BDoomer|Desintegrate|M n5 sum316] PERHIT
+Cursed@BFG                   fx   6  kills 0 dmg [SuperBFGBall|Desintegrate|T n3 sum380] [BDoomer|Desintegrate|M n6 sum316] [SuperBFGBall|Desintegrate|M n2 sum PERHIT
+Efficient@BFG                fx  10  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n4 sum760] [BDoomer|Desintegrate|M n10 s PERHIT
+Energetic@BFG                fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n2 sum380] [BDoomer|Desintegrate|M n12 s EXACT
+Energizing@BFG               fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|T n1 sum190] PERHIT
+Explosive@BFG                fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|M n3 sum1692] [SuperBFGBall|Desintegrate|T n2 sum198] [BDoomer|Desintegrate|M n7 su SUPERSEDED
+Heavy@BFG                    fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n2 sum380] [BDoomer|Desintegrate|M n7 su PERHIT
+Hunting@BFG                  fx   7  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum5073] [SuperBFGBall|Desintegrate|T n2 sum760] [BDoomer|Desintegrate|M n8 su RANDOM
+Hyper@BFG                    fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|T n2 sum760] [BDoomer|Desintegrate|M n4 sum251] L2-BEFORE-FIX
+Illegal@BFG                  fx   0  kills 0 dmg             EXACT
+Illuminating@BFG             fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su L2-BEFORE-FIX
+Irradiated@BFG               fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|T n2 sum380] [BDoomer|Desintegrate|M n4 sum276] [RSLD_Boom|Desintegrate|M n2 sum166 L2-BEFORE-FIX
+Kinetic@BFG                  fx  12  kills 0 dmg [SuperBFGBall|Desintegrate|M n1 sum2450] L2-BEFORE-FIX
+Mysterious@BFG               fx   3  kills 0 dmg [BDoomer|Desintegrate|M n4 sum262] [SuperBFGBall|Desintegrate|M n2 sum1689] [SuperBFGBall|Desintegrate|T n1 su L2-BEFORE-FIX
+Nova@BFG                     fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su PERHIT
+Nuclear@BFG                  fx  13  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1014] [SuperBFGBall|Desintegrate|T n2 sum304] [BDoomer|Desintegrate|M n8 su RANDOM
+Optional@BFG                 fx   4  kills 0 dmg [SuperBFGBall|Desintegrate|T n1 sum114] [BDoomer|Desintegrate|M n4 sum127] SUPERSEDED
+Overflowing@BFG              fx   6  kills 0 dmg [SuperBFGBall|Desintegrate|M n4 sum4862] [SuperBFGBall|Desintegrate|T n3 sum555] [BDoomer|Desintegrate|M n7 su PERHIT
+Penetrating@BFG              fx   5  kills 0 dmg [SuperBFGBall|Desintegrate|M n4 sum1197] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su PERHIT
+Prototype@BFG                fx  75  kills 0 dmg [LDPrototypeBFGBallRed|None|M n19 sum1477] [LDPrototypeBFGBallRed2|None|M n18 sum1343] [LDPrototypeBFGBallGree RANDOM
+Proximity@BFG                fx   2  kills 0 dmg             EXACT
+Quickdraw@BFG                fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1700] [SuperBFGBall|Desintegrate|T n1 sum193] PERHIT
+Rapid@BFG                    fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|T n3 sum570] [BDoomer|Desintegrate|M n11 sum765] [SuperBFGBall|Desintegrate|M n4 su L2-BEFORE-FIX
+Recursive@BFG                fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su PERHIT
+Recycling@BFG                fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n4 sum760] [BDoomer|Desintegrate|M n10 s PERHIT
+Redirecting@BFG              fx   0  kills 0 dmg [SuperBFGBall|Desintegrate|T n2 sum380] [BDoomer|Desintegrate|M n4 sum252] [SuperBFGBall|Desintegrate|M n2 sum PERHIT
+Scattering@BFG               fx   6  kills 0 dmg [BDoomer|Desintegrate|M n8 sum549] PERHIT
+Seeker@BFG                   fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n4 sum3383] [SuperBFGBall|Desintegrate|T n2 sum380] [BDoomer|Desintegrate|M n7 su PERHIT
+Shockwave@BFG                fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+ShortRange@BFG               fx   4  kills 0 dmg [SuperBFGBall|Desintegrate|M n6 sum383] [SuperBFGBall|Desintegrate|T n13 sum2446] [BDoomer|Desintegrate|M n22 SUPERSEDED
+Sluggish@BFG                 fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n2 sum136] PERHIT
+Spamtastic@BFG               fx  21  kills 0 dmg [SuperBFGBall|Desintegrate|T n11 sum810] [BDoomer|Desintegrate|M n9 sum587] L2-BEFORE-FIX
+Spreadfire@BFG               fx  14  kills 0 dmg [SuperBFGBall|Desintegrate|T n4 sum246] [SuperBFGBall|Desintegrate|M n4 sum1125] [BDoomer|Desintegrate|M n4 su PERHIT
+Stasis@BFG                   fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|T n1 sum62] [BDoomer|Desintegrate|M n3 sum195] L2-BEFORE-FIX
+Trailblazing@BFG             fx   4  kills 0 dmg [BDoomer|Desintegrate|M n7 sum458] [SuperBFGBall|Desintegrate|M n2 sum1690] [SuperBFGBall|Desintegrate|T n1 su PERHIT
+Transmogrifier@BFG           fx   0  kills 0 dmg [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 sum274] SUPERSEDED
+Tricky@BFG                   fx   2  kills 0 dmg             EXACT
+TripleThreat@BFG             fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|M n4 sum3377] [SuperBFGBall|Desintegrate|T n4 sum760] [BDoomer|Desintegrate|M n12 s PERHIT
+TwinShot@BFG                 fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n5 sum950] [BDoomer|Desintegrate|M n14 s PERHIT
+Unfathomable@BFG             fx   1  kills 1 dmg [SuperBFGBall|Desintegrate|M n24 sum20204] [SuperBFGBall|Desintegrate|T n81 sum15357] [BDoomer|Desintegrate|M RANDOM
+Unknown@BFG                  fx   4  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+Vacuum@BFG                   fx   0  kills 0 dmg [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n2 sum147] L2-BEFORE-FIX
+base2@BFG                    fx   0  kills 0 dmg             EXACT
+## alt0
+base@BrutalAxe               fx   2  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum20] EXACT
+Lunging@BrutalAxe            fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum70] EXACT
+OnePunch@BrutalAxe           fx   5  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum16000] [RSLD_G7OnePunchLine|None|M n15 sum1364] SUPERSEDED
+NorthernStar@BrutalAxe       fx  13  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum10] [LDNorthernStarDamager|NorthernStar|M n3 sum105] EXACT
+RazorEdge@BrutalAxe          fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum35] EXACT
+Extended@BrutalAxe           fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum35] EXACT
+Facekicking@BrutalAxe        fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum60] EXACT
+Blaster@BrutalAxe            fx  10  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum90] EXACT
+ColdBlooded@BrutalAxe        fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum160] EXACT
+Burst@BrutalAxe              fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n4 sum45] EXACT
+Chargeup@BrutalAxe           fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum36] EXACT
+TwinShot@BrutalAxe           fx   4  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum40] EXACT
+Explosive@BrutalAxe          fx   5  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum25] [RSLD_G2_Boom|None|M n1 sum15] EXACT
+Rapid@BrutalAxe              fx   4  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum40] EXACT
+Vampiric@BrutalAxe           fx   5  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum25] EXACT
+Murderous@BrutalAxe          fx   8  kills 2 dmg [MeleeStrikeNormal|Melee|M n2 sum75] EXACT
+base@DSweap                  fx   2  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum80] EXACT
+Lunging@DSweap               fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum160] EXACT
+OnePunch@DSweap              fx   4  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum16] EXACT
+NorthernStar@DSweap          fx  13  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum10] [LDNorthernStarDamager|NorthernStar|M n3 sum105] EXACT
+RazorEdge@DSweap             fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum35] EXACT
+Extended@DSweap              fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum35] EXACT
+Facekicking@DSweap           fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum60] EXACT
+Blaster@DSweap               fx  10  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum90] EXACT
+ColdBlooded@DSweap           fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum160] EXACT
+Burst@DSweap                 fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n4 sum45] EXACT
+Chargeup@DSweap              fx   8  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum36] EXACT
+TwinShot@DSweap              fx   4  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum40] EXACT
+Explosive@DSweap             fx   5  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum25] [RSLD_G2_Boom|None|M n1 sum15] EXACT
+Rapid@DSweap                 fx   4  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum40] EXACT
+Vampiric@DSweap              fx   5  kills 0 dmg [MeleeStrikeNormal|Melee|M n2 sum25] EXACT
+Murderous@DSweap             fx   8  kills 2 dmg [MeleeStrikeNormal|Melee|M n2 sum75] EXACT
+base@Flamethrower2           fx   0  kills 0 dmg [FlamethrowerProjectileNew|Fire|M n8 sum160] [FlamethrowerProjectileNew2|Fire|M n16 sum572] [FlamethrowerProje EXACT
+Lacerating@Flamethrower2     fx  45  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n4 sum388] [FlamethrowerProjectileNew|Fire|M n5 sum344] [FlamethrowerProjecti SUPERSEDED
+RazorEdge@Flamethrower2      fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n27 sum210] [FlamethrowerProjectileNew|Fire|M n21 sum105] [FlamethrowerProjec PERHIT
+Extended@Flamethrower2       fx  60  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n61 sum521] [FlamethrowerProjectileNew|Fire|M n19 sum95] [FlamethrowerProject SUPERSEDED
+Imaginary@Flamethrower2      fx  46  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n74 sum736] [FlamethrowerProjectileNew|Fire|M n22 sum110] [FlamethrowerProjec SUPERSEDED
+TwinShot@Flamethrower2       fx 112  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n48 sum890] [FlamethrowerProjectileNew|Fire|M n13 sum130] [FlamethrowerProjec SUPERSEDED
+Explosive@Flamethrower2      fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n50 sum504] [RSLD_G2_Boom|None|M n44 sum660] [FlamethrowerProjectileNew|Fire| SUPERSEDED
+Blastwave@Flamethrower2      fx  60  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n67 sum641] [FlamethrowerProjectileNew|Fire|M n15 sum75] [RSLD_G2_Blastwave|N SUPERSEDED
+Rapid@Flamethrower2          fx  67  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n51 sum415] [FlamethrowerProjectileNew|Fire|M n27 sum135] [FlamethrowerProjec PERHIT
+Vampiric@Flamethrower2       fx 161  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n84 sum764] [FlamethrowerProjectileNew|Fire|M n21 sum105] [FlamethrowerProjec PERHIT
+Murderous@Flamethrower2      fx   2  kills 2 dmg [FlamethrowerBurningStuff|Fire|M n2 sum60] RANDOM
+Bloody@Flamethrower2         fx  60  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n9 sum360] [FlamethrowerProjectileNew|Fire|M n8 sum160] [FlamethrowerProjecti RANDOM
+base@FlameCannon             fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n5 sum60] [BigFireBallWithGravity|Fire|M n6 sum469] SUPERSEDED
+Lacerating@FlameCannon       fx   4  kills 0 dmg [BigFireBallWithGravity|Fire|M n2 sum696] SUPERSEDED
+RazorEdge@FlameCannon        fx   0  kills 0 dmg [BigFireBallWithGravity|Fire|M n6 sum469] EXACT
+Extended@FlameCannon         fx   6  kills 0 dmg [BigFireBallWithGravity|Fire|M n8 sum624] SUPERSEDED
+Imaginary@FlameCannon        fx   3  kills 0 dmg [BigFireBallWithGravity|Fire|M n6 sum468] SUPERSEDED
+TwinShot@FlameCannon         fx   4  kills 0 dmg [BigFireBallWithGravity|Fire|M n4 sum626] SUPERSEDED
+Explosive@FlameCannon        fx   0  kills 0 dmg [BigFireBallWithGravity|Fire|M n6 sum469] [RSLD_G2_Boom|None|M n3 sum45] SUPERSEDED
+Blastwave@FlameCannon        fx  14  kills 0 dmg [BigFireBallWithGravity|Fire|M n6 sum468] [RSLD_G2_Blastwave|None|M n14 sum176] SUPERSEDED
+Rapid@FlameCannon            fx  12  kills 0 dmg [BigFireBallWithGravity|Fire|M n8 sum626] EXACT
+Vampiric@FlameCannon         fx   6  kills 0 dmg [BigFireBallWithGravity|Fire|M n6 sum469] EXACT
+Murderous@FlameCannon        fx   2  kills 2 dmg [BigFireBallWithGravity|Fire|M n2 sum500] EXACT
+Bloody@FlameCannon           fx   7  kills 0 dmg [BigFireBallWithGravity|Fire|M n4 sum1252] EXACT
+base@BrutalSMG               fx   0  kills 0 dmg [WeakPuff|Minor|M n6 sum72] PERHIT
+Plasmatic@BrutalSMG          fx  20  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n2 sum48] PERHIT
+Gyrojet@BrutalSMG            fx  14  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n2 sum156] RANDOM
+TwinShot@BrutalSMG           fx   6  kills 0 dmg [WeakPuff|Minor|M n11 sum132] PERHIT
+TripleThreat@BrutalSMG       fx   6  kills 0 dmg [WeakPuff|Minor|M n5 sum60] PERHIT
+Gauss@BrutalSMG              fx  14  kills 0 dmg [WeakPuff|Minor|M n6 sum72] PERHIT
+Explosive@BrutalSMG          fx   6  kills 0 dmg [WeakPuff|Minor|M n5 sum60] [RSLD_G2_Boom|None|M n5 sum75] EXACT
+Perfect@BrutalSMG            fx  12  kills 0 dmg [WeakPuff|Minor|M n6 sum144] EXACT
+SixShooter@BrutalSMG         fx  10  kills 0 dmg [WeakPuff|Minor|M n3 sum396] RANDOM
+Advanced@BrutalSMG           fx 121  kills 0 dmg [WeakPuff|Minor|M n41 sum939] PERHIT
+Burst@BrutalSMG              fx  12  kills 0 dmg [WeakPuff|Minor|M n9 sum108] PERHIT
+Machine@BrutalSMG            fx  56  kills 0 dmg [WeakPuff|Minor|M n29 sum696] PERHIT
+Rapid@BrutalSMG              fx  41  kills 0 dmg [WeakPuff|Minor|M n40 sum480] PERHIT
+Chargeup@BrutalSMG           fx  14  kills 0 dmg [WeakPuff|Minor|M n21 sum252] PERHIT
+Recursive@BrutalSMG          fx  13  kills 0 dmg [WeakPuff|Minor|M n9 sum108] PERHIT
+Unfathomable@BrutalSMG       fx   2  kills 0 dmg [WeakPuff|Minor|M n88 sum1056] PERHIT
+Lucky@BrutalSMG              fx  10  kills 0 dmg [WeakPuff|Minor|M n8 sum144] PERHIT
+base@MP40                    fx   0  kills 0 dmg [WeakPuff|Minor|M n4 sum72] EXACT
+Plasmatic@MP40               fx  15  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n3 sum153] L2-BEFORE-FIX
+Gyrojet@MP40                 fx  13  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n1 sum36] PERHIT
+TwinShot@MP40                fx   4  kills 0 dmg [WeakPuff|Minor|M n8 sum144] PERHIT
+TripleThreat@MP40            fx   4  kills 0 dmg [WeakPuff|Minor|M n4 sum72] PERHIT
+Gauss@MP40                   fx   8  kills 0 dmg [WeakPuff|Minor|M n4 sum72] PERHIT
+Explosive@MP40               fx   4  kills 0 dmg [WeakPuff|Minor|M n4 sum72] [RSLD_G2_Boom|None|M n4 sum60] PERHIT
+Perfect@MP40                 fx   8  kills 0 dmg [WeakPuff|Minor|M n4 sum144] PERHIT
+SixShooter@MP40              fx   8  kills 0 dmg [WeakPuff|Minor|M n2 sum396] PERHIT
+Advanced@MP40                fx  96  kills 0 dmg [WeakPuff|Minor|M n32 sum1105] PERHIT
+Burst@MP40                   fx   4  kills 0 dmg [WeakPuff|Minor|M n3 sum54] EXACT
+Machine@MP40                 fx  56  kills 0 dmg [WeakPuff|Minor|M n29 sum1044] PERHIT
+## alt1
+Rapid@MP40                   fx  30  kills 0 dmg [WeakPuff|Minor|M n30 sum540] PERHIT
+Chargeup@MP40                fx  14  kills 0 dmg [WeakPuff|Minor|M n20 sum360] EXACT
+Recursive@MP40               fx   9  kills 0 dmg [WeakPuff|Minor|M n6 sum108] PERHIT
+Unfathomable@MP40            fx   1  kills 0 dmg [WeakPuff|Minor|M n36 sum648] PERHIT
+Lucky@MP40                   fx   8  kills 0 dmg [WeakPuff|Minor|M n7 sum198] RANDOM
+base@BrutalRevolver          fx   0  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum200] EXACT
+Plasmatic@BrutalRevolver     fx   6  kills 0 dmg             EXACT
+Gyrojet@BrutalRevolver       fx   7  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n1 sum300] EXACT
+TwinShot@BrutalRevolver      fx   2  kills 0 dmg [Shotgunpuff2|Shotgun|M n4 sum400] EXACT
+TripleThreat@BrutalRevolver  fx   2  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum200] EXACT
+Gauss@BrutalRevolver         fx   4  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum200] EXACT
+Explosive@BrutalRevolver     fx   2  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum200] [RSLD_G2_Boom|None|M n2 sum30] EXACT
+Perfect@BrutalRevolver       fx   4  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum400] EXACT
+SixShooter@BrutalRevolver    fx   6  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum2100] RANDOM
+Advanced@BrutalRevolver      fx   4  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum370] RANDOM
+Burst@BrutalRevolver         fx   7  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum200] EXACT
+Machine@BrutalRevolver       fx   2  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum400] EXACT
+Rapid@BrutalRevolver         fx   2  kills 0 dmg [Shotgunpuff2|Shotgun|M n2 sum200] EXACT
+Chargeup@BrutalRevolver      fx  14  kills 0 dmg [Shotgunpuff2|Shotgun|M n4 sum400] EXACT
+Recursive@BrutalRevolver     fx   5  kills 0 dmg [Shotgunpuff2|Shotgun|M n3 sum300] EXACT
+Unfathomable@BrutalRevolver  fx   1  kills 0 dmg [Shotgunpuff2|Shotgun|M n8 sum800] EXACT
+Lucky@BrutalRevolver         fx   4  kills 0 dmg [Shotgunpuff2|Shotgun|M n3 sum700] EXACT
+base@AssaultShotgun          fx   0  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum429] PERHIT
+Choked@AssaultShotgun        fx  12  kills 0 dmg [MachineGunBulletPuff|Minigun|M n34 sum374] SUPERSEDED
+Renegade@AssaultShotgun      fx   4  kills 0 dmg [MachineGunBulletPuff|Minigun|M n50 sum638] SUPERSEDED
+Slug@AssaultShotgun          fx  41  kills 0 dmg [MachineGunBulletPuff|Minigun|M n4 sum365] L2-BEFORE-FIX
+TwinShot@AssaultShotgun      fx   4  kills 0 dmg [MachineGunBulletPuff|Minigun|M n62 sum737] SUPERSEDED
+TripleThreat@AssaultShotgun  fx   4  kills 0 dmg [MachineGunBulletPuff|Minigun|M n32 sum385] SUPERSEDED
+Plasmatic@AssaultShotgun     fx  52  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n8 sum174] SUPERSEDED
+Gyrojet@AssaultShotgun       fx  63  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n19 sum902] SUPERSEDED
+Doubletap@AssaultShotgun     fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n33 sum385] SUPERSEDED
+Burst@AssaultShotgun         fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n50 sum616] SUPERSEDED
+Rapid@AssaultShotgun         fx  20  kills 0 dmg [MachineGunBulletPuff|Minigun|M n150 sum1881] SUPERSEDED
+Unfathomable@AssaultShotgun  fx   1  kills 0 dmg [MachineGunBulletPuff|Minigun|M n180 sum2178] SUPERSEDED
+Sniper@AssaultShotgun        fx  40  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] SUPERSEDED
+ShortRange@AssaultShotgun    fx   8  kills 0 dmg             SUPERSEDED
+Lucky@AssaultShotgun         fx  23  kills 0 dmg [MachineGunBulletPuff|Minigun|M n49 sum1474] SUPERSEDED
+base@Revolver                fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n11 sum242] SUPERSEDED
+Choked@Revolver              fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n9 sum231] SUPERSEDED
+Renegade@Revolver            fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum275] SUPERSEDED
+Slug@Revolver                fx  21  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum356] L2-BEFORE-FIX
+TwinShot@Revolver            fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n17 sum385] SUPERSEDED
+TripleThreat@Revolver        fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n19 sum473] SUPERSEDED
+Plasmatic@Revolver           fx  32  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n10 sum484] SUPERSEDED
+Gyrojet@Revolver             fx  26  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n4 sum330] SUPERSEDED
+Doubletap@Revolver           fx   3  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum209] SUPERSEDED
+Burst@Revolver               fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n24 sum572] SUPERSEDED
+Rapid@Revolver               fx   5  kills 0 dmg [Shotgunpuff|Shotgun|M n24 sum594] SUPERSEDED
+Unfathomable@Revolver        fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n40 sum880] SUPERSEDED
+Sniper@Revolver              fx  10  kills 0 dmg [Shotgunpuff|Shotgun|M n9 sum198] SUPERSEDED
+ShortRange@Revolver          fx   4  kills 0 dmg             SUPERSEDED
+Lucky@Revolver               fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n14 sum583] SUPERSEDED
+base@MiniGun                 fx   0  kills 0 dmg [MachineGunBulletPuff|Minigun|M n6 sum120] SUPERSEDED
+Plasmatic@MiniGun            fx  24  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n6 sum370] SUPERSEDED
+TwinShot@MiniGun             fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n12 sum240] SUPERSEDED
+TripleThreat@MiniGun         fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n6 sum120] SUPERSEDED
+Gauss@MiniGun                fx  12  kills 0 dmg [MachineGunBulletPuff|Minigun|M n6 sum120] SUPERSEDED
+Perfect@MiniGun              fx  12  kills 0 dmg [MachineGunBulletPuff|Minigun|M n6 sum240] SUPERSEDED
+WindUp@MiniGun               fx  38  kills 0 dmg [MachineGunBulletPuff|Minigun|M n18 sum360] SUPERSEDED
+Focusing@MiniGun             fx  20  kills 0 dmg [MachineGunBulletPuff|Minigun|M n18 sum360] SUPERSEDED
+Entrenched@MiniGun           fx  36  kills 0 dmg [MachineGunBulletPuff|Minigun|M n18 sum720] SUPERSEDED
+Rapid@MiniGun                fx  36  kills 0 dmg [MachineGunBulletPuff|Minigun|M n35 sum700] SUPERSEDED
+Chargeup@MiniGun             fx  14  kills 0 dmg [MachineGunBulletPuff|Minigun|M n4 sum80] SUPERSEDED
+Unfathomable@MiniGun         fx   1  kills 0 dmg [MachineGunBulletPuff|Minigun|M n800 sum16000] SUPERSEDED
+Sniper@MiniGun               fx  12  kills 0 dmg [MachineGunBulletPuff|Minigun|M n6 sum120] SUPERSEDED
+Explosive@MiniGun            fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n6 sum120] [RSLD_G2_Boom|None|M n6 sum90] SUPERSEDED
+Lucky@MiniGun                fx  11  kills 0 dmg [MachineGunBulletPuff|Minigun|M n9 sum340] SUPERSEDED
+base@MG42                    fx   0  kills 0 dmg [ExtremeBulletPuff|Saw|M n12 sum288] SUPERSEDED
+Plasmatic@MG42               fx  40  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n10 sum324] SUPERSEDED
+TwinShot@MG42                fx  12  kills 0 dmg [ExtremeBulletPuff|Saw|M n24 sum576] SUPERSEDED
+TripleThreat@MG42            fx  12  kills 0 dmg [ExtremeBulletPuff|Saw|M n12 sum336] SUPERSEDED
+Gauss@MG42                   fx  24  kills 0 dmg [ExtremeBulletPuff|Saw|M n14 sum432] SUPERSEDED
+Perfect@MG42                 fx  28  kills 0 dmg [ExtremeBulletPuff|Saw|M n14 sum672] SUPERSEDED
+WindUp@MG42                  fx  82  kills 0 dmg [ExtremeBulletPuff|Saw|M n40 sum1056] SUPERSEDED
+Focusing@MG42                fx  53  kills 0 dmg [ExtremeBulletPuff|Saw|M n43 sum1196] SUPERSEDED
+Entrenched@MG42              fx  87  kills 0 dmg [ExtremeBulletPuff|Saw|M n43 sum3120] SUPERSEDED
+Rapid@MG42                   fx  66  kills 0 dmg [ExtremeBulletPuff|Saw|M n83 sum3096] SUPERSEDED
+Chargeup@MG42                fx  14  kills 0 dmg [ExtremeBulletPuff|Saw|M n50 sum1392] SUPERSEDED
+Unfathomable@MG42            fx   1  kills 0 dmg [ExtremeBulletPuff|Saw|M n400 sum9600] SUPERSEDED
+Sniper@MG42                  fx  26  kills 0 dmg [ExtremeBulletPuff|Saw|M n14 sum336] SUPERSEDED
+Explosive@MG42               fx  12  kills 0 dmg [ExtremeBulletPuff|Saw|M n12 sum288] [RSLD_G2_Boom|None|M n12 sum180] SUPERSEDED
+Lucky@MG42                   fx  23  kills 0 dmg [ExtremeBulletPuff|Saw|M n18 sum1200] SUPERSEDED
+base@Sniper                  fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n6 sum260] NOREF
+Plasmatic@Sniper             fx  10  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n2 sum60] [LDPlasmaticShotgunBall2|None|M n2 sum3 NOREF
+TwinShot@Sniper              fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n10 sum460] NOREF
+## alt2
+TripleThreat@Sniper          fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n6 sum260] EXACT
+Gauss@Sniper                 fx  12  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n6 sum260] EXACT
+Perfect@Sniper               fx   8  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum200] [SniperPuff|SniperDamage|M n6 sum460] EXACT
+WindUp@Sniper                fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n6 sum260] EXACT
+Focusing@Sniper              fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n6 sum260] EXACT
+Entrenched@Sniper            fx   8  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum200] [SniperPuff|SniperDamage|M n6 sum460] EXACT
+Rapid@Sniper                 fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n6 sum260] EXACT
+Chargeup@Sniper              fx  12  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum200] [SniperPuff|SniperDamage|M n10 sum460] PERHIT
+Unfathomable@Sniper          fx   1  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum400] [SniperPuff|SniperDamage|M n26 sum1280] PERHIT
+Sniper@Sniper                fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [SniperPuff|SniperDamage|M n6 sum260] EXACT
+Explosive@Sniper             fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum100] [RSLD_G2_Boom|None|M n6 sum90] [SniperPuff|SniperDamage|M n6 sum260] EXACT
+Lucky@Sniper                 fx   3  kills 0 dmg [Shotgunpuff|Shotgun|M n3 sum150] [SniperPuff|SniperDamage|M n9 sum390] EXACT
+base@GrenadeLauncher         fx   0  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum1] [GrenadeExplosion|ExplosiveIm EXACT
+Plasmatic@GrenadeLauncher    fx  10  kills 0 dmg [LDPlasmaticRocket|None|M n2 sum866] [GrenadeMissileBreaksGlass|None|M n1 sum2] [RSLD_Boom|ExplosiveImpact|M n SUPERSEDED
+Seeker@GrenadeLauncher       fx   3  kills 0 dmg [ShortGrenade2|Explosive|M n2 sum300] [GrenadeMissileBreaksGlass|None|M n2 sum2] [GrenadeExplosion|ExplosiveIm PERHIT
+Cluster@GrenadeLauncher      fx  17  kills 0 dmg [FootstepStrong|Trample|T n1 sum60] [ShortGrenade2|Explosive|M n4 sum375] [GrenadeMissileBreaksGlass|None|M n1 PERHIT
+Spreadfire@GrenadeLauncher   fx  11  kills 0 dmg [ShortGrenade2|Explosive|M n3 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum2] [RSLD_Boom|ExplosiveImpact|M L2-BEFORE-FIX
+Kinetic@GrenadeLauncher      fx   5  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum250] [GrenadeMissileBreaksGlass|None|M n1 sum1] PERHIT
+HighExplosive@GrenadeLauncher fx   2  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum1] [RSLD_Boom|ExplosiveImpact|M SUPERSEDED
+TwinShot@GrenadeLauncher     fx   2  kills 0 dmg [ShortGrenade2|Explosive|M n2 sum300] [GrenadeMissileBreaksGlass|None|M n1 sum1] [GrenadeExplosion|ExplosiveIm EXACT
+Bouncy@GrenadeLauncher       fx   3  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum2] [GrenadeExplosion|ExplosiveIm EXACT
+Arcing@GrenadeLauncher       fx   4  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum1] [GrenadeExplosion|ExplosiveIm PERHIT
+Overkill@GrenadeLauncher     fx  13  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum333] [GrenadeMissileBreaksGlass|None|M n1 sum1] [RSLD_Boom|ExplosiveImpact|M PERHIT
+Hyper@GrenadeLauncher        fx   1  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum2] [GrenadeExplosion|ExplosiveIm PERHIT
+Lucky@GrenadeLauncher        fx   3  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum2] [GrenadeExplosion|ExplosiveIm EXACT
+Burst@GrenadeLauncher        fx   4  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum1] [GrenadeExplosion|ExplosiveIm PERHIT
+Rapid@GrenadeLauncher        fx   4  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum1] [GrenadeExplosion|ExplosiveIm EXACT
+base@IncendiaryLauncher      fx   0  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum1170] [FlamethrowerBurningStuff|Fire|M n36 sum536] [WIllyPeteParticle|Flames| PERHIT
+Plasmatic@IncendiaryLauncher fx   7  kills 0 dmg [LDPlasmaticRocket|None|M n1 sum533] [RSLD_Boom|ExplosiveImpact|M n1 sum330] [FlamethrowerBurningStuff|Fire|M SUPERSEDED
+Seeker@IncendiaryLauncher    fx   3  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum1170] [FlamethrowerBurningStuff|Fire|M n28 sum412] [WIllyPeteParticle|Flames| PERHIT
+Cluster@IncendiaryLauncher   fx  14  kills 0 dmg [IncendiaryRocket|Flames|M n16 sum2924] [FlamethrowerBurningStuff|Fire|M n128 sum1823] [WIllyPeteParticle|Flam L2-BEFORE-FIX
+Spreadfire@IncendiaryLauncher fx  14  kills 0 dmg [IncendiaryRocket|Flames|M n12 sum1149] [FlamethrowerBurningStuff|Fire|M n91 sum1329] [WIllyPeteParticle|Flame L2-BEFORE-FIX
+Kinetic@IncendiaryLauncher   fx   6  kills 0 dmg [IncendiaryRocket|Flames|M n2 sum1200] [FlamethrowerBurningStuff|Fire|M n52 sum759] [WIllyPeteParticle|Flames| SUPERSEDED
+HighExplosive@IncendiaryLauncher fx   0  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum1170] [FlamethrowerBurningStuff|Fire|M n33 sum421] [WIllyPeteParticle|Flames| PERHIT
+TwinShot@IncendiaryLauncher  fx   2  kills 0 dmg [IncendiaryRocket|Flames|M n8 sum2340] [FlamethrowerBurningStuff|Fire|M n65 sum955] [WIllyPeteParticle|Flames| PERHIT
+Bouncy@IncendiaryLauncher    fx   0  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum1170] [FlamethrowerBurningStuff|Fire|M n39 sum576] [WIllyPeteParticle|Flames| PERHIT
+Arcing@IncendiaryLauncher    fx   2  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum1170] [FlamethrowerBurningStuff|Fire|M n39 sum585] [WIllyPeteParticle|Flames| PERHIT
+Overkill@IncendiaryLauncher  fx  12  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum8588] [FlamethrowerBurningStuff|Fire|M n22 sum298] [WIllyPeteParticle|Flames| L2-BEFORE-FIX
+Hyper@IncendiaryLauncher     fx   0  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum1172] [FlamethrowerBurningStuff|Fire|M n24 sum320] [WIllyPeteParticle|Flames| PERHIT
+Lucky@IncendiaryLauncher     fx   5  kills 0 dmg [IncendiaryRocket|Flames|M n6 sum4095] [FlamethrowerBurningStuff|Fire|M n36 sum526] [WIllyPeteParticle|Flames| PERHIT
+Burst@IncendiaryLauncher     fx   6  kills 0 dmg [IncendiaryRocket|Flames|M n12 sum3510] [FlamethrowerBurningStuff|Fire|M n81 sum1197] [WIllyPeteParticle|Flame PERHIT
+Rapid@IncendiaryLauncher     fx   2  kills 0 dmg [IncendiaryRocket|Flames|M n4 sum1170] [FlamethrowerBurningStuff|Fire|M n53 sum787] [WIllyPeteParticle|Flames| PERHIT
+base@Devastator              fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum464] SUPERSEDED
+Plasmatic@Devastator         fx  20  kills 0 dmg [LDPlasmaticRocket|None|M n4 sum170] [RSLD_Boom|ExplosiveImpact|M n4 sum20] SUPERSEDED
+Seeker@Devastator            fx   5  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum424] SUPERSEDED
+Cluster@Devastator           fx  16  kills 0 dmg [DEvastatorMissile|Explosives|M n20 sum771] L2-BEFORE-FIX
+Spreadfire@Devastator        fx  28  kills 0 dmg [DEvastatorMissile|Explosives|M n24 sum428] SUPERSEDED
+Kinetic@Devastator           fx  12  kills 0 dmg [DEvastatorMissile|Explosives|M n4 sum548] SUPERSEDED
+HighExplosive@Devastator     fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum404] PERHIT
+TwinShot@Devastator          fx   4  kills 0 dmg [DEvastatorMissile|Explosives|M n16 sum908] SUPERSEDED
+Bouncy@Devastator            fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum304] L2-BEFORE-FIX
+Arcing@Devastator            fx   4  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum504] L2-BEFORE-FIX
+Overkill@Devastator          fx  32  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum984] L2-BEFORE-FIX
+Hyper@Devastator             fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum564] PERHIT
+Lucky@Devastator             fx   8  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum668] PERHIT
+Burst@Devastator             fx  90  kills 0 dmg [DEvastatorMissile|Explosives|M n20 sum1138] RANDOM
+Rapid@Devastator             fx  16  kills 0 dmg [DEvastatorMissile|Explosives|M n18 sum815] L2-BEFORE-FIX
+base@RailGun                 fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Seeker@RailGun               fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Spreadfire@RailGun           fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Cluster@RailGun              fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Suppression@RailGun          fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Waveform@RailGun             fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Beam@RailGun                 fx  16  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] [LD_PlasmaBeamPuff|Plasma|M n8 sum271] RANDOM
+Blazing@RailGun              fx 124  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] [LDBlazingPlasmaBall2|Plasma|M n86 sum971] [LDBlazingPlasmaBall|Plasma|M n3 PERHIT
+TwinShot@RailGun             fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Explosive@RailGun            fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n2 sum800] EXACT
+Rapid@RailGun                fx   4  kills 0 dmg [RailgunPuff2|Railgun|M n5 sum2400] [LiquidExplosionEffectSpawner|CauseWaterSplash|M n1 sum3] EXACT
+Lucky@RailGun                fx   3  kills 0 dmg [RailgunPuff2|Railgun|M n3 sum1200] [LiquidExplosionEffectSpawner|CauseWaterSplash|M n1 sum3] RANDOM
+Chargeup@RailGun             fx  11  kills 0 dmg [RailgunPuff2|Railgun|M n5 sum2400] [LiquidExplosionEffectSpawner|CauseWaterSplash|M n1 sum3] EXACT
+Plasmatic@RailGun            fx   0  kills 0 dmg [RailgunPuff2|Railgun|M n1 sum400] EXACT
+base@BFG10k                  fx   0  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum167] PERHIT
+Annihilating@BFG10k          fx   4  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [RSLD_Boom|Desintegrate|M n1 sum245] [BFG10KExplosionBlast|ExplosiveImpact|M SUPERSEDED
+Energetic@BFG10k             fx   0  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum170] PERHIT
+Nova@BFG10k                  fx   4  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [LDNovaBFGBall2|None|M n668 sum7008] SUPERSEDED
+Shockwave@BFG10k             fx   4  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [RSLD_Boom|Desintegrate|M n1 sum4310] [BFG10KExplosionBlast|ExplosiveImpact| SUPERSEDED
+Stasis@BFG10k                fx   6  kills 0 dmg [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum185] SUPERSEDED
+Scattering@BFG10k            fx   6  kills 0 dmg [BDoomer|Desintegrate|M n10 sum678] SUPERSEDED
+Kinetic@BFG10k               fx   0  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum161] PERHIT
+Seeker@BFG10k                fx   2  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum164] SUPERSEDED
+TwinShot@BFG10k              fx   2  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum148] SUPERSEDED
+Beam@BFG10k                  fx  13  kills 0 dmg [LD_BFGBeamPuff|Plasma|M n4 sum299] [BFG10K_Ball|Extreme|M n2 sum600] [LD_FinalBeamPuff|Plasma|M n1 sum250] [B RANDOM
+Prototype@BFG10k             fx  37  kills 0 dmg [LDPrototypeBFGBallRed|None|M n8 sum530] [LDPrototypeBFGBallRed2|None|M n8 sum797] [LDPrototypeBFGBallGreen|No RANDOM
+Lucky@BFG10k                 fx   3  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum161] RANDOM
+Rapid@BFG10k                 fx   2  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum170] PERHIT
+## alt3
+base@NukeLauncher            fx   0  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] EXACT
+Annihilating@NukeLauncher    fx   4  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] [RSLD_Boom|Desintegrate|M n1 sum220] SUPERSEDED
+Energetic@NukeLauncher       fx   0  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] SUPERSEDED
+Nova@NukeLauncher            fx   2  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum997] [LDNovaBFGBall2|None|M n256 sum2706] SUPERSEDED
+Shockwave@NukeLauncher       fx   2  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum996] [RSLD_Boom|Desintegrate|M n1 sum1294] SUPERSEDED
+Stasis@NukeLauncher          fx   3  kills 0 dmg [NuclearExplosion|Nuke|M n3 sum998] SUPERSEDED
+Scattering@NukeLauncher      fx   4  kills 0 dmg [BDoomer|Desintegrate|M n10 sum638] SUPERSEDED
+Kinetic@NukeLauncher         fx   2  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] PERHIT
+Seeker@NukeLauncher          fx   1  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] EXACT
+TwinShot@NukeLauncher        fx   2  kills 1 dmg [NuclearRocket|Nuke|M n2 sum40000] [NuclearExplosion|Nuke|M n1 sum300] EXACT
+Beam@NukeLauncher            fx  20  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] [LD_BFGBeamPuff|Plasma|M n11 sum629] [L EXACT
+Prototype@NukeLauncher       fx   6  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] EXACT
+Lucky@NukeLauncher           fx   2  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] EXACT
+Rapid@NukeLauncher           fx   2  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] EXACT
+base@Unmaker                 fx   0  kills 0 dmg [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n6 sum207] [UnmakerLaser2|Desintegrate|M n4 sum138] [F PERHIT
+Annihilating@Unmaker         fx  16  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n1 sum11] [HitPuff|Bullet|M n6 sum6] [UnmakerLaser|Desintegrate|M n6 sum207] SUPERSEDED
+Energetic@Unmaker            fx   0  kills 0 dmg [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n6 sum207] [UnmakerLaser2|Desintegrate|M n4 sum138] [F SUPERSEDED
+Nova@Unmaker                 fx   8  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n1 sum16] [HitPuff|Bullet|M n2 sum2] [UnmakerLaser|Desintegrate|M n2 sum69] [ SUPERSEDED
+Shockwave@Unmaker            fx  12  kills 0 dmg [HitPuff|Bullet|M n3 sum3] [UnmakerLaser|Desintegrate|M n4 sum138] [RSLD_Boom|Desintegrate|M n2 sum2978] [Unma SUPERSEDED
+Stasis@Unmaker               fx  30  kills 0 dmg [HitPuff|Bullet|M n12 sum12] [UnmakerLaser|Desintegrate|M n6 sum114] [UnmakerLaser2|Desintegrate|M n6 sum114] SUPERSEDED
+Scattering@Unmaker           fx  24  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n10 sum41] [HitPuff|Bullet|M n8 sum8] [UnmakerLaser|Desintegrate|M n8 sum276] PERHIT
+Kinetic@Unmaker              fx   0  kills 0 dmg [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n6 sum207] [UnmakerLaser2|Desintegrate|M n4 sum138] [F EXACT
+Seeker@Unmaker               fx   4  kills 0 dmg [HitPuff|Bullet|M n8 sum8] [UnmakerLaser|Desintegrate|M n8 sum276] [UnmakerLaser2|Desintegrate|M n8 sum276] [F SUPERSEDED
+TwinShot@Unmaker             fx   7  kills 0 dmg [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n6 sum207] [UnmakerLaser2|Desintegrate|M n4 sum138] [F PERHIT
+Beam@Unmaker                 fx   8  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n10 sum33] [HitPuff|Bullet|M n11 sum11] [UnmakerLaser|Desintegrate|M n10 sum3 EXACT
+Prototype@Unmaker            fx   6  kills 0 dmg [HitPuff|Bullet|M n11 sum11] [UnmakerLaser|Desintegrate|M n10 sum345] [UnmakerLaser2|Desintegrate|M n10 sum345 EXACT
+Lucky@Unmaker                fx  16  kills 0 dmg [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n6 sum207] [UnmakerLaser2|Desintegrate|M n4 sum138] [F RANDOM
+Rapid@Unmaker                fx  56  kills 0 dmg [HitPuff|Bullet|M n15 sum15] [UnmakerLaser|Desintegrate|M n14 sum483] [UnmakerLaser2|Desintegrate|M n12 sum414 EXACT
+base@HellishMissileLauncher  fx   0  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n12 sum300] PERHIT
+Annihilating@HellishMissileLauncher fx   8  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n9 sum424] [RSLD_Boom|Desintegrate|M n3 sum732] SUPERSEDED
+Energetic@HellishMissileLauncher fx   0  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n12 sum300] EXACT
+Nova@HellishMissileLauncher  fx   4  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n11 sum248] [LDNovaBFGBall2|None|M n2126 sum22431] SUPERSEDED
+Shockwave@HellishMissileLauncher fx   4  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n12 sum300] [RSLD_Boom|Desintegrate|M n4 sum12044] SUPERSEDED
+Stasis@HellishMissileLauncher fx  12  kills 0 dmg            SUPERSEDED
+Scattering@HellishMissileLauncher fx   8  kills 0 dmg [BDoomer|Desintegrate|M n18 sum1234] SUPERSEDED
+Kinetic@HellishMissileLauncher fx  16  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n4 sum224] SUPERSEDED
+Seeker@HellishMissileLauncher fx   4  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n12 sum300] L2-BEFORE-FIX
+TwinShot@HellishMissileLauncher fx   4  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n24 sum600] SUPERSEDED
+Beam@HellishMissileLauncher  fx  14  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n27 sum675] [LD_BFGBeamPuff|Plasma|M n5 sum297] [LD_FinalBeamPuff|P PERHIT
+Prototype@HellishMissileLauncher fx  21  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n24 sum600] [LDPrototypeBFGBallGreen|None|M n4 sum282] [LDPrototype RANDOM
+Lucky@HellishMissileLauncher fx   9  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n18 sum750] PERHIT
+Rapid@HellishMissileLauncher fx  18  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n44 sum1260] PERHIT
+## g2x1
+base@RL                      fx   0  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+TwinShot@RL                  fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n2 sum300] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+TripleThreat@RL              fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+ShortRange@RL                fx   1  kills 0 dmg [Rocket2|Explosive|M n2 sum300] [RocketGlassBreaker|None|M n1 sum1] [LiquidExplosionEffectSpawner|CauseWaterSp EXACT
+Cursed@RL                    fx   5  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum600] [RSLD_Boom|ExplosiveImpact|M n1 sum332] EXACT
+Explosive@RL                 fx   1  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RSLD_G2_Boom|None|M n4 sum60] [RSLD_G2_Bo EXACT
+Heavy@RL                     fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum4 EXACT
+Blastwave@RL                 fx   2  kills 0 dmg [RocketGlassBreaker|None|M n1 sum1] [Rocket2|Explosive|M n1 sum150] [RocketExplosion|ExplosiveImpact|M n1 sum9 EXACT
+base@PR                      fx   0  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] PERHIT
+TwinShot@PR                  fx   3  kills 0 dmg [Plasma_Ball|Plasma|M n6 sum240] EXACT
+TripleThreat@PR              fx   3  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] EXACT
+ShortRange@PR                fx   3  kills 0 dmg [Plasma_Ball|Plasma|M n7 sum280] EXACT
+Cursed@PR                    fx   9  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum480] EXACT
+Explosive@PR                 fx   3  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] [RSLD_G2_Boom|None|M n3 sum45] EXACT
+Heavy@PR                     fx   3  kills 0 dmg [Plasma_Ball|Plasma|M n1 sum40] PERHIT
+Blastwave@PR                 fx   6  kills 0 dmg [Plasma_Ball|Plasma|M n3 sum120] EXACT
+base@BFG                     fx   0  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+TwinShot@BFG                 fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|M n4 sum3372] [SuperBFGBall|Desintegrate|T n3 sum548] [BDoomer|Desintegrate|M n8 su PERHIT
+TripleThreat@BFG             fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+ShortRange@BFG               fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|T n8 sum1508] [BDoomer|Desintegrate|M n31 sum2125] [SuperBFGBall|Desintegrate|M n3 PERHIT
+Cursed@BFG                   fx   3  kills 0 dmg [SuperBFGBall|Desintegrate|T n2 sum380] [BDoomer|Desintegrate|M n8 sum532] [SuperBFGBall|Desintegrate|M n2 sum PERHIT
+Explosive@BFG                fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+Heavy@BFG                    fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+Blastwave@BFG                fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n4 su EXACT
+base@Fi                      fx   3  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum30] EXACT
+TwinShot@Fi                  fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum90] EXACT
+TripleThreat@Fi              fx  12  kills 0 dmg [HitPuff|Bullet|M n4 sum40] [MeleeStrikeNormal|Melee|M n3 sum45] EXACT
+ShortRange@Fi                fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum45] EXACT
+Cursed@Fi                    fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum45] EXACT
+Explosive@Fi                 fx  12  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum45] [RSLD_G2_Boom|None|M n3 sum45] EXACT
+Heavy@Fi                     fx   6  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum15] EXACT
+Blastwave@Fi                 fx  15  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum45] [RSLD_G2_Blastwave|None|M n7 sum104] PERHIT
+base@Cs                      fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum168] PERHIT
+TwinShot@Cs                  fx  30  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum332] PERHIT
+TripleThreat@Cs              fx  27  kills 0 dmg [HitPuff|Bullet|M n54 sum298] [SawDamageHorizontal|Cut|M n27 sum149] PERHIT
+ShortRange@Cs                fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum166] PERHIT
+Cursed@Cs                    fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum167] PERHIT
+Explosive@Cs                 fx  30  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum163] [RSLD_G2_Boom|None|M n30 sum450] PERHIT
+Heavy@Cs                     fx   0  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum166] PERHIT
+Blastwave@Cs                 fx  60  kills 0 dmg [SawDamageHorizontal|Cut|M n30 sum165] [RSLD_G2_Blastwave|None|M n60 sum1020] PERHIT
+## re1
+Rapid@Fi                     fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum90] EXACT
+Trailblazing@Fi              fx   9  kills 0 dmg [MeleeStrikeNormal|Melee|M n3 sum57] EXACT
+Rapid@Cs                     fx  29  kills 0 dmg [SawDamageHorizontal|Cut|M n29 sum310] PERHIT
+Trailblazing@Cs              fx  31  kills 0 dmg [SawDamageHorizontal|Cut|M n31 sum201] PERHIT
+Plasmatic@GrenadeLauncher    fx   5  kills 0 dmg [LDPlasmaticRocket|None|M n1 sum367] [GrenadeMissileBreaksGlass|None|M n1 sum2] [RSLD_Boom|ExplosiveImpact|M n SUPERSEDED
+Plasmatic@Devastator         fx  10  kills 0 dmg [LDPlasmaticRocket|None|M n2 sum85] [RSLD_Boom|ExplosiveImpact|M n2 sum10] PERHIT
+Plasmatic@IncendiaryLauncher fx   5  kills 0 dmg [LDPlasmaticRocket|None|M n1 sum444] [RSLD_Boom|ExplosiveImpact|M n1 sum333] SUPERSEDED
+Comrade@Sg                   fx  10  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum104] [Shotgunpuff2|Shotgun|M n5 sum130] EXACT
+Convincing@Sg                fx  18  kills 0 dmg             PERHIT
+Violent@Sg                   fx   0  kills 0 dmg             DROPPED
+Sustained@Sg                 fx   1  kills 0 dmg             EXACT
+Illegal@Sg                   fx   7  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum92] [Shotgunpuff2|Shotgun|M n5 sum115] PERHIT
+Optional@Sg                  fx  24  kills 0 dmg [Shotgunpuff|Shotgun|M n8 sum40] [Shotgunpuff2|Shotgun|M n10 sum50] EXACT
+Transmogrifier@Sg            fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n4 sum52] [Shotgunpuff2|Shotgun|M n5 sum65] EXACT
+Thieving@Sg                  fx   3  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum156] [Shotgunpuff2|Shotgun|M n15 sum195] EXACT
+Arcing@RL                    fx   2  kills 0 dmg [Rocket2|Explosive|M n2 sum300] [RocketGlassBreaker|None|M n2 sum2] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Nuclear@RL                   fx   8  kills 0 dmg [Rocket2|Explosive|M n2 sum180] [RocketGlassBreaker|None|M n2 sum2] [RSLD_Boom|ExplosiveImpact|M n2 sum107] EXACT
+Pristine@RL                  fx   1  kills 0 dmg [Rocket2|Explosive|M n1 sum300] [RocketGlassBreaker|None|M n1 sum1] [RocketExplosion|ExplosiveImpact|M n1 sum8 EXACT
+Hyper@RL                     fx   0  kills 0 dmg [Rocket2|Explosive|M n2 sum300] [RocketGlassBreaker|None|M n2 sum2] [RocketExplosion|ExplosiveImpact|M n2 sum1 EXACT
+Sluggish@RL                  fx   6  kills 0 dmg [Rocket2|Explosive|M n5 sum165] [RocketGlassBreaker|None|M n2 sum2] [LiquidExplosionEffectSpawner|CauseWaterSp EXACT
+Concentrating@RL             fx   7  kills 0 dmg [Rocket2|Explosive|M n2 sum313] [RocketGlassBreaker|None|M n2 sum2] [RSLD_Boom|ExplosiveImpact|M n2 sum186] [L EXACT
+Irradiated@RL                fx   3  kills 0 dmg [RSLD_Boom|Explosive|M n1 sum233] [Rocket2|Explosive|M n1 sum150] [RocketGlassBreaker|None|M n2 sum2] [RocketE EXACT
+Exorcist@RL                  fx   1  kills 1 dmg [Alerter|Avoid|M n1 sum1] [Rocket2|Explosive|M n1 sum450] EXACT
+Energizing@BFG               fx   2  kills 0 dmg             EXACT
+Illegal@BFG                  fx   1  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum74] [SuperBFGBall|Desintegrate|T n1 sum8] [BDoomer|Desintegrate|M n4 sum265 RANDOM
+Optional@BFG                 fx   0  kills 0 dmg             EXACT
+Transmogrifier@BFG           fx   0  kills 0 dmg             EXACT
+## re2
+base@Flamethrower2           fx   0  kills 0 dmg [FlamethrowerProjectileNew|Fire|M n16 sum80] [FlamethrowerProjectileNew2|Fire|M n32 sum304] [FlamethrowerProje EXACT
+Lacerating@Flamethrower2     fx  85  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n16 sum824] [FlamethrowerProjectileNew|Fire|M n6 sum165] [FlamethrowerProject RANDOM
+Extended@Flamethrower2       fx  48  kills 0 dmg [FlamethrowerProjectileNew|Fire|M n16 sum80] [FlamethrowerProjectileNew2|Fire|M n32 sum304] [FlamethrowerProje EXACT
+Imaginary@Flamethrower2      fx  46  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n69 sum615] [FlamethrowerProjectileNew|Fire|M n16 sum80] [FlamethrowerProject PERHIT
+TwinShot@Flamethrower2       fx  71  kills 0 dmg [FlamethrowerProjectileNew|Fire|M n11 sum110] [FlamethrowerProjectileNew2|Fire|M n22 sum418] [FlamethrowerProj PERHIT
+TripleThreat@Flamethrower2   fx  48  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n41 sum315] [FlamethrowerProjectileNew|Fire|M n26 sum130] [FlamethrowerProjec PERHIT
+Explosive@Flamethrower2      fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n75 sum762] [RSLD_G2_Boom|None|M n39 sum585] [FlamethrowerProjectileNew|Fire| PERHIT
+Blastwave@Flamethrower2      fx  48  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n98 sum1076] [FlamethrowerProjectileNew|Fire|M n16 sum80] [FlamethrowerProjec PERHIT
+base@FlameCannon             fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n30 sum373] [BigFireBallWithGravity|Fire|M n4 sum311] PERHIT
+Lacerating@FlameCannon       fx  10  kills 0 dmg [FootstepStrong|Trample|T n1 sum60] [BigFireBallWithGravity|Fire|M n5 sum1186] RANDOM
+Extended@FlameCannon         fx   5  kills 0 dmg [BigFireBallWithGravity|Fire|M n5 sum249] PERHIT
+Imaginary@FlameCannon        fx   3  kills 0 dmg [BigFireBallWithGravity|Fire|M n7 sum514] EXACT
+TwinShot@FlameCannon         fx   2  kills 0 dmg [BigFireBallWithGravity|Fire|M n2 sum310] EXACT
+TripleThreat@FlameCannon     fx   4  kills 0 dmg [BigFireBallWithGravity|Fire|M n6 sum465] EXACT
+Explosive@FlameCannon        fx   0  kills 0 dmg [BigFireBallWithGravity|Fire|M n4 sum312] [RSLD_G2_Boom|None|M n2 sum30] PERHIT
+Blastwave@FlameCannon        fx  12  kills 0 dmg [RSLD_G2_Blastwave|None|M n4 sum14] [FootstepStrong|Trample|T n1 sum60] [RSLD_G2_Blastwave|None|T n1 sum5] [Bi RANDOM
+base@BrutalAxe               fx   0  kills 0 dmg [AxeAttack|Saw|M n3 sum213] PERHIT
+Lunging@BrutalAxe            fx   3  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum20] [AxeAttack|Saw|M n3 sum204] PERHIT
+OnePunch@BrutalAxe           fx   5  kills 1 dmg [AxeAttack|Saw|M n3 sum30043] [RSLD_G7OnePunchLine|None|M n2 sum23] PERHIT
+NorthernStar@BrutalAxe       fx   9  kills 0 dmg             EXACT
+ColdBlooded@BrutalAxe        fx   3  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum60] [AxeAttack|Saw|M n3 sum64] EXACT
+Facekicking@BrutalAxe        fx   9  kills 0 dmg [AxeAttack|Saw|M n3 sum363] SUPERSEDED
+TwinShot@BrutalAxe           fx   3  kills 0 dmg [AxeAttack|Saw|M n3 sum414] EXACT
+Explosive@BrutalAxe          fx   3  kills 0 dmg [AxeAttack|Saw|M n3 sum195] [RSLD_G2_Boom|None|M n3 sum45] RANDOM
+Heavy@BrutalAxe              fx   0  kills 0 dmg [AxeAttack|Saw|M n3 sum213] RANDOM
+Rapid@BrutalAxe              fx   3  kills 0 dmg [AxeAttack|Saw|M n3 sum384] PERHIT
+Vampiric@BrutalAxe           fx   3  kills 0 dmg [AxeAttack|Saw|M n3 sum204] EXACT
+Hunting@BrutalAxe            fx   6  kills 0 dmg [AxeAttack|Saw|M n3 sum558] RANDOM
+base@DSweap                  fx   0  kills 0 dmg [DSAttack|Cut|M n3 sum1800] EXACT
+Lunging@DSweap               fx   3  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum20] [DSAttack|Cut|M n3 sum1800] EXACT
+OnePunch@DSweap              fx   3  kills 0 dmg [DSAttack|Cut|M n3 sum1800] EXACT
+NorthernStar@DSweap          fx   9  kills 0 dmg             EXACT
+ColdBlooded@DSweap           fx   3  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum60] [DSAttack|Cut|M n3 sum1800] EXACT
+Facekicking@DSweap           fx   9  kills 0 dmg [DSAttack|Cut|M n3 sum3267] SUPERSEDED
+TwinShot@DSweap              fx   3  kills 0 dmg [DSAttack|Cut|M n3 sum3600] EXACT
+Explosive@DSweap             fx   3  kills 0 dmg [DSAttack|Cut|M n3 sum1800] [RSLD_G2_Boom|None|M n3 sum45] EXACT
+Heavy@DSweap                 fx   0  kills 0 dmg [DSAttack|Cut|M n3 sum1800] EXACT
+Rapid@DSweap                 fx   3  kills 0 dmg [DSAttack|Cut|M n3 sum3600] EXACT
+Vampiric@DSweap              fx   3  kills 0 dmg [DSAttack|Cut|M n3 sum1800] EXACT
+Hunting@DSweap               fx   6  kills 0 dmg [DSAttack|Cut|M n3 sum5400] EXACT
+## re3
+base@AssaultShotgun          fx   0  kills 0 dmg [MachineGunBulletPuff|Minigun|M n45 sum495] EXACT
+Choked@AssaultShotgun        fx 200  kills 0 dmg [MachineGunBulletPuff|Minigun|M n45 sum495] PERHIT
+Renegade@AssaultShotgun      fx 128  kills 0 dmg [MachineGunBulletPuff|Minigun|M n56 sum616] PERHIT
+Slug@AssaultShotgun          fx  76  kills 0 dmg [MachineGunBulletPuff|Minigun|M n5 sum434] L2-BEFORE-FIX
+TwinShot@AssaultShotgun      fx 160  kills 0 dmg [MachineGunBulletPuff|Minigun|M n72 sum792] PERHIT
+TripleThreat@AssaultShotgun  fx 162  kills 0 dmg [MachineGunBulletPuff|Minigun|M n38 sum418] PERHIT
+Plasmatic@AssaultShotgun     fx 142  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n18 sum456] PERHIT
+Gyrojet@AssaultShotgun       fx 148  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n16 sum759] RANDOM
+Doubletap@AssaultShotgun     fx  90  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+Burst@AssaultShotgun         fx 132  kills 0 dmg [MachineGunBulletPuff|Minigun|M n54 sum594] EXACT
+Rapid@AssaultShotgun         fx 176  kills 0 dmg [MachineGunBulletPuff|Minigun|M n72 sum792] PERHIT
+Unfathomable@AssaultShotgun  fx 364  kills 0 dmg [MachineGunBulletPuff|Minigun|M n180 sum1980] EXACT
+Sniper@AssaultShotgun        fx 156  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+ShortRange@AssaultShotgun    fx 254  kills 0 dmg [MachineGunBulletPuff|Minigun|M n54 sum594] PERHIT
+Lucky@AssaultShotgun         fx  88  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] PERHIT
+Explosive@AssaultShotgun     fx 152  kills 0 dmg [MachineGunBulletPuff|Minigun|M n34 sum374] [RSLD_G2_Boom|None|M n34 sum510] PERHIT
+Gauss@AssaultShotgun         fx 156  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+Cursed@AssaultShotgun        fx 124  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum1628] PERHIT
+Suspenseful@AssaultShotgun   fx  88  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+Heavy@AssaultShotgun         fx  79  kills 0 dmg [MachineGunBulletPuff|Minigun|M n16 sum187] RANDOM
+Blastwave@AssaultShotgun     fx  92  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+base@Revolver                fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum264] PERHIT
+Choked@Revolver              fx  75  kills 0 dmg [Shotgunpuff|Shotgun|M n13 sum330] SUPERSEDED
+Renegade@Revolver            fx  55  kills 0 dmg [Shotgunpuff|Shotgun|M n19 sum429] PERHIT
+Slug@Revolver                fx  31  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum256] L2-BEFORE-FIX
+TwinShot@Revolver            fx  72  kills 0 dmg [Shotgunpuff|Shotgun|M n28 sum660] PERHIT
+TripleThreat@Revolver        fx  88  kills 0 dmg [Shotgunpuff|Shotgun|M n26 sum605] PERHIT
+Plasmatic@Revolver           fx  86  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n14 sum539] RANDOM
+Gyrojet@Revolver             fx  83  kills 0 dmg [LDGyrojetShotgunProjectile2|None|M n11 sum1056] RANDOM
+Doubletap@Revolver           fx  41  kills 0 dmg [Shotgunpuff|Shotgun|M n14 sum319] PERHIT
+Burst@Revolver               fx 115  kills 0 dmg [Shotgunpuff|Shotgun|M n37 sum858] PERHIT
+Rapid@Revolver               fx  19  kills 0 dmg [Shotgunpuff|Shotgun|M n6 sum132] PERHIT
+Unfathomable@Revolver        fx 100  kills 0 dmg [Shotgunpuff|Shotgun|M n42 sum924] PERHIT
+Sniper@Revolver              fx  39  kills 0 dmg [Shotgunpuff|Shotgun|M n9 sum198] EXACT
+ShortRange@Revolver          fx  96  kills 0 dmg [Shotgunpuff|Shotgun|M n16 sum352] PERHIT
+Lucky@Revolver               fx  45  kills 0 dmg [Shotgunpuff|Shotgun|M n13 sum814] PERHIT
+Explosive@Revolver           fx  68  kills 0 dmg [Shotgunpuff|Shotgun|M n13 sum286] [RSLD_G2_Boom|None|M n13 sum195] PERHIT
+Gauss@Revolver               fx  72  kills 0 dmg [Shotgunpuff|Shotgun|M n12 sum264] PERHIT
+Cursed@Revolver              fx  57  kills 0 dmg [Shotgunpuff|Shotgun|M n13 sum1144] RANDOM
+Suspenseful@Revolver         fx  37  kills 0 dmg [Shotgunpuff|Shotgun|M n11 sum253] PERHIT
+Heavy@Revolver               fx  36  kills 0 dmg [Shotgunpuff|Shotgun|M n6 sum132] RANDOM
+Blastwave@Revolver           fx  43  kills 0 dmg [Shotgunpuff|Shotgun|M n15 sum341] EXACT
+ColdBlooded@BrutalAxe        fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum60] [AxeAttack|Saw|M n3 sum65] RANDOM
+Facekicking@BrutalAxe        fx  24  kills 0 dmg [AxeAttack|Saw|M n3 sum378] RANDOM
+ColdBlooded@DSweap           fx   7  kills 0 dmg [MeleeStrikeNormal|Melee|M n1 sum60] [DSAttack|Cut|M n3 sum1800] EXACT
+Facekicking@DSweap           fx  24  kills 0 dmg [DSAttack|Cut|M n3 sum3267] EXACT
+## re4
+base@AssaultShotgun          fx   0  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+Choked@AssaultShotgun        fx  12  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+Slug@AssaultShotgun          fx  41  kills 0 dmg [MachineGunBulletPuff|Minigun|M n4 sum306] L2-BEFORE-FIX
+Renegade@AssaultShotgun      fx   4  kills 0 dmg [MachineGunBulletPuff|Minigun|M n56 sum616] EXACT
+TwinShot@AssaultShotgun      fx   4  kills 0 dmg [MachineGunBulletPuff|Minigun|M n72 sum792] PERHIT
+TripleThreat@AssaultShotgun  fx   4  kills 0 dmg [MachineGunBulletPuff|Minigun|M n38 sum418] EXACT
+ShortRange@AssaultShotgun    fx   8  kills 0 dmg [MachineGunBulletPuff|Minigun|M n45 sum495] EXACT
+Sniper@AssaultShotgun        fx  40  kills 0 dmg [MachineGunBulletPuff|Minigun|M n36 sum396] EXACT
+base@Revolver                fx   0  kills 0 dmg [Shotgunpuff|Shotgun|M n15 sum330] PERHIT
+Choked@Revolver              fx   6  kills 0 dmg [Shotgunpuff|Shotgun|M n13 sum330] EXACT
+Slug@Revolver                fx  21  kills 0 dmg [Shotgunpuff|Shotgun|M n2 sum554] EXACT
+Renegade@Revolver            fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n19 sum418] PERHIT
+TwinShot@Revolver            fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n20 sum440] PERHIT
+TripleThreat@Revolver        fx   2  kills 0 dmg [Shotgunpuff|Shotgun|M n23 sum539] PERHIT
+ShortRange@Revolver          fx   4  kills 0 dmg [Shotgunpuff|Shotgun|M n13 sum286] PERHIT
+Sniper@Revolver              fx  20  kills 0 dmg [Shotgunpuff|Shotgun|M n18 sum396] EXACT
+## re6
+base@Devastator              fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n4 sum112] EXACT
+Plasmatic@Devastator         fx  20  kills 0 dmg [LDPlasmaticRocket|None|M n4 sum151] [RSLD_Boom|ExplosiveImpact|M n4 sum22] PERHIT
+Seeker@Devastator            fx   3  kills 0 dmg [DEvastatorMissile|Explosives|M n4 sum272] RANDOM
+Cluster@Devastator           fx  10  kills 0 dmg [DEvastatorMissile|Explosives|M n12 sum473] L2-BEFORE-FIX
+Spreadfire@Devastator        fx  14  kills 0 dmg [DEvastatorMissile|Explosives|M n12 sum171] PERHIT
+Kinetic@Devastator           fx   6  kills 0 dmg [DEvastatorMissile|Explosives|M n2 sum234] RANDOM
+HighExplosive@Devastator     fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum464] RANDOM
+TwinShot@Devastator          fx   2  kills 0 dmg [DEvastatorMissile|Explosives|M n8 sum243] RANDOM
+Bouncy@Devastator            fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n4 sum152] L2-BEFORE-FIX
+Hyper@Devastator             fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n4 sum272] RANDOM
+ShapedCharge@Devastator      fx   0  kills 0 dmg [DEvastatorMissile|Explosives|M n4 sum112] RANDOM
+base@GrenadeLauncher         fx   0  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum1] [GrenadeExplosion|ExplosiveIm EXACT
+HighExplosive@GrenadeLauncher fx   1  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum2] [RSLD_Boom|ExplosiveImpact|M PERHIT
+Vidmaster@GrenadeLauncher    fx   1  kills 0 dmg [ShortGrenade2|Explosive|M n1 sum150] [GrenadeMissileBreaksGlass|None|M n1 sum2] [RSLD_Boom|ExplosiveImpact|M EXACT
+Plasmatic@GrenadeLauncher    fx   5  kills 0 dmg [LDPlasmaticRocket|None|M n1 sum400] [GrenadeMissileBreaksGlass|None|M n1 sum1] [RSLD_Boom|ExplosiveImpact|M n PERHIT
+base@IncendiaryLauncher      fx   0  kills 0 dmg [IncendiaryRocket|Flames|M n2 sum585] [FlamethrowerBurningStuff|Fire|M n12 sum164] [WIllyPeteParticle|Flames|M PERHIT
+HighExplosive@IncendiaryLauncher fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n24 sum322] [IncendiaryRocket|Flames|M n2 sum585] [WIllyPeteParticle|Flames|M PERHIT
+Kinetic@IncendiaryLauncher   fx   3  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n24 sum271] [IncendiaryRocket|Flames|M n1 sum600] [WIllyPeteParticle|Flames|M PERHIT
+Plasmatic@IncendiaryLauncher fx   5  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n8 sum57] [LDPlasmaticRocket|None|M n1 sum444] [RSLD_Boom|ExplosiveImpact|M n RANDOM
+base@BFG10k                  fx   0  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [BFG10KExplosionBlast|ExplosiveImpact|M n1 sum84] EXACT
+Seeker@BFG10k                fx   1  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [BFG10KExplosionBlast|ExplosiveImpact|M n1 sum83] EXACT
+Spreadfire@BFG10k            fx   4  kills 0 dmg [BFG10K_Ball|Extreme|M n3 sum300] [BFG10KExplosionBlast|ExplosiveImpact|M n3 sum246] PERHIT
+Cluster@BFG10k               fx   4  kills 0 dmg [BFG10K_Ball|Extreme|M n4 sum660] [BFG10KExplosionBlast|ExplosiveImpact|M n4 sum275] PERHIT
+TwinShot@BFG10k              fx   1  kills 0 dmg [BFG10K_Ball|Extreme|M n2 sum600] [BFG10KExplosionBlast|ExplosiveImpact|M n2 sum150] PERHIT
+Kinetic@BFG10k               fx   0  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [BFG10KExplosionBlast|ExplosiveImpact|M n1 sum82] EXACT
+Hyper@BFG10k                 fx   0  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [BFG10KExplosionBlast|ExplosiveImpact|M n1 sum84] EXACT
+base@Unmaker                 fx   0  kills 0 dmg [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n4 sum138] [UnmakerLaser2|Desintegrate|M n4 sum138] [F PERHIT
+Seeker@Unmaker               fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n13 sum109] [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n4 sum138 PERHIT
+TwinShot@Unmaker             fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n10 sum82] [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n4 sum138] PERHIT
+Spreadfire@Unmaker           fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n9 sum78] [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n4 sum138] RANDOM
+base@HellishMissileLauncher  fx   0  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n6 sum150] EXACT
+Kinetic@HellishMissileLauncher fx   8  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n2 sum112] EXACT
+Cluster@HellishMissileLauncher fx  16  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n18 sum260] PERHIT
+TwinShot@HellishMissileLauncher fx   2  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n15 sum337] PERHIT
+Spreadfire@HellishMissileLauncher fx  17  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n15 sum115] EXACT
+## re8
+Annihilating@NukeLauncher    fx   2  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] [RSLD_Boom|Desintegrate|M n1 sum220] SUPERSEDED
+Nova@NukeLauncher            fx   1  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|T n2 sum600] [NuclearExplosion|Nuke|M n3 sum997] [LD SUPERSEDED
+Shockwave@NukeLauncher       fx   1  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum994] [RSLD_Boom|Desintegrate|M n1 sum3236] SUPERSEDED
+Stasis@NukeLauncher          fx   2  kills 0 dmg [NuclearExplosion|Nuke|M n3 sum995] PERHIT
+Scattering@NukeLauncher      fx   2  kills 0 dmg [BDoomer|Desintegrate|M n5 sum355] PERHIT
+Energetic@NukeLauncher       fx   0  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] EXACT
+Annihilating@Unmaker         fx   8  kills 0 dmg [HitPuff|Bullet|M n6 sum6] [UnmakerLaser|Desintegrate|M n6 sum207] [RSLD_Boom|Desintegrate|M n3 sum762] [Unmak PERHIT
+Nova@Unmaker                 fx   4  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n2 sum26] [HitPuff|Bullet|M n2 sum2] [UnmakerLaser|Desintegrate|M n2 sum69] [ PERHIT
+Shockwave@Unmaker            fx   8  kills 0 dmg [HitPuff|Bullet|M n3 sum3] [UnmakerLaser|Desintegrate|M n2 sum69] [RSLD_Boom|Desintegrate|M n1 sum3725] [Unmak EXACT
+Stasis@Unmaker               fx   9  kills 0 dmg [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n2 sum38] [UnmakerLaser2|Desintegrate|M n1 sum19] [Fla PERHIT
+Scattering@Unmaker           fx   6  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n8 sum80] [HitPuff|Bullet|M n4 sum4] [UnmakerLaser|Desintegrate|M n4 sum138] EXACT
+Energetic@Unmaker            fx   0  kills 0 dmg [FlamethrowerBurningStuff|Fire|M n4 sum22] [HitPuff|Bullet|M n8 sum8] [UnmakerLaser|Desintegrate|M n8 sum276] RANDOM
+Annihilating@HellishMissileLauncher fx   4  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n6 sum150] [RSLD_Boom|Desintegrate|M n2 sum488] SUPERSEDED
+Nova@HellishMissileLauncher  fx   2  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n6 sum150] [LDNovaBFGBall2|None|M n1070 sum11040] SUPERSEDED
+Shockwave@HellishMissileLauncher fx   1  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n3 sum75] [RSLD_Boom|Desintegrate|M n1 sum4239] SUPERSEDED
+Stasis@HellishMissileLauncher fx   8  kills 0 dmg            PERHIT
+Scattering@HellishMissileLauncher fx   4  kills 0 dmg [BDoomer|Desintegrate|M n10 sum693] PERHIT
+Energetic@HellishMissileLauncher fx   0  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n3 sum75] EXACT
+Annihilating@BFG10k          fx   2  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [RSLD_Boom|Desintegrate|M n1 sum245] [BFG10KExplosionBlast|ExplosiveImpact|M EXACT
+Nova@BFG10k                  fx   2  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [LDNovaBFGBall2|None|M n676 sum6969] PERHIT
+Shockwave@BFG10k             fx   2  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [RSLD_Boom|Desintegrate|M n1 sum5746] [BFG10KExplosionBlast|ExplosiveImpact| EXACT
+Stasis@BFG10k                fx   3  kills 0 dmg [BFG10KExplosionBlast|ExplosiveImpact|M n1 sum136] EXACT
+Scattering@BFG10k            fx   3  kills 0 dmg [BDoomer|Desintegrate|M n5 sum344] PERHIT
+Energetic@BFG10k             fx   0  kills 0 dmg [BFG10K_Ball|Extreme|M n1 sum300] [BFG10KExplosionBlast|ExplosiveImpact|M n1 sum82] PERHIT
+Energizing@BFG10k            fx   2  kills 0 dmg             EXACT
+base@MiniGun                 fx   0  kills 0 dmg [MachineGunBulletPuff|Minigun|M n3 sum60] EXACT
+Plasmatic@MiniGun            fx  14  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n3 sum140] RANDOM
+TwinShot@MiniGun             fx   3  kills 0 dmg [MachineGunBulletPuff|Minigun|M n6 sum120] EXACT
+TripleThreat@MiniGun         fx   3  kills 0 dmg [MachineGunBulletPuff|Minigun|M n3 sum60] EXACT
+Gauss@MiniGun                fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n3 sum60] EXACT
+Perfect@MiniGun              fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n3 sum120] EXACT
+WindUp@MiniGun               fx  19  kills 0 dmg [MachineGunBulletPuff|Minigun|M n9 sum180] EXACT
+Focusing@MiniGun             fx  11  kills 0 dmg [MachineGunBulletPuff|Minigun|M n9 sum180] EXACT
+Entrenched@MiniGun           fx  18  kills 0 dmg [MachineGunBulletPuff|Minigun|M n9 sum360] EXACT
+Rapid@MiniGun                fx  18  kills 0 dmg [MachineGunBulletPuff|Minigun|M n18 sum360] EXACT
+Chargeup@MiniGun             fx   7  kills 0 dmg [MachineGunBulletPuff|Minigun|M n2 sum40] EXACT
+Unfathomable@MiniGun         fx   1  kills 0 dmg [MachineGunBulletPuff|Minigun|M n800 sum16000] EXACT
+Sniper@MiniGun               fx   6  kills 0 dmg [MachineGunBulletPuff|Minigun|M n800 sum16000] EXACT
+Explosive@MiniGun            fx   3  kills 0 dmg [MachineGunBulletPuff|Minigun|M n3 sum60] [RSLD_G2_Boom|None|M n3 sum45] EXACT
+Lucky@MiniGun                fx   4  kills 0 dmg [MachineGunBulletPuff|Minigun|M n3 sum140] EXACT
+base@MG42                    fx   0  kills 0 dmg [ExtremeBulletPuff|Saw|M n6 sum144] EXACT
+Plasmatic@MG42               fx  24  kills 0 dmg [LDPlasmaticShotgunBall2|None|M n6 sum252] RANDOM
+TwinShot@MG42                fx   6  kills 0 dmg [ExtremeBulletPuff|Saw|M n12 sum336] EXACT
+TripleThreat@MG42            fx   6  kills 0 dmg [ExtremeBulletPuff|Saw|M n6 sum144] EXACT
+Gauss@MG42                   fx  16  kills 0 dmg [ExtremeBulletPuff|Saw|M n8 sum192] EXACT
+Perfect@MG42                 fx  12  kills 0 dmg [ExtremeBulletPuff|Saw|M n6 sum288] EXACT
+WindUp@MG42                  fx  45  kills 0 dmg [ExtremeBulletPuff|Saw|M n22 sum528] EXACT
+Focusing@MG42                fx  21  kills 0 dmg [ExtremeBulletPuff|Saw|M n20 sum528] RANDOM
+Entrenched@MG42              fx  48  kills 0 dmg [ExtremeBulletPuff|Saw|M n24 sum1344] RANDOM
+Rapid@MG42                   fx  33  kills 0 dmg [ExtremeBulletPuff|Saw|M n44 sum1296] RANDOM
+Chargeup@MG42                fx   7  kills 0 dmg [ExtremeBulletPuff|Saw|M n23 sum600] PERHIT
+Unfathomable@MG42            fx   1  kills 0 dmg [ExtremeBulletPuff|Saw|M n400 sum9600] EXACT
+Sniper@MG42                  fx  16  kills 0 dmg [ExtremeBulletPuff|Saw|M n8 sum192] EXACT
+Explosive@MG42               fx   6  kills 0 dmg [ExtremeBulletPuff|Saw|M n6 sum144] [RSLD_G2_Boom|None|M n6 sum90] EXACT
+Lucky@MG42                   fx   4  kills 0 dmg [ExtremeBulletPuff|Saw|M n4 sum96] RANDOM
+## re9
+Annihilating@NukeLauncher    fx   2  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum998] [RSLD_Boom|Desintegrate|M n1 sum220] EXACT
+Nova@NukeLauncher            fx   1  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|T n3 sum900] [NuclearExplosion|Nuke|M n3 sum997] [LD PERHIT
+Shockwave@NukeLauncher       fx   1  kills 0 dmg [NuclearRocket|Nuke|M n1 sum20000] [NuclearExplosion|Nuke|M n3 sum994] [RSLD_Boom|Desintegrate|M n1 sum5179] EXACT
+Stasis@NukeLauncher          fx   2  kills 0 dmg [NuclearExplosion|Nuke|M n3 sum995] EXACT
+Annihilating@HellishMissileLauncher fx   2  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n3 sum75] [RSLD_Boom|Desintegrate|M n1 sum240] EXACT
+Nova@HellishMissileLauncher  fx   2  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n6 sum150] [LDNovaBFGBall2|None|M n889 sum9294] PERHIT
+Shockwave@HellishMissileLauncher fx   2  kills 0 dmg [revenantseekermissiles2|ExplosiveImpact|M n6 sum150] [RSLD_Boom|Desintegrate|M n2 sum7683] PERHIT
+Stasis@HellishMissileLauncher fx   4  kills 0 dmg            EXACT
+Annihilating@BIG_FUCKING_GUN fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [RSLD_Boom|Desintegrate|M n6 EXACT
+Nova@BIG_FUCKING_GUN         fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n5 su PERHIT
+Shockwave@BIG_FUCKING_GUN    fx   2  kills 0 dmg [SuperBFGBall|Desintegrate|M n2 sum1691] [SuperBFGBall|Desintegrate|T n1 sum190] [BDoomer|Desintegrate|M n5 su EXACT
+Stasis@BIG_FUCKING_GUN       fx   5  kills 0 dmg [BDoomer|Desintegrate|M n4 sum267] RANDOM

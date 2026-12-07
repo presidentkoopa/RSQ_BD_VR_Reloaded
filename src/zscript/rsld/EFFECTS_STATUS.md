@@ -33,6 +33,14 @@ Plasma Rifle slot's projectile effects (marked "never rolls on the RailGun" belo
 forced drops, 4320 converter drops, 39488 kiosk offers and 16088 raises, 0 broken (3.0.5.1: 153 / 81 / 493); every gun
 type has effects at every rarity (ldl_patch/evidence/ldmode/LDPOOL_rules.log).
 
+**Re-swept on the 3.0.5.2 release pk3** (2026-12-07, rig, ldl_patch/evidence/ldmode/SWEEP_3052.txt): the same sweep as L2's
+(1004 effect@gun sections, 787 pairs, no World Tier so the colour bonus is off). No difference that points at 3.0.5.2's
+changes: 461 lines identical, 286 identical per hit (only dropped trigger presses), the rest random rolls or L2 lines taken
+before a fix; every status below stands. Harvesting, Flipping and the colour scaling probes give their reports' numbers. A
+play run with the RSQ mods at World Tier 5 (MAP01 -> MAP02, 18 legendaries) is clean, but Brutal Doom 22 test6's
+BurningZombie (an XMVE trooper's fire death) has a 0-tic Spawn loop that kills the engine ("Out of vertex memory"): not
+ours, on 3.0.5.0 too; a fix waits for the owner.
+
 | Effect | Group | Slots | Status | Before (2026-12-07 sweep) | What was wrong | Action | Rig evidence |
 |---|---|---|---|---|---|---|---|
 | Annoying | G0 | Fi:C Cs:C Pi:C Sg:C SS:C Cg:C RL:C PR:C BFG:C | WORKS | works | - | - | swSG / swHS / swPRJ sections |
