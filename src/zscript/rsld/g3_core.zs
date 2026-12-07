@@ -44,8 +44,31 @@ class RSLD_G3 play
 			if (n == 'Plasma_Ball') return K_PLASMA;
 			if (n == 'SuperBFGBall' || n == 'BFGBall') return K_BFG;
 			if (n == 'ShortGrenade' || n == 'GrenadeMissile') return K_GRENADE;
+			// lane L2 2026-12-07: the guns 2.0.5o put in LegenDoom's slots fire projectiles of their own, which no
+			// rider took (rig alt_2: every G3 effect did nothing on them). Their kind by what they are:
+			// the Devastator's mini rockets (Devastator.dec:164 DEvastatorMissile) and the Hellish Missile Launcher's
+			// (HellishMissile.dec revenantseekermissiles2) are rockets with their blast inside (BlastOf);
+			// the BFG 10k's ball (BFG10k.dec:236 BFG10K_Ball, a FastProjectile, 300) and the Unmaker's lasers
+			// (Unmaker.dec:197 UnmakerLaser) fly as plasma does (fast energy shots, no ray spray of the BFG's)
+			if (n == 'revenantseekermissiles') return K_ROCKET;
+			if (n == 'BFG10K_Ball' || n == 'UnmakerLaser') return K_PLASMA;
 		}
 		return K_NONE;
+	}
+
+	// lane L2 2026-12-07: a projectile's own blast, BD22's numbers: (damage, radius, inside: the projectile explodes
+	// itself (its A_Explode's inflictor is the projectile) rather than spawning a blast actor HelperSpawned can claim)
+	static int, double, bool BlastOf(Actor m)
+	{
+		if (!m) return BLAST_DMG, BLAST_RAD, false;
+		for (class<Actor> c = m.GetClass(); c && c != "Actor"; c = (class<Actor>)(c.GetParentClass()))
+		{
+			Name n = c.GetClassName();
+			if (n == 'IncendiaryRocket') return 400, 128, true;				// IncendiaryLauncher.dec:105 A_Explode(400, 128)
+			if (n == 'revenantseekermissiles') return 7, 120, true;			// Revenant.dec:915 A_Explode(7, 120, 1)
+			if (n == 'ShortGrenade2') return GRENADE_DMG, GRENADE_RAD, false;	// its GrenadeExplosion: Explosives.dec:388 A_Explode(100, 300)
+		}
+		return BLAST_DMG, BLAST_RAD, false;
 	}
 	static string KindName(int k) { switch (k) { case K_ROCKET: return "rocket"; case K_PLASMA: return "plasma"; case K_BFG: return "bfg"; case K_GRENADE: return "grenade"; } return "none"; }
 
@@ -73,8 +96,10 @@ class RSLD_G3 play
 	{
 		if (!a) return false;
 		Name n = a.GetClassName();
-		return n == 'RocketExplosion' || n == 'UGBLExplosion';
+		return n == 'RocketExplosion' || n == 'UGBLExplosion' || n == 'GrenadeExplosion';	// lane L2: the grenade launcher's too
 	}
+	const GRENADE_DMG = 100;	// Explosives.dec:388 GrenadeExplosion A_Explode(100, 300)
+	const GRENADE_RAD = 300;
 	const BLAST_DMG = 100;		// brutal22test6 actors/Weapons/Explosives.dec:282 / :405 A_Explode(100,150)
 	const BLAST_RAD = 150;
 	const BLAST_DELAY = 3;		// Explosives.dec:280 "TNT1 A 3" before the A_Explode (UGBL :404 too)
@@ -105,6 +130,9 @@ class RSLD_G3 play
 		r = new("RSLD_Rider");
 		r.m = m; r.s = s; r.fx = fx; r.kind = Kind(m); r.cls = m.GetClass(); r.child = child;
 		r.dmgMul = 1; r.explDmgMul = 1; r.explRadMul = 1; r.rayMul = 1;
+		int bd; double br; bool bi;
+		[bd, br, bi] = BlastOf(m);	// lane L2: this projectile's own blast (BlastOf)
+		r.blastDmg = bd; r.blastRad = br; r.blastInside = bi;
 		r.last = m.pos; r.prevBounce = m.bouncecount; r.ourDirect = m.GetMissileDamage(0, 1);
 		r.spawnTic = level.maptime;
 		Reg().riders.Push(r);
@@ -367,6 +395,9 @@ class RSLD_Rider : Thinker
 	RSLD_Shot s;
 	RSLD_G3Fx fx;
 	int kind, age, deadAge, prevBounce, bounces, spawnTic, ourDirect;
+	int blastDmg;			// lane L2: the projectile's own blast (RSLD_G3.BlastOf): damage, radius, and whether it
+	double blastRad;		// explodes itself (no blast actor to replace: its own explosion is scaled in ModifyDamage)
+	bool blastInside;
 	bool dead, child, claimed, sky, started;
 	Vector3 last, blastPos, from;	// from: where it was on its first tic (round 4: Arcing / Proximity distances)
 	// what the rider changes (multipliers on our projectile's own numbers)
@@ -380,6 +411,12 @@ class RSLD_Rider : Thinker
 	double d1, d2;
 	bool b1, b2;
 	Actor a1;
+
+	static bool SkyNear(Vector3 at)
+	{
+		let sec = level.PointInSector(at.xy);
+		return sec && sec.GetTexture(Sector.ceiling) == skyflatnum && at.z >= sec.ceilingplane.ZAtPoint(at.xy) - 16;
+	}
 
 	bool BlastChanged() { return noExpl || explFull || explNoSelf || explDmgMul != 1 || explRadMul != 1 || explAdd != 0; }
 
@@ -395,7 +432,10 @@ class RSLD_Rider : Thinker
 		if (!m || !m.bMISSILE)
 		{
 			dead = true;
-			sky = (m == null);
+			// lane L2 2026-12-07: a projectile that explodes itself (BlastOf: the Devastator's / Hellish launcher's minis)
+			// is gone the tic it bursts (0-tic death states), as one that hit the sky is: gone there means the sky only
+			// when it was at a sky ceiling (rig re6: Cluster on the Devastator never burst)
+			sky = (m == null) && (!blastInside || SkyNear(last));
 			if (m) last = m.pos;
 			if (fx) fx.RiderDeath(self);
 			return;
@@ -491,11 +531,11 @@ class RSLD_G3Fx : RSLD_Effect
 			a.Destroy();
 			return;
 		}
-		int dmg = int(RSLD_G3.BLAST_DMG * r.explDmgMul + 0.5) + r.explAdd;
-		double rad = RSLD_G3.BLAST_RAD * r.explRadMul;
+		int dmg = int(r.blastDmg * r.explDmgMul + 0.5) + r.explAdd;	// lane L2: the projectile's own (GrenadeExplosion 100/300)
+		double rad = r.blastRad * r.explRadMul;
 		int fl = r.explNoSelf ? 0 : XF_HURTSOURCE;
 		RSLD_G3.Log(r, String.Format("blast %s -> %d over %.0f%s%s (BD22's %d / %d)", a.GetClassName(), dmg, rad, r.explFull ? ", full damage over the radius" : "",
-			r.explNoSelf ? ", does not hurt the shooter" : "", RSLD_G3.BLAST_DMG, RSLD_G3.BLAST_RAD));
+			r.explNoSelf ? ", does not hurt the shooter" : "", r.blastDmg, int(r.blastRad)));
 		RSLD_G3.Boom(r, a, a.pos, dmg, rad, r.explFull ? rad : 0, fl);
 	}
 
@@ -507,10 +547,13 @@ class RSLD_G3Fx : RSLD_Effect
 		{
 			if (h.flags & DMG_EXPLOSION)
 			{
-				if (r.kind == RSLD_G3.K_BFG)
+				// the BFG ball's blast, and (lane L2) any projectile that explodes itself (RSLD_G3.BlastOf: the Devastator's
+				// and Hellish Missile Launcher's minis, the incendiary rocket): its blast scaled here, as a blast actor is
+				// replaced elsewhere (a radius change cannot reach it)
+				if (r.kind == RSLD_G3.K_BFG || r.blastInside)
 				{
-					if (r.noExpl) h.mult = 0;
-					else h.mult *= r.explDmgMul;
+					if (r.noExpl || (r.explNoSelf && h.target == s.mo)) h.mult = 0;
+					else h.mult *= r.explDmgMul + (r.explAdd > 0 && h.damage > 0 ? double(r.explAdd) / h.damage : 0);
 				}
 			}
 			else

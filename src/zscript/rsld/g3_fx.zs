@@ -131,7 +131,7 @@ class RSLD_Fx_Kinetic : RSLD_G3Fx
 	{
 		r.noExpl = true;
 		if (r.kind == RSLD_G3.K_BFG) { r.noRays = true; r.directAdd = BFG_BLAST; }
-		else r.directAdd = RSLD_G3.BLAST_DMG;	// LegenDoom's +128 = its own blast (Kinetic.rk_add): ours is 100
+		else r.directAdd = r.blastDmg;	// LegenDoom's +128 = its own blast (Kinetic.rk_add): ours is 100 (lane L2: the projectile's own, RSLD_G3.BlastOf)
 		RSLD_G3.Log(r, String.Format("no splash; +%d onto the direct hit (LegenDoom +%d)", r.directAdd, int(RSLD_G3.N("Kinetic", "rk_add"))));
 	}
 	override void RiderDeath(RSLD_Rider r)
@@ -371,7 +371,7 @@ class RSLD_Fx_Arcing : RSLD_G3Fx
 class RSLD_Fx_GroupTherapy : RSLD_G3Fx
 {
 	override bool Rides(int k) { return k == RSLD_G3.K_ROCKET || k == RSLD_G3.K_GRENADE; }
-	override void RiderSpawn(RSLD_Rider r) { r.noExpl = true; r.directAdd = RSLD_G3.BLAST_DMG; }
+	override void RiderSpawn(RSLD_Rider r) { r.noExpl = true; r.directAdd = r.blastDmg; }	// lane L2: the projectile's own blast
 	override void OnKill(RSLD_Shot s, RSLD_Hit h)
 	{
 		let r = RSLD_G3.RiderOf(h.inflictor);
@@ -816,9 +816,10 @@ class RSLD_G3Plasmatic : RSLD_G3Fx
 	{
 		if (r.sky || !r.m) return;
 		RSLD_G3.Silence(r.m, 6);
-		bool mini = r.cls && r.cls.GetClassName() == 'DEvastatorMissile';	// lane L2: its own small blast, not the rocket's
-		RSLD_G3.BoomAt(r.s, r.last, mini ? 7 : RSLD_G3.BLAST_DMG, mini ? 120 : RSLD_G3.BLAST_RAD, 0, mini ? 0 : XF_HURTSOURCE, 0, 'ExplosiveImpact', 0, "Explosion");
-		RSLD_G3.Log(r, mini ? "burst: the Devastator missile's own blast 7/120" : "burst: our blast 100/150");
+		// lane L2: the blast our projectile would have made (RSLD_G3.BlastOf: rocket 100/150, grenade 100/300, the
+		// Devastator's mini 7/120, the incendiary rocket 400/128), lost with it when LegenDoom's plasma rocket took its place
+		RSLD_G3.BoomAt(r.s, r.last, r.blastDmg, r.blastRad, 0, XF_HURTSOURCE, 0, 'ExplosiveImpact', 0, "Explosion");
+		RSLD_G3.Log(r, String.Format("burst: our projectile's own blast %d/%.0f", r.blastDmg, r.blastRad));
 	}
 	// called from RSLD_Fx_Plasmatic.ModifyDamage
 	static bool Dmg(RSLD_Shot s, RSLD_Hit h)
