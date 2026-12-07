@@ -3,6 +3,11 @@
 These files were taken out of the tree because the code had moved past them. Do not follow them.
 Read one only to learn history: `git show 9e9188ee8c:<path>` (the commit just before the removal; it is in this branch's history)
 
+
+## 2026-12-07, root docs (from 614e5d3001)
+
+Read with `git show 614e5d3001:<path>`.- `BUGS_FROM_CODE_READ_2026-11-24.md` (74 lines, last changed 2026-11-24): a bug snapshot; the code has moved past it (owner 2026-12-07: remove stale docs)
+
 ## 2026-12-07 (from 9e9188ee8c)
 
 - `renders/twohand_2.0.3l/` (8 PNG, 924 KB): Two-Hand Aim frames from 2.0.3l; cited by nothing (2.0.3m replaced it, and 2.0.3n's own frames are kept)
