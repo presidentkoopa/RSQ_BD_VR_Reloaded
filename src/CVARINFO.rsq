@@ -1,15 +1,21 @@
+// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and
+// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is
+// still kept in the config (its own section, so each starts once from its default). Kept server: rsq_hud_vrrow_ver (no setting:
+// bottomhud.zs's once-per-install flag for Brutal Doom's own bd_sbartype; a new scope would start it at 0 and move a HUD Type
+// set back to 1 a second time). rsq_ballistics_cfg goes nosave with rsq_ballistics: both start once from their defaults
+// (0 and Low), so the one run of its move that follows changes nothing.
 // RS VR hands / reload / ballistics. Options: RSQ_Options in MENUDEF.rsq. v9.
 user bool rsq_hands = true;			// VR hands on the controllers
 user int rsr_reload = 1;			// Reloading: 1 VR (zscript/rsr, on the guns that have it; the rest stock), 0 stock
 user bool rsq_reload_nonstd = true;	// 1.99x: Reload Non-Standard Guns -- the guns Brutal Doom gives no reload (zscript/rsq/counters.zs GUN[]); off = Brutal Doom's own
-server int rsq_ballistics = 1;	// 1.97 F5: 0 Stock (BD22), 1 Low, 2 Max; 2.0.4j (owner 11-12 03:41: "enhanced ballistics default on"): Low is the default
-server int rsq_ballistics_cfg = 0;	// 2.0.4j: 1 once a config saved under the old default (Stock) has been moved to Low (ballistics.zs WorldLoaded)	// enhanced impacts and projectile trails (server: they use playsim random)
+nosave int rsq_ballistics = 1;	// 1.97 F5: 0 Stock (BD22), 1 Low, 2 Max; 2.0.4j (owner 11-12 03:41: "enhanced ballistics default on"): Low is the default
+nosave int rsq_ballistics_cfg = 0;	// 2.0.4j: 1 once a config saved under the old default (Stock) has been moved to Low (ballistics.zs WorldLoaded)	// enhanced impacts and projectile trails (server: they use playsim random)
 user int rsq_punch = 1;			// 2.0.5n (owner 11-24: "do both"): on by default (was 0): with No Trigger Punch on and this off, bare fists could not punch without RSQ Melee. VR punching: a real punch with either fist lands (zscript/rsq/fists.zs)
 // 2026-10-23: a punch that lands on a switch or any usable line works it, at the fist's own reach
 // instead of the engine's 64-unit use range. The LINE'S SPECIAL decides, not its texture.
 user bool rsq_punch_use = true;
 user bool rsq_no_trigger_punch = true;	// 2.0.3y (owner 11-06): in VR, BD22's fists throw no canned punch on trigger / alt fire; swing to punch (fists.zs RSQ_NoTrigPunch)
-server bool rsq_extra_weapons = false;	// cheats also give the MP40, MG42, Devastator, Hellish launcher, flame cannon, incendiary launcher (zscript/nosniper)
+nosave bool rsq_extra_weapons = false;	// cheats also give the MP40, MG42, Devastator, Hellish launcher, flame cannon, incendiary launcher (zscript/nosniper)
 user int rsr_grab_with = 0;		// 1.17 Grab ammo with: 0 off trigger, 1 off grip (1.14 rule), 2 Use key (only while a reload has the hand)
 user bool rsq_flick = true;		// 1.17 Flick to reload: a gun in each hand, snap a barrel down to reload that gun (zscript/rsq/flick.zs)
 user int rsq_reload_gesture = 0;	// 2.0.5e (owner 2026-11-22, House of the Dead): Reload Gesture -- 0 Point Off-Screen + Trigger, 1 Flick (old) (zscript/rsq/flick.zs)
@@ -26,12 +32,12 @@ user int rsq_scope2_sniper = 1;
 user int rsq_scope2_railgun = 1;
 
 // 1.97: roster
-server bool rsq_mg_replaces_mg42 = false;	// every MG42 spawn is the BD21 Machinegun
+nosave bool rsq_mg_replaces_mg42 = false;	// every MG42 spawn is the BD21 Machinegun
 // owner 2026-10-27 20:45, zscript/rsq/roster.zs: the Moonlight (BrutalRevolver) takes the Brutal Pistol's place
 // everywhere (start, map pistols, the pistol zombie's drop); its rounds spawn on maps only while this is on.
 // Start With Two: a new game starts with both Moonlights in hand (needs the first). Off: BD22's own start.
-server bool rsq_moonlight_pistol = false;
-server bool rsq_moonlight_two = false;
+nosave bool rsq_moonlight_pistol = false;
+nosave bool rsq_moonlight_two = false;
 
 // owner 2026-10-27 20:47: HUD Ammo. 0 Magazine + Reserve (the held gun's magazine and its reserve), 1 Reserve Only.
 // zscript/rsq/counters.zs RSQ_Counters.Hud sets what SBARINFO.rsq draws.

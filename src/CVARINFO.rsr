@@ -1,3 +1,6 @@
+// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and
+// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is
+// still kept in the config (its own section, so each starts once from its default). None kept server.
 // RS real VR reload (zscript/rsr/vreload.zs). rsr_reload 1 (CVARINFO.rsq) turns it on for the guns that have it.
 user string rsr_grip_keys = "443 436";	// key codes that are the off-hand grip (it grabs only 50 cm or more from the gun hand, or with vr_two_handed_weapons 0): 443 KEY_PAD_RTHUMB, 436 KEY_PAD_DPAD_UP (with the main grip held as a shift)
 user int rsr_grab_buttons = 67108864;	// usercmd buttons that grab anywhere: BT_OFFHANDATTACK (off-hand trigger); 0 = none
@@ -24,12 +27,12 @@ user int rsr_shell_credit = 1;
 
 // 1.30 the rifle's M203 (zscript/rsr/rsr_m203.zs): what a hand-loaded round costs. 0 a rocket (as
 // BD22's own launcher reload), 1 a hand grenade. A server setting: it changes what you have.
-server int rsm_ammo = 0;
+nosave int rsm_ammo = 0;
 
 // 1.37 secondary fire on the zoom buttons (zscript/rsq/alts.zs): off = BD22 as it was
-server bool rsa_pistol_semi = false;	// pistol: one shot per trigger pull
-server bool rsa_rev_slug = true;	// Shotvolver: secondary fires a slug. 2.0 (owner 2026-10-28): on by default (r3 item 24). Renamed from rsa_rev_magnum: an ini saved by an older build holds rsa_rev_magnum=false, which would keep the new default from ever reaching it
-server bool rsa_sg_slug = false;		// pump shotgun: secondary fires a slug
-server bool rsa_asg_slug = true;		// 2.0.2a (owner 20:27): assault shotgun: secondary fires a slug
+nosave bool rsa_pistol_semi = false;	// pistol: one shot per trigger pull
+nosave bool rsa_rev_slug = true;	// Shotvolver: secondary fires a slug. 2.0 (owner 2026-10-28): on by default (r3 item 24). Renamed from rsa_rev_magnum: an ini saved by an older build holds rsa_rev_magnum=false, which would keep the new default from ever reaching it
+nosave bool rsa_sg_slug = false;		// pump shotgun: secondary fires a slug
+nosave bool rsa_asg_slug = true;		// 2.0.2a (owner 20:27): assault shotgun: secondary fires a slug
 user bool rsa_rl_lock = true;		// 2.0.2a (owner 20:27): rocket launcher: hold alt to lock up to three enemies, let go to fire (zscript/rsq/rlock.zs)
 user float rsa_rl_lock_cone = 10.0;	// degrees off the barrel a lock is taken

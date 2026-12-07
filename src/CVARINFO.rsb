@@ -1,3 +1,6 @@
+// SETTINGS ARE nosave, NOT server (owner 2026-12-07: options reverted on every load). A savegame carries server cvars and
+// loading it put the saved values back, a death's reload included; nosave keeps the menu's value through a load and is
+// still kept in the config (its own section, so each starts once from its default). None kept server.
 // RSR-BREAK: the real VR reload for break-open guns and revolvers (zscript/rsr/rsr_break.zs).
 // It shares Real reload's options (rsr_reload, rsr_grab_buttons, rsr_magrelease, rsr_pouch, rsr_debug).
 user float rsb_flick_speed = 450;	// deg/s: a turn of the gun hand the way the action closes, this fast (over 3 tics), snaps it shut
@@ -16,14 +19,14 @@ user float rsg_mouth_r = 0.15;		// 2.0.3r: m the controller, the drawn grenade o
 user float rsg_face_far = 0.71;		// m it must have been clear of your mouth before another
 user int rsg_face_hold = 12;		// tics it must stay at your face
 // 2.0.3r (owner 2026-11-03 19:43): shoot a thrown grenade and it goes off on the spot (zscript/rsg/grenade.zs RSG_Handler)
-server int rsg_shoot = 1;			// a player's shot or projectile within 0.35 m sets off a thrown grenade, 6 tics out of the hand
-server float rsg_shot_r = 0.35;		// 2.0.3t: m a shot must pass within to set a thrown grenade off (0.10 to 0.35; never more)
-server int rsg_shoot_slowmo = 0;	// ...only while RSQ SlowMo has the world slowed
-server int rsg_slowmo_fast = 0;		// in slow motion a thrown grenade runs faster than the world (still slow)
-server float rsg_slowmo_speed = 0.5;	// ...this much of the way from the world's speed up to real speed
+nosave int rsg_shoot = 1;			// a player's shot or projectile within 0.35 m sets off a thrown grenade, 6 tics out of the hand
+nosave float rsg_shot_r = 0.35;		// 2.0.3t: m a shot must pass within to set a thrown grenade off (0.10 to 0.35; never more)
+nosave int rsg_shoot_slowmo = 0;	// ...only while RSQ SlowMo has the world slowed
+nosave int rsg_slowmo_fast = 0;		// in slow motion a thrown grenade runs faster than the world (still slow)
+nosave float rsg_slowmo_speed = 0.5;	// ...this much of the way from the world's speed up to real speed
 
 // 1.97: Shot/Revolver Reload -- 0 the speedloader (as 1.96b shipped), 1 a round at a time
-server int rsb_revolver_feed = 0;
+nosave int rsb_revolver_feed = 0;
 // 2.0.3y (owner, BUGS_1.0 item 21): "Use RSQ Grenade Instead": with RSQ Grenade loaded (found by name), BD22's grenade
 // stands down (zscript/rsg/grenade.zs StandDown). RSQ Grenade's own "Replace Brutal Doom's Grenade" (rsqgn_replace_bd) does the same.
-server int rsg_rsq_nade = 0;
+nosave int rsg_rsq_nade = 0;
