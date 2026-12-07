@@ -8,6 +8,10 @@
 //     the inflictor (missiles, rounds, strikes are tagged) or by the tic.
 //  5. Drops (pickup.zs), death spots, Bossfight-only drops, the drop-legendary menu action, the rig probe, HUD name.
 // Everything returns at once when LegenDoom is not loaded (ldOn false): BD22 VR alone is unchanged.
+// PER WEAPON (owner 2026-12-07: "every gun can carry a legendoom effect, no shared bullshit like now"): every gun has its
+// own legendary record (pickup.zs RSLD_GunBind); each hand fires with its own gun's record (FxFor), and LegenDoom's nine
+// slot places only mirror the guns in hand (SyncLegends / Project). The public calls other files use are in
+// l1_legend.zs (RSLD_Legend): read a gun's or a hand's legendary, set or clear one.
 
 class RSLD_Handler : EventHandler
 {
@@ -23,12 +27,15 @@ class RSLD_Handler : EventHandler
 	Array<class<Weapon> > famCls;
 	Array<int> famSlot;
 
-	// ---- per player x slot cache (refreshed every 17 tics and on pickup / drop / probe)
+	// ---- per player x slot: what LegenDoom's nine places hold for us (2026-12-07: from the per-gun records, every tic;
+	// the hands over the mirrored ones, the main hand last so it wins its slot). LegenDoom's own unbound tokens are given
+	// to a gun every 17 tics (Migrate).
 	string slotEff[MAXPLAYERS * 9];
 	int slotRar[MAXPLAYERS * 9];
 	RSLD_Effect slotFx[MAXPLAYERS * 9];
 	int slotCacheTic[MAXPLAYERS];
-	RSLD_Effect probeFx[MAXPLAYERS * 9];	// rig probe only: an effect LegenDoom has no token for on that slot
+	bool probeOn[MAXPLAYERS * 9];	// rig probe only: the probe forced a legendary on this slot's gun (DualWieldGate leaves it)
+	int holdSlot[MAXPLAYERS * 9];	// a legendary just picked up stays in LegenDoom's place this long (its pickup screen)
 
 	// ---- shots (index pn * 2 + hand)
 	RSLD_Shot cur[MAXPLAYERS * 2];
@@ -172,59 +179,81 @@ class RSLD_Handler : EventHandler
 	}
 
 	// ================================================================ families and slots
-	int SlotOf(Weapon w)
+	// LegenDoom's slot of a BD22 / BD22 VR gun's group (RSLD_Data.Family), legendary or not; -1 for any other weapon
+	clearscope static int FamSlotOf(Weapon w)
 	{
 		if (!w) return -1;
 		class<Actor> c = w.GetClass();
 		string cn = c.GetClassName();
 		if (cn.Left(8) == "RSQ_Off_") c = (class<Actor>)(c.GetParentClass());	// an off-hand copy is a subclass of its gun (DECORATE.rsqdual)
-		for (int i = 0; i < famCls.Size(); i++) if (famCls[i] == c) return RSLD_GunBind.Carries(w, famSlot[i]) ? famSlot[i] : -1;	// 2.0.5p: bound to its own gun
+		for (int i = 0; i < RSLD_Data.Family.Size(); i++)
+		{
+			string f = RSLD_Data.Family[i];
+			int bar = f.IndexOf("|");
+			if (c.GetClassName() == f.Mid(bar + 1)) return f.Left(bar).ToInt();
+		}
+		return -1;
+	}
+	int GroupSlot(Weapon w)
+	{
+		if (!w) return -1;
+		class<Actor> c = w.GetClass();
+		string cn = c.GetClassName();
+		if (cn.Left(8) == "RSQ_Off_") c = (class<Actor>)(c.GetParentClass());
+		for (int i = 0; i < famCls.Size(); i++) if (famCls[i] == c) return famSlot[i];
 		return -1;
 	}
 
+	// the LegenDoom slot of a gun that carries a legendary of its own (2026-12-07: its own record, never its group's); -1
+	int SlotOf(Weapon w)
+	{
+		int s = GroupSlot(w);
+		return (s >= 0 && RSLD_GunBind.Carries(w, s)) ? s : -1;
+	}
+
+	static bool OffOn() { cvar c = cvar.FindCvar("rsld_offhand_legendary"); return !c || c.GetBool(); }
+
+	// what LegenDoom's nine places hold for us (cheap: no inventory walk; every tic)
 	void RefreshSlots(int pn, Actor mo)
 	{
-		slotCacheTic[pn] = level.maptime;
 		for (int s = 0; s < 9; s++) { slotEff[pn * 9 + s] = ""; slotRar[pn * 9 + s] = -1; slotFx[pn * 9 + s] = null; }
-		for (let i = mo.Inv; i; i = i.Inv)
+		let b = RSLD_GunBind.Get(mo);
+		if (!b) return;
+		for (int s = 0; s < 9; s++)
 		{
-			string c = i.GetClassName();
-			if (c.Left(2) != "LD") continue;
-			for (int s = 0; s < 9; s++)
-			{
-				string pe = RSLD_Data.EffectPrefix[s];	// "LD" .. Slots[s] .. "Effect_", written out (performance, 2026-11-27)
-				if (c.Left(pe.Length()) ~== pe) { slotEff[pn * 9 + s] = c.Mid(pe.Length()); slotFx[pn * 9 + s] = FindFx(c.Mid(pe.Length())); break; }
-				string pr = RSLD_Data.LegendaryPrefix[s];
-				if (c.Left(pr.Length()) ~== pr)
-				{
-					string r = c.Mid(pr.Length());
-					for (int k = 0; k < 4; k++) if (r ~== RSLD_Data.Rarities[k]) slotRar[pn * 9 + s] = k;
-					break;
-				}
-			}
+			int i = b.gun[s] != 'None' ? b.Find(b.gun[s]) : -1;
+			if (i >= 0) PutSlot(pn, s, b.lgEff[i], b.lgRar[i]);
 		}
-		ApplyProbe(pn);
+		let p = PlayerPawn(mo);
+		if (!p || !p.player) return;
+		for (int hand = RSLD.OFF; hand >= RSLD.MAIN; hand--)	// the off hand, then the main hand over it
+		{
+			if (hand == RSLD.OFF && !OffOn()) continue;
+			let w = HandWeapon(p, hand);
+			int s = GroupSlot(w);
+			int i = s >= 0 ? b.Find(w.GetClassName()) : -1;
+			if (i >= 0) PutSlot(pn, s, b.lgEff[i], b.lgRar[i]);
+		}
 	}
-
-	void ApplyProbe(int pn)
+	void PutSlot(int pn, int s, string eff, int rar)
 	{
-		for (int s = 0; s < 9; s++) if (probeFx[pn * 9 + s]) { slotFx[pn * 9 + s] = probeFx[pn * 9 + s]; slotEff[pn * 9 + s] = probeFx[pn * 9 + s].name; }
+		slotEff[pn * 9 + s] = eff; slotRar[pn * 9 + s] = rar; slotFx[pn * 9 + s] = FindFx(eff);
 	}
 
+	// slot s's effect for the player: the gun in hand of that slot (main hand first), else the one LegenDoom's place holds
 	string EffName(int pn, int s) { return (s >= 0 && s < 9) ? slotEff[pn * 9 + s] : ""; }
 
-	// the effect a hand's gun carries (Q8: rsld_offhand_legendary)
+	// THE EFFECT A HAND'S GUN CARRIES: that gun's own record (2026-12-07; two guns of one slot, one in each hand, each fire
+	// their own). Q8: rsld_offhand_legendary off, the off hand carries none.
 	RSLD_Effect FxFor(int pn, int hand, Weapon w, out int slot)
 	{
 		slot = SlotOf(w);
 		if (slot < 0) return null;
-		if (hand == RSLD.OFF)
-		{
-			cvar c = cvar.FindCvar("rsld_offhand_legendary");
-			if (c && !c.GetBool()) return null;
-		}
-		return slotFx[pn * 9 + slot];
+		if (hand == RSLD.OFF && !OffOn()) return null;
+		int rar, lvl;
+		return FindFx(RSLD_GunBind.EffOf(w, rar, lvl));
 	}
+	static int RarFor(Weapon w) { int rar, lvl; RSLD_GunBind.EffOf(w, rar, lvl); return rar; }
 
 	static bool OwnsFamily(Actor a, int s)
 	{
@@ -322,7 +351,7 @@ class RSLD_Handler : EventHandler
 		let e = FxFor(pn, hand, w, slot);
 		if (!e) { cur[k] = null; return null; }
 		let s = new("RSLD_Shot");
-		s.mo = mo; s.pn = pn; s.hand = hand; s.weapon = w; s.slot = slot; s.rarity = slotRar[pn * 9 + slot];
+		s.mo = mo; s.pn = pn; s.hand = hand; s.weapon = w; s.slot = slot; s.rarity = RarFor(w);
 		s.fx = e; s.effName = e.name; s.tic = level.maptime; s.lastTic = s.tic; s.pull = ++pulls; s.melee = melee;
 		open.Push(s);
 		if (!firedLastTic && prevW[k] == w && snapW[k] == w) { s.preMag = max(prevMag[k], snapMag[k]); s.preRes = max(prevRes[k], snapRes[k]); }
@@ -752,7 +781,7 @@ class RSLD_Handler : EventHandler
 		if (!e) return null;
 		let s = none[pn];
 		if (!s) { s = new("RSLD_Shot"); none[pn] = s; }
-		s.mo = mo; s.pn = pn; s.hand = RSLD.MAIN; s.weapon = w; s.slot = slot; s.rarity = slotRar[pn * 9 + slot];
+		s.mo = mo; s.pn = pn; s.hand = RSLD.MAIN; s.weapon = w; s.slot = slot; s.rarity = RarFor(w);
 		s.fx = e; s.effName = e.name; s.pull = 0; s.tic = level.maptime; s.b1 = false; s.b2 = false; s.d1 = 0; s.i1 = 0;
 		return s;
 	}
@@ -996,7 +1025,8 @@ class RSLD_Handler : EventHandler
 				if (u && p.CountInv(u) == 0 && OwnsFamily(p, s)) p.GiveInventory(u, 1);
 			}
 		}
-		if (level.maptime - slotCacheTic[pn] >= 17) RefreshSlots(pn, p);
+		if (level.maptime - slotCacheTic[pn] >= 17) { slotCacheTic[pn] = level.maptime; Migrate(p); SyncLegends(pn, p); }
+		RefreshSlots(pn, p);
 		if (level.maptime == 6) MapStart(pn, p);
 		Battlerage(p);
 
@@ -1040,7 +1070,7 @@ class RSLD_Handler : EventHandler
 			int slot;
 			let e = FxFor(pn, hand, w, slot);
 			if (!e) continue;
-			held.mo = p; held.pn = pn; held.hand = hand; held.slot = slot; held.rarity = slotRar[pn * 9 + slot];
+			held.mo = p; held.pn = pn; held.hand = hand; held.slot = slot; held.rarity = RarFor(w);
 			held.weapon = w; held.fx = e;
 			held.attacking = (pl.cmd.buttons & (hand == RSLD.OFF ? BT_OFFHANDATTACK : (BT_ATTACK | BT_ALTATTACK))) != 0;
 			held.idle = level.maptime - max(lastPullTic[k], heldSince[k]);
@@ -1072,14 +1102,17 @@ class RSLD_Handler : EventHandler
 	{
 		class<Inventory> dc = RSLD.IC("DualPistols");
 		if (!dc) return;
-		bool on = slotEff[pn * 9 + 2] ~== "DualWield";
+		int dr, dl;
+		let dw = Weapon(p.FindInventory(dc));
+		let bp0 = Weapon(p.FindInventory("BrutalPistol"));
+		bool on = (bp0 && RSLD_GunBind.EffOf(bp0, dr, dl) ~== "DualWield") || (dw && RSLD_GunBind.EffOf(dw, dr, dl) ~== "DualWield");
 		let have = Weapon(p.FindInventory(dc));
 		if (on && !have)
 		{
 			p.GiveInventory(dc, 1);
 			if (RSLD.Debug()) Console.Printf("RSLD %d DualWield: BD22's Dual Pistols unlocked by the pistol's DualWield legendary", level.maptime);
 		}
-		else if (!on && have && !probeFx[pn * 9 + 2] && !keepDual)
+		else if (!on && have && !probeOn[pn * 9 + 2] && !keepDual)
 		{
 			let pl = p.player;
 			bool held = pl.ReadyWeapon == have || pl.PendingWeapon == have;
@@ -1178,22 +1211,66 @@ class RSLD_Handler : EventHandler
 	}
 
 	// ================================================================ menu actions and the rig probe
-	// a slot's LegenDoom tokens taken off (its legendary out of LegenDoom's place; 2.0.5q keeps it in RSLD_GunBind)
+	// a slot's LegenDoom tokens taken off (its legendary out of LegenDoom's place; the gun keeps it in RSLD_GunBind)
 	void ClearSlotTokens(PlayerPawn p, int s)
 	{
 		if (!p) return;
 		string sn = RSLD_Data.Slots[s];
+		string pa = "LD" .. sn .. "EffectActive", pl = "LD" .. sn .. "Legendary", pe = "LD" .. sn .. "Effect_";
+		string ul = "LD" .. sn .. "UpgradeLevel", um = "LD" .. sn .. "UpgradeMeter";
 		for (let i = p.Inv; i; )
 		{
 			let nx = i.Inv;
 			string cn = i.GetClassName();
-			string pa = "LD" .. sn .. "EffectActive", pl = "LD" .. sn .. "Legendary", pe = "LD" .. sn .. "Effect_";
-			if (cn ~== pa || cn.Left(pl.Length()) ~== pl || cn.Left(pe.Length()) ~== pe) { p.RemoveInventory(i); i.Destroy(); }
+			if (cn ~== pa || cn.Left(pl.Length()) ~== pl || cn.Left(pe.Length()) ~== pe || cn ~== ul || cn ~== um) { p.RemoveInventory(i); i.Destroy(); }
 			i = nx;
 		}
 	}
 
-	// 2.0.5q: the gun in hand's own legendary into LegenDoom's slot (main hand first, then the off hand if it may carry one)
+	// the state LegenDoom keeps in slot s for the gun mirrored there (Upgrading's level and meter: ld_g8_rules.zs raises
+	// them in the slot's tokens) back into that gun's record
+	void Capture(PlayerPawn p, int s)
+	{
+		let b = RSLD_GunBind.Get(p);
+		if (!b || b.gun[s] == 'None') return;
+		int i = b.Find(b.gun[s]);
+		if (i < 0) return;
+		string sn = RSLD_Data.Slots[s];
+		b.lgLvl[i] = RSLD.Has(p, "LD" .. sn .. "UpgradeLevel");
+		b.lgMtr[i] = RSLD.Has(p, "LD" .. sn .. "UpgradeMeter");
+	}
+
+	// record i into LegenDoom's slot place (its tokens, as LegenDoom's own pickup gives them, and its Upgrading state)
+	void Project(PlayerPawn p, int s, int i)
+	{
+		let b = RSLD_GunBind.Get(p, true);
+		if (!b || i < 0 || i >= b.lgGun.Size()) return;
+		Capture(p, s);
+		ClearSlotTokens(p, s);
+		b.gun[s] = b.lgGun[i];
+		string sn = RSLD_Data.Slots[s], eff = b.lgEff[i];
+		RSLD.Give(p, "LD" .. sn .. "EffectActive");
+		if (b.lgRar[i] >= 0) RSLD.Give(p, "LD" .. sn .. "Legendary" .. RSLD_Data.Rarities[clamp(b.lgRar[i], 0, 3)]);
+		class<Inventory> tok = "LD" .. sn .. "Effect_" .. eff;
+		if (tok) p.GiveInventory(tok, 1);
+		else if (eff != "" && RSLD.Debug()) Console.Printf("RSLD: LegenDoom has no LD%sEffect_%s token: %s's %s is ours alone", sn, eff, b.lgGun[i], eff);
+		if (b.lgLvl[i] > 0) RSLD.Give(p, "LD" .. sn .. "UpgradeLevel", b.lgLvl[i]);
+		if (b.lgMtr[i] > 0) RSLD.Give(p, "LD" .. sn .. "UpgradeMeter", b.lgMtr[i]);
+		RefreshSlots(p.PlayerNumber(), p);
+	}
+
+	// LegenDoom's slot place emptied (its gun keeps its record)
+	void Unproject(PlayerPawn p, int s)
+	{
+		let b = RSLD_GunBind.Get(p);
+		Capture(p, s);
+		ClearSlotTokens(p, s);
+		if (b) b.gun[s] = 'None';
+		RefreshSlots(p.PlayerNumber(), p);
+	}
+
+	// the guns in hand mirrored into LegenDoom's places (main hand first, then the off hand if it may carry one; a slot both
+	// hands' guns belong to mirrors the main hand's). Each hand's own effect never depends on this (FxFor).
 	void SyncLegends(int pn, PlayerPawn p)
 	{
 		let b = RSLD_GunBind.Get(p);
@@ -1202,47 +1279,72 @@ class RSLD_Handler : EventHandler
 		for (int h = 0; h < 2; h++)
 		{
 			Weapon w = h == 0 ? p.player.ReadyWeapon : HandWeapon(p, RSLD.OFF);
-			if (!w) continue;
-			if (h == 1) { cvar oc = cvar.FindCvar("rsld_offhand_legendary"); if (oc && !oc.GetBool()) continue; }
+			if (!w || (h == 1 && !OffOn())) continue;
+			int s = GroupSlot(w);
+			if (s < 0 || s == done) continue;
 			int i = b.Find(w.GetClassName());
 			if (i < 0) continue;
-			int s = b.lgSlot[i];
-			if (s == done) continue;
 			done = s;
-			if (b.gun[s] == b.lgGun[i]) continue;
-			ClearSlotTokens(p, s);
-			b.gun[s] = b.lgGun[i];
-			SetSlotLegendary(p, s, b.lgEff[i], b.lgRar[i]);
-			if (RSLD.Debug()) Console.Printf("RSLD swap: slot %s now holds %s's legendary %s", RSLD_Data.Slots[s], b.lgGun[i], b.lgEff[i]);
+			if (b.gun[s] == b.lgGun[i] || holdSlot[pn * 9 + s] > level.maptime) continue;
+			Project(p, s, i);
+			if (RSLD.Debug()) Console.Printf("RSLD swap: slot %s now mirrors %s's legendary %s", RSLD_Data.Slots[s], b.lgGun[i], b.lgEff[i]);
 		}
 	}
 
-	void SetSlotLegendary(PlayerPawn p, int s, string eff, int rar)
+	// LEGENDOOM'S OWN TOKENS ON NO GUN (its Start Options, a save from before per-gun legendaries, anything LegenDoom gives
+	// itself): given to a gun of that slot -- the one in hand, else the group's own gun the player carries, else any gun of
+	// the group he carries, else the group's own gun -- so no legendary is ever shared by a whole group again
+	void Migrate(PlayerPawn p)
 	{
-		if (eff == "") RSLD_GunBind.Set(p, s, 'None');	// 2.0.5p: the slot's legendary gone, its binding with it
-		string sn = RSLD_Data.Slots[s];
-		for (let i = p.Inv; i; )
+		if (!p || !p.player) return;
+		for (int s = 0; s < 9; s++)
 		{
-			let nx = i.Inv;
-			string cn = i.GetClassName();
-			string pa = "LD" .. sn .. "EffectActive", pl = "LD" .. sn .. "Legendary", pe = "LD" .. sn .. "Effect_";
-			if (cn ~== pa || cn.Left(pl.Length()) ~== pl || cn.Left(pe.Length()) ~== pe) { p.RemoveInventory(i); i.Destroy(); }
-			i = nx;
+			let b = RSLD_GunBind.Get(p);
+			if (b && b.gun[s] != 'None' && b.Find(b.gun[s]) >= 0) continue;
+			string eff = RSLD_Reroll.EffectOf(p, s);
+			string sn = RSLD_Data.Slots[s];
+			if (eff == "" && RSLD.Has(p, "LD" .. sn .. "EffectActive") == 0) continue;
+			int rar = -1;
+			for (int k = 0; k < 4; k++) if (RSLD.Has(p, "LD" .. sn .. "Legendary" .. RSLD_Data.Rarities[k]) > 0) rar = k;
+			Name g = 'None';
+			for (int h = 0; h < 2 && g == 'None'; h++)
+			{
+				let w = HandWeapon(p, h);
+				if (GroupSlot(w) == s && !RSLD_GunBind.Carries(w, s)) g = RSLD_Data.BaseGun(w.GetClassName());
+			}
+			class<Weapon> give = GiveClassFor(s, p);
+			if (g == 'None' && give && RSLD_GunBind.OwnsGun(p, give.GetClassName()) && !(b && b.Find(give.GetClassName()) >= 0)) g = give.GetClassName();
+			for (int i = 0; i < famCls.Size() && g == 'None'; i++)
+				if (famSlot[i] == s && p.CountInv(famCls[i]) > 0 && !(b && b.Find(famCls[i].GetClassName()) >= 0)) g = RSLD_Data.BaseGun(famCls[i].GetClassName());
+			if (g == 'None') g = give ? Name(give.GetClassName()) : Name(RSLD_Data.Give[s]);
+			b = RSLD_GunBind.Get(p, true);
+			int i = b.Add(g, s, rar, eff, RSLD.Has(p, "LD" .. sn .. "UpgradeLevel"), RSLD.Has(p, "LD" .. sn .. "UpgradeMeter"));
+			b.gun[s] = b.lgGun[i];
+			if (RSLD.Debug()) Console.Printf("RSLD: LegenDoom's %s legendary %s (no gun of ours) is now %s's own", sn, eff, b.lgGun[i]);
 		}
-		probeFx[p.PlayerNumber() * 9 + s] = null;
-		class<Inventory> tok = "LD" .. sn .. "Effect_" .. eff;
-		if (eff != "" && !tok)
-		{	// rig probe: LegenDoom has no token for this effect on this slot (it never rolls it there)
-			probeFx[p.PlayerNumber() * 9 + s] = FindFx(eff);
-			Console.Printf("RSLD probe: LegenDoom has no LD%sEffect_%s token: the effect is forced for the probe only", sn, eff);
-		}
-		else if (eff != "")
+	}
+
+	// a legendary given to a gun (a pickup, the rig probe, other files through RSLD_Legend.Set): its record, and LegenDoom's
+	// place for it now (hold > 0: kept there that many tics, so LegenDoom's pickup screen shows it). eff "": the gun's
+	// legendary removed.
+	void SetGunLegendary(PlayerPawn p, Name gun, int s, string eff, int rar, int hold = 0, int lvl = 0, int mtr = 0)
+	{
+		if (!p || s < 0 || s > 8) return;
+		Name base = RSLD_Data.BaseGun(gun);
+		let b = RSLD_GunBind.Get(p, eff != "");
+		if (eff == "")
 		{
-			RSLD.Give(p, "LD" .. sn .. "EffectActive");
-			RSLD.Give(p, "LD" .. sn .. "Legendary" .. RSLD_Data.Rarities[clamp(rar, 0, 3)]);
-			RSLD.Give(p, "LD" .. sn .. "Effect_" .. eff);
+			if (!b) return;
+			if (b.gun[s] == base) Unproject(p, s);
+			b.Remove(base);
+			RefreshSlots(p.PlayerNumber(), p);
+			return;
 		}
-		RefreshSlots(p.PlayerNumber(), p);
+		if (b.gun[s] == base) Capture(p, s);
+		int i = b.Add(base, s, rar, eff, lvl, mtr);
+		b.gun[s] = 'None';	// written again by Project
+		Project(p, s, i);
+		holdSlot[p.PlayerNumber() * 9 + s] = level.maptime + hold;
 	}
 
 	static int RarityFromRolls(int s, string eff)
@@ -1275,14 +1377,18 @@ class RSLD_Handler : EventHandler
 		}
 		if (n.Left(7) == "rsld_fx")
 		{
-			int s = SlotOf(p.player.ReadyWeapon);
-			if (s < 0) { Console.Printf("RSLD probe: %s is not a legendary gun", p.player.ReadyWeapon ? p.player.ReadyWeapon.GetClassName() : 'nothing'); return; }
-			if (n == "rsld_fx_clear") { SetSlotLegendary(p, s, "", 0); Console.Printf("RSLD probe: cleared slot %s", RSLD_Data.Slots[s]); return; }
+			// 2026-12-07: on the held gun only (its own record), never its whole group
+			let pw = p.player.ReadyWeapon;
+			int s = GroupSlot(pw);
+			if (s < 0) { Console.Printf("RSLD probe: %s is not a legendary gun", pw ? pw.GetClassName() : 'nothing'); return; }
+			Name pg = RSLD_Data.BaseGun(pw.GetClassName());
+			if (n == "rsld_fx_clear") { SetGunLegendary(p, pg, s, "", 0); probeOn[pn * 9 + s] = false; Console.Printf("RSLD probe: cleared %s (slot %s)", pg, RSLD_Data.Slots[s]); return; }
 			string eff = n.Mid(8);
 			let x = FindFx(eff);
 			int rr = RarityFromRolls(s, eff);
 			int rar = e.Args[0] > 0 ? e.Args[0] - 1 : max(rr, 0);
-			SetSlotLegendary(p, s, eff, rar);
+			SetGunLegendary(p, pg, s, eff, rar);
+			probeOn[pn * 9 + s] = true;
 			Console.Printf("RSLD probe: %s on %s slot %s rarity %s%s%s", eff, p.player.ReadyWeapon.GetClassName(), RSLD_Data.Slots[s],
 				RSLD_Data.Rarities[clamp(rar, 0, 3)], x ? "" : " (NO RSLD_Fx class: not carried)", rr < 0 ? " (LegenDoom never rolls it on this slot)" : "");
 			if (x)
@@ -1407,6 +1513,18 @@ class RSLD_Handler : EventHandler
 				Console.Printf("RSLD owned: %s %s %s copies %d%s", RSLD_Data.Slots[s], slotRar[pn * 9 + s] >= 0 ? RSLD_Data.Rarities[slotRar[pn * 9 + s]] : "?", en,
 					RSLD.Count(p, en), x ? "" : " (not carried)");
 			}
+			// 2026-12-07: every gun's own legendary (RSLD_GunBind), and what each hand fires with
+			let gb = RSLD_GunBind.Get(p);
+			for (int i = 0; gb && i < gb.lgGun.Size(); i++)
+				Console.Printf("RSLD gun: %s slot %s %s %s level %d meter %d%s", gb.lgGun[i], RSLD_Data.Slots[clamp(gb.lgSlot[i], 0, 8)], gb.lgRar[i] >= 0 ? RSLD_Data.Rarities[clamp(gb.lgRar[i], 0, 3)] : "?",
+					gb.lgEff[i], gb.lgLvl[i], gb.lgMtr[i], gb.gun[clamp(gb.lgSlot[i], 0, 8)] == gb.lgGun[i] ? " (in LegenDoom's place)" : "");
+			for (int hand = 0; hand < 2; hand++)
+			{
+				let w = HandWeapon(p, hand);
+				int hs;
+				let x = w ? FxFor(pn, hand, w, hs) : null;
+				Console.Printf("RSLD hand: %s %s -> %s (%s)", RSLD.HandName(hand), w ? w.GetClassName() : 'none', x ? x.name : "no legendary", x ? RSLD_Data.Rarities[clamp(RarFor(w), 0, 3)] : "-");
+			}
 			Console.Printf("RSLD owned: %d effects registered", fx.Size());
 			return;
 		}
@@ -1473,22 +1591,25 @@ class RSLD_Handler : EventHandler
 		}
 	}
 
+	// the held gun's own legendary let go as a pickup (2026-12-07: that gun's record, never its group's)
 	void DropHeld(int pn, PlayerPawn p)
 	{
-		int s = SlotOf(p.player.ReadyWeapon);
-		class<Inventory> act = s >= 0 ? RSLD.IC("LD" .. RSLD_Data.Slots[s] .. "EffectActive") : null;
-		if (s < 0 || !act || p.CountInv(act) == 0) { p.A_Print("This gun has no legendary power."); return; }
-		string sn = RSLD_Data.Slots[s];
+		let w = p.player.ReadyWeapon;
+		int s = SlotOf(w);
+		let gb = RSLD_GunBind.Get(p);
+		int i = (s >= 0 && gb) ? gb.Find(w.GetClassName()) : -1;
+		if (i < 0) { p.A_Print("This gun has no legendary power."); return; }
+		if (gb.gun[s] == gb.lgGun[i]) Capture(p, s);
+		Name dg = gb.lgGun[i];
+		string eff = gb.lgEff[i];
+		int rar = gb.lgRar[i], lvl = gb.lgLvl[i], mtr = gb.lgMtr[i];
 		let lp = RSLD_LegendaryPickup(Actor.Spawn("RSLD_LegendaryPickup", p.Vec3Angle(24, p.angle, p.height * 0.5)));
 		if (!lp) return;
-		RefreshSlots(pn, p);
-		Name dg = RSLD_GunBind.Of(p, s) != 'None' ? RSLD_GunBind.Of(p, s) : RSLD_Data.BaseGun(p.player.ReadyWeapon.GetClassName());
-		lp.SetupKeep(s, slotRar[pn * 9 + s], slotEff[pn * 9 + s], dg);
+		lp.SetupKeep(s, rar, eff, dg);
+		lp.lvl = lvl; lp.mtr = mtr;
 		lp.vel = p.Vec3Angle(6, p.angle, 3) - p.pos;
-		let gb = RSLD_GunBind.Get(p);
-		if (gb) gb.Remove(dg);	// 2.0.5q: that gun's legendary leaves the store too
-		SetSlotLegendary(p, s, "", 0);
-		if (RSLD.Debug()) Console.Printf("RSLD drop: player %d dropped the %s legendary %s", pn, sn, lp.effect);
+		SetGunLegendary(p, dg, s, "", 0);
+		if (RSLD.Debug()) Console.Printf("RSLD drop: player %d dropped %s's legendary %s", pn, dg, lp.effect);
 	}
 
 	// ================================================================ HUD
@@ -1499,11 +1620,9 @@ class RSLD_Handler : EventHandler
 		if (!on || !on.GetBool() || automapactive) return;
 		int pn = consoleplayer;
 		let w = players[pn].ReadyWeapon;
-		int s = SlotOfUI(w);
-		if (s < 0) return;
-		string eff = slotEff[pn * 9 + s];
+		int r, lvl;
+		string eff = RSLD_GunBind.EffOf(w, r, lvl);	// 2026-12-07: the held gun's own legendary
 		if (eff == "") return;
-		int r = slotRar[pn * 9 + s];
 		string title = StringTable.Localize("$LD_FX_TITLE_" .. eff);
 		if (title.Left(1) == "L" && title.IndexOf("_FX_") >= 0) title = eff;
 		string line = String.Format("%s %s", title, w ? w.GetTag() : "");
@@ -1512,15 +1631,6 @@ class RSLD_Handler : EventHandler
 		Screen.DrawText(smallfont, col, x, 3, line, DTA_VirtualWidth, 320, DTA_VirtualHeight, 200, DTA_KeepRatio, true);
 	}
 
-	ui int SlotOfUI(Weapon w)
-	{
-		if (!w) return -1;
-		class<Actor> c = w.GetClass();
-		string cn = c.GetClassName();
-		if (cn.Left(8) == "RSQ_Off_") c = (class<Actor>)(c.GetParentClass());
-		for (int i = 0; i < famCls.Size(); i++) if (famCls[i] == c) return RSLD_GunBind.Carries(w, famSlot[i]) ? famSlot[i] : -1;
-		return -1;
-	}
 }
 
 // Perfect's jam tokens (handler TickPlayer): read by BD22 VR's fire states; never given without LegenDoom

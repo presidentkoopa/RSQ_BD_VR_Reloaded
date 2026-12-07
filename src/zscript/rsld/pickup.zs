@@ -106,6 +106,9 @@ class RSLD_LegendaryPickup : Inventory
 	class<Weapon> look;
 	Name gun;	// 2.0.5p: the gun this legendary is (RSLD_Data.PickDropGun), its power bound to it once taken
 	bool landed;
+	int lvl, mtr;	// 2026-12-07: Upgrading's level and meter, kept by a legendary the player dropped
+	bool replace;	// 2026-12-07: taking it replaces the gun's own legendary (RSLD_Legend.Give: a bought one); else a gun that
+					// has one already leaves it lying (LegenDoom's one legendary per weapon)
 
 	Default
 	{
@@ -181,16 +184,13 @@ class RSLD_LegendaryPickup : Inventory
 	{
 		if (!toucher || !toucher.player) return false;
 		string sn = RSLD_Data.Slots[slot];
-		class<Inventory> active = "LD" .. sn .. "EffectActive";
-		// 2.0.5q: one legendary per GUN, not per LegenDoom slot. A legendary from before 2.0.5p in this slot is kept first,
-		// under the slot's own gun, so this one does not wipe it.
+		let pp = PlayerPawn(toucher);
+		let hk = RSLD.H();
+		// 2026-12-07 (owner: "every gun can carry a legendoom effect"): one legendary per GUN. LegenDoom's own tokens that sit
+		// on no gun are given to one first (RSLD_Handler.Migrate), so this one never wipes them.
+		if (hk && pp) hk.Migrate(pp);
 		let bind = RSLD_GunBind.Get(toucher, true);
-		if (bind && active && toucher.CountInv(active) > 0 && RSLD_GunBind.Of(toucher, slot) == 'None')
-		{
-			let hh0 = RSLD.H();
-			if (hh0) { hh0.RefreshSlots(toucher.PlayerNumber(), toucher); bind.Add(RSLD_Data.Give[slot], slot, hh0.slotRar[toucher.PlayerNumber() * 9 + slot], hh0.slotEff[toucher.PlayerNumber() * 9 + slot]); bind.gun[slot] = RSLD_Data.BaseGun(RSLD_Data.Give[slot]); }
-		}
-		if (bind && bind.Find(gun) >= 0)
+		if (bind && bind.Find(gun) >= 0 && !replace)
 		{
 			// LegenDoom: one legendary per weapon; it shows the name and leaves the pickup ($LD_WEP_PICKUP_NAME_FAIL_<slot>)
 			class<Inventory> cd = (class<Inventory>)(RSLD.AC("LDWeaponDisplayCooldown"));
@@ -208,12 +208,9 @@ class RSLD_LegendaryPickup : Inventory
 		bool owns = false;
 		if (give) for (let it = toucher.Inv; it; it = it.Inv) if (Weapon(it) && RSLD_Data.SameGun(it.GetClassName(), gun)) { owns = true; break; }
 		if (give && !owns) toucher.GiveInventory(give, 1);
-		// kept as this gun's own legendary, and put in LegenDoom's slot now (the slot's old tokens out first)
-		if (bind) bind.Add(gun, slot, rarity, effect);
-		let hk = RSLD.H();
-		if (hk) hk.ClearSlotTokens(PlayerPawn(toucher), slot);
-		RSLD_GunBind.Set(toucher, slot, RSLD_Data.BaseGun(gun));
-		for (let i = Inv; i; i = i.Inv) toucher.GiveInventory(i.GetClass(), 1);
+		// kept as this gun's own legendary, and in LegenDoom's slot place for 4 s (its pickup screen shows it; then the gun
+		// in hand is mirrored there again)
+		if (hk && pp && effect != "") hk.SetGunLegendary(pp, gun, slot, effect, rarity, 140, lvl, mtr);
 		class<Inventory> unlock = "LD" .. sn .. "_Unlock";
 		if (unlock) toucher.GiveInventory(unlock, 1);
 		// LegenDoom's pickup screen (EffectScreen: name, icons, description) and its delayed effects (Scrambling)
@@ -223,8 +220,6 @@ class RSLD_LegendaryPickup : Inventory
 		RSLD_LDSounds.Jingle(toucher, effect, rarity);	// round 3: LegenDoom's jingle, behind rsld_mute_ld_sounds (ldsounds.zs)
 		toucher.A_StartSound("misc/w_pkup", CHAN_ITEM);
 		if (RSLD.Debug()) Console.Printf("RSLD pickup: %s took legendary %s %s (%s): the gun %s%s, its power bound to it", toucher.GetClassName(), sn, effect, rarity >= 0 ? RSLD_Data.Rarities[rarity] : "none", gun, owns ? " (already owned)" : " (given)");
-		let hh = RSLD.H();
-		if (hh && toucher.player) hh.RefreshSlots(toucher.PlayerNumber(), toucher);
 		GoAwayAndDie();
 		return true;
 	}
@@ -332,25 +327,38 @@ class RSLD_Reroll play
 	}
 }
 
-// 2.0.5q EVERY GUN ITS OWN LEGENDARY, AS MANY AS YOU HAVE GUNS (owner 2026-11-24 19:04: hold a Legendary MG42 and a
-// Legendary Minigun at once). LegenDoom keeps a legendary's power in tokens under one of its nine weapons, one at a time.
-// So every legendary you own is kept HERE, one per gun (lg*: the gun, its slot, rarity and effect), and LegenDoom's nine
-// places hold the one of the gun in your hand (RSLD_Handler.SyncLegends swaps them as you change guns; a slot keeps the
-// last one put there while no gun of its group is in hand). gun[s]: whose legendary slot s holds now ('None': a
-// legendary from before 2.0.5p, which powers the whole group).
+// EVERY GUN ITS OWN LEGENDARY (2.0.5q, owner 2026-11-24 19:04: hold a Legendary MG42 and a Legendary Minigun at once;
+// made whole 2026-12-07, owner: "every gun can carry a legendoom effect, no shared bullshit like now").
+// LegenDoom keeps a legendary in tokens on the player under one of its nine weapons (LD<Slot>EffectActive,
+// LD<Slot>Legendary<Rarity>, LD<Slot>Effect_<Name>, Upgrading's LD<Slot>UpgradeLevel / UpgradeMeter), one at a time.
+// THIS is the truth instead: one record per gun (lg*: the gun as RSLD_Data.BaseGun names it, so its Purist / Dual /
+// off-hand copies share it; its slot, rarity, effect, and Upgrading's level and meter), saved with the game as this item.
+// Each hand's gun fires with ITS OWN record (RSLD_Handler.FxFor); LegenDoom's nine places only mirror the guns in hand
+// (RSLD_Handler.SyncLegends / Project: main hand first, then the off hand; a slot keeps the last one put there while no
+// gun of its group is in hand), so LegenDoom's info screen, pickup screen and token readers see the gun you hold.
+// gun[s]: whose record LegenDoom's slot s mirrors now ('None': nothing of ours; tokens there are LegenDoom's own, and
+// RSLD_Handler.Migrate gives them to a gun of that slot within 17 tics).
 class RSLD_GunBind : Inventory
 {
 	Name gun[9];
 	Array<Name> lgGun;
 	Array<int> lgSlot, lgRar;
 	Array<String> lgEff;
+	Array<int> lgLvl, lgMtr;	// 2026-12-07: Upgrading's level and meter, per gun (a save from before has none: Norm)
 	Default { Inventory.MaxAmount 1; +INVENTORY.UNDROPPABLE; +INVENTORY.UNTOSSABLE; +INVENTORY.QUIET; +INVENTORY.PERSISTENTPOWER }
 	static RSLD_GunBind Get(Actor who, bool make = false)
 	{
 		if (!who) return null;
 		let b = RSLD_GunBind(who.FindInventory("RSLD_GunBind"));
 		if (!b && make) { who.GiveInventory("RSLD_GunBind", 1); b = RSLD_GunBind(who.FindInventory("RSLD_GunBind")); }
+		if (b) b.Norm();
 		return b;
+	}
+	// a save from before 2026-12-07 has records but no level / meter arrays
+	void Norm()
+	{
+		while (lgLvl.Size() < lgGun.Size()) lgLvl.Push(0);
+		while (lgMtr.Size() < lgGun.Size()) lgMtr.Push(0);
 	}
 	static void Set(Actor who, int s, Name g)
 	{
@@ -371,24 +379,46 @@ class RSLD_GunBind : Inventory
 		for (int i = 0; i < lgGun.Size(); i++) if (lgGun[i] == base) return i;
 		return -1;
 	}
-	void Add(Name g, int s, int r, String e)
+	int Add(Name g, int s, int r, String e, int lvl = 0, int mtr = 0)
 	{
+		Norm();
 		Name base = RSLD_Data.BaseGun(g);
 		int i = Find(base);
-		if (i < 0) { lgGun.Push(base); lgSlot.Push(s); lgRar.Push(r); lgEff.Push(e); return; }
-		lgSlot[i] = s; lgRar[i] = r; lgEff[i] = e;
+		if (i < 0) { lgGun.Push(base); lgSlot.Push(s); lgRar.Push(r); lgEff.Push(e); lgLvl.Push(lvl); lgMtr.Push(mtr); return lgGun.Size() - 1; }
+		lgSlot[i] = s; lgRar[i] = r; lgEff[i] = e; lgLvl[i] = lvl; lgMtr[i] = mtr;
+		return i;
 	}
 	void Remove(Name g)
 	{
+		Norm();
 		int i = Find(g);
 		if (i < 0) return;
-		lgGun.Delete(i); lgSlot.Delete(i); lgRar.Delete(i); lgEff.Delete(i);
+		lgGun.Delete(i); lgSlot.Delete(i); lgRar.Delete(i); lgEff.Delete(i); lgLvl.Delete(i); lgMtr.Delete(i);
 	}
-	// may this weapon carry slot s's legendary? (no binding: any gun of the group)
+	// does this weapon carry a legendary of its own? (2026-12-07: only its own record; the whole group never shares one)
 	clearscope static bool Carries(Weapon w, int s)
 	{
-		if (!w || s < 0) return s >= 0;
-		Name g = Of(w.Owner, s);
-		return g == 'None' || RSLD_Data.SameGun(w.GetClassName(), g);
+		if (!w || s < 0 || !w.Owner) return false;
+		let b = RSLD_GunBind(w.Owner.FindInventory("RSLD_GunBind"));
+		return b && b.Find(w.GetClassName()) >= 0;
+	}
+	// the weapon's own record: effect "" and rarity -1 when it has none
+	clearscope static String EffOf(Weapon w, out int rar, out int lvl)
+	{
+		rar = -1; lvl = 0;
+		if (!w || !w.Owner) return "";
+		let b = RSLD_GunBind(w.Owner.FindInventory("RSLD_GunBind"));
+		int i = b ? b.Find(w.GetClassName()) : -1;
+		if (i < 0) return "";
+		rar = b.lgRar[i];
+		lvl = i < b.lgLvl.Size() ? b.lgLvl[i] : 0;
+		return b.lgEff[i];
+	}
+	// does who carry gun g (or one of its copies)?
+	clearscope static bool OwnsGun(Actor who, Name g)
+	{
+		if (!who) return false;
+		for (let it = who.Inv; it; it = it.Inv) if (Weapon(it) && RSLD_Data.SameGun(it.GetClassName(), g)) return true;
+		return false;
 	}
 }

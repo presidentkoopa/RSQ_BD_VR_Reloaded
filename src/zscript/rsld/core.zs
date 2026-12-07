@@ -75,43 +75,49 @@ class RSLD play
 	}
 
 	// THE PASSIVES COUNTER. Owner, round 3 (Q9): "only the legendary gun IN HAND gives its passive (not every owned one)".
-	// Copies of an effect on the slots of the guns in the player's hands: the main hand's, and the off hand's when
-	// rsld_offhand_legendary is on (a slot counts once). LegenDoom's own rule (LD_CountEffect, LEGENDFNC.acs:69: every
+	// Copies of an effect on the guns in the player's hands: the main hand's, and the off hand's when
+	// rsld_offhand_legendary is on. 2026-12-07 (per weapon): each hand's gun counts with its OWN legendary; one gun in both
+	// hands (a pistol and its off-hand copy) counts once. LegenDoom's own rule (LD_CountEffect, LEGENDFNC.acs:69: every
 	// owned legendary) is CountOwned.
 	static int Count(Actor mo, string eff)
 	{
 		let p = PlayerPawn(mo);
 		if (!p || !p.player) return CountOwned(mo, eff);
 		int n = 0;
-		int s0 = SlotOf(p.player.ReadyWeapon), s1 = -1;
-		cvar oc = cvar.FindCvar("rsld_offhand_legendary");
-		if (!oc || oc.GetBool()) s1 = SlotOf(RSLD_Handler.HandWeapon(p, OFF));	// round 4: the off hand's free fist is the Fists slot
+		Name first = 'None';
 		for (int k = 0; k < 2; k++)
 		{
-			int s = k == 0 ? s0 : s1;
-			if (s < 0 || (k == 1 && s == s0)) continue;
-			class<Inventory> c = RSLD_Data.EffectPrefix[s] .. eff;	// "LD" .. Slots[s] .. "Effect_" .. eff
-			if (c && mo.CountInv(c) > 0) n++;
-			else { let h = H(); if (h && h.EffName(p.PlayerNumber(), s) ~== eff) n++; }	// a rig-probe-forced effect
+			if (k == 1 && !RSLD_Handler.OffOn()) continue;
+			let w = RSLD_Handler.HandWeapon(p, k);	// round 4: the off hand's free fist is the Fists slot's gun
+			int rar, lvl;
+			if (!(RSLD_GunBind.EffOf(w, rar, lvl) ~== eff) || SlotOf(w) < 0) continue;
+			Name g = RSLD_Data.BaseGun(w.GetClassName());
+			if (k == 1 && g == first) continue;
+			first = g;
+			n++;
 		}
 		return n;
 	}
-	// is this slot's gun in one of the player's hands (Count's rule)
+	// is a gun of this slot that carries its own legendary in one of the player's hands (Count's rule)
 	static bool HeldSlot(Actor mo, int s)
 	{
 		let p = PlayerPawn(mo);
 		if (!p || !p.player || s < 0) return false;
 		if (SlotOf(p.player.ReadyWeapon) == s) return true;
-		cvar oc = cvar.FindCvar("rsld_offhand_legendary");
-		return (!oc || oc.GetBool()) && SlotOf(RSLD_Handler.HandWeapon(p, OFF)) == s;
+		return RSLD_Handler.OffOn() && SlotOf(RSLD_Handler.HandWeapon(p, OFF)) == s;
 	}
-	// copies of an effect the player owns over all nine slots (LegenDoom's LD_CountEffect): effects that count
-	// owned legendaries by their own rule (Thematic) and the Upgrading meter
+	// copies of an effect the player owns (LegenDoom's LD_CountEffect, every owned legendary): effects that count owned
+	// legendaries by their own rule (Thematic) and the Upgrading meter. 2026-12-07: every gun he carries that has that
+	// legendary of its own (RSLD_GunBind), plus LegenDoom tokens not yet given to a gun (RSLD_Handler.Migrate, 17 tics)
 	static int CountOwned(Actor mo, string eff)
 	{
 		int n = 0;
-		for (int s = 0; s < 9 && mo; s++)	// Thematic: every hit
+		let b = RSLD_GunBind.Get(mo);
+		for (int i = 0; b && i < b.lgGun.Size(); i++)
+			if (b.lgEff[i] ~== eff && RSLD_GunBind.OwnsGun(mo, b.lgGun[i])) n++;
+		for (int s = 0; s < 9 && mo; s++)
 		{
+			if (b && b.gun[s] != 'None' && b.Find(b.gun[s]) >= 0) continue;	// that slot's tokens are a gun's, counted above
 			class<Inventory> c = RSLD_Data.EffectPrefix[s] .. eff;	// "LD" .. Slots[s] .. "Effect_" .. eff (performance, 2026-11-27)
 			if (c && mo.CountInv(c) > 0) n++;
 		}
