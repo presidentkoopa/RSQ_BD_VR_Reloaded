@@ -34,12 +34,20 @@ OptionMenu "RSLD_Options"
 	Submenu "Test and Debug", "RSLD_Debug"
 }
 
+OptionValue "RSLD_DebugLevel"
+{
+	0, "Off"
+	1, "Effects"
+	2, "Every Hook"
+}
+
 OptionMenu "RSLD_Debug"
 {
 	Title "TEST AND DEBUG"
 	StaticText "Debug", 1
 	// tip: Logs what each legendary effect did.
-	Option "Debug Log", "rsld_debug", "OnOff"
+	// rsld_debug is a level (core.zs DebugLevel): 1 what each effect did, 2 every hook call too; OnOff could not reach 2
+	Option "Debug Log", "rsld_debug", "RSLD_DebugLevel"
 }
 
 // Brutal Doom v22's own main menu (brutal22test6 MENUDEF.TXT, ListMenu "MainMenu"), plus the LegenDoom Options button
