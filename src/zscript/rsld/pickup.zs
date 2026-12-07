@@ -129,7 +129,7 @@ class RSLD_LegendaryPickup : Inventory
 		gun = g != 'None' ? g : RSLD_Data.PickDropGun(s);
 		// the Silvergun stands in for the pistol with "Silvergun Replaces Pistol" (GiveClassFor)
 		if (gun == 'BrutalPistol') { class<Weapon> m = RSLD_Handler.GiveClassFor(2, null); if (m) gun = m.GetClassName(); }
-		effect = keep ? eff : RSLD_NewFx.Maybe(s, r, RSLD_Reroll.Reroll(s, r, eff));	// L3: or one of BD22 VR's own effects (new_fx.zs)
+		effect = keep ? eff : RSLD_NewFx.Maybe(s, r, RSLD_Reroll.Reroll(s, r, eff, gun));	// L3: or one of BD22 VR's own effects (new_fx.zs); 3.0.5.2: the roll rule asked for THIS gun (RSLD_Reroll.CanRoll)
 		string sn = RSLD_Data.Slots[s];
 		GiveTok("LD" .. sn .. "EffectActive");
 		if (r >= 0) GiveTok("LD" .. sn .. "Legendary" .. RSLD_Data.Rarities[r]);
@@ -252,7 +252,10 @@ class RSLD_Reroll play
 	// effects the owner dropped: they never roll (always re-rolled, whatever rsld_reroll says)
 	static bool IsDropped(string e)	// owner 2026-11-06 round 2: Favoured (a static function cannot read a static array on QZD 17.3)
 	{
-		string dl = "Favoured|DualWield";	// 2.0.5n (owner 11-24: "dualweild seems like a pointless legendary in a vr game"): DualWield never rolls either	// a method call on a string literal crashed the VM (rig, round 2)
+		// 2.0.5n (owner 11-24: "dualweild seems like a pointless legendary in a vr game"): DualWield never rolls either.
+		// 3.0.5.2 (owner 2026-12-07, effects audit): Quartermaster only shares ammo pickups with other players, so it does
+		// nothing in single player: it never rolls either (EFFECTS_STATUS.md)
+		string dl = "Favoured|DualWield|Quartermaster";	// a method call on a string literal crashed the VM (rig, round 2)
 		Array<string> l; dl.Split(l, "|");
 		for (int i = 0; i < l.Size(); i++) if (l[i] ~== e) return true;
 		return false;
@@ -268,6 +271,35 @@ class RSLD_Reroll play
 		}
 		let h = RSLD.H();
 		return h && h.FindFx(e) != null;
+	}
+
+	// THE ROLL RULE (3.0.5.2, owner 2026-12-07 after the effects audit, EFFECTS_STATUS.md "Owner decisions"): may effect e be
+	// rolled onto gun g? EVERY roller asks this one function: a drop (RSLD_LegendaryPickup.Setup, RSLD_Converter through
+	// PickAt), the Boss kiosk's offers, raises and sales (kiosk.zs Roll / RollGun / Raise / Give), and LegenDoom's own tokens
+	// given to a gun (RSLD_Handler.Migrate, gun part only: Fits). g 'None': the gun is not chosen yet (a slot-only roll); the
+	// gun part is asked again once it is (Setup re-rolls, Give picks a gun it fits).
+	static bool CanRoll(string e, Name g = 'None')
+	{
+		return Carried(e) && Fits(e, g);
+	}
+	// the gun part of the rule. Pure (no RNG, no player): every machine answers the same.
+	//  - Energetic (twice the BFG ball's rays) only on the BFG 9000: the other BFG-slot guns (BFG 10k, Nuke Launcher, Unmaker,
+	//    Hellish Missile Launcher) fire no ball with rays.
+	//  - the RailGun fires rails, not plasma balls: the Plasma Rifle slot's projectile effects never land on it (the owner:
+	//    "rework rails later").
+	static bool Fits(string e, Name g)
+	{
+		if (g == 'None' || e == "") return true;
+		Name base = RSLD_Data.BaseGun(g);	// its Purist / Dual / off-hand copies read as the gun
+		string k = "|" .. e .. "|";
+		k = k.MakeLower();
+		if (k == "|energetic|") return base == 'BIG_FUCKING_GUN';
+		if (base == 'RailGun')
+		{
+			string rails = "|blastwave|cursed|explosive|heavy|shortrange|triplethreat|twinshot|accelerator|bouncy|cluster|concentrating|hyper|illuminating|irradiated|mysterious|penetrating|proximity|redirecting|seeker|sluggish|spamtastic|spreadfire|suppression|tricky|vacuum|waveform|";
+			if (rails.IndexOf(k) >= 0) return false;
+		}
+		return true;
 	}
 
 	// keep e if the LD mode carries it (an RSLD_Fx_<e> class exists); else one it carries from LegenDoom's own roll
@@ -293,9 +325,11 @@ class RSLD_Reroll play
 		for (int r = 0; r < 4; r++) { if (x < w[r]) return r; x -= w[r]; }
 		return 0;
 	}
-	// an effect LegenDoom rolls on slot s at rarity r that the LD mode carries; "" none
-	static string PickAt(int s, int r)
+	// an effect LegenDoom rolls on slot s at rarity r that may roll on gun g (CanRoll); "" none. One random() call when the
+	// pool has any (as before 3.0.5.2), none when it is empty
+	static string PickAt(int s, int r, Name g = 'None')
 	{
+		if (s < 0 || s > 8 || r < 0 || r > 3) return "";
 		Array<string> pool;
 		string key = RSLD_Data.Slots[s] .. "|" .. RSLD_Data.Rarities[r] .. "|";
 		for (int i = 0; i < RSLD_Tables.Rolls.Size(); i++)
@@ -303,27 +337,26 @@ class RSLD_Reroll play
 			string row = RSLD_Tables.Rolls[i];
 			if (row.Left(key.Length()) != key) continue;
 			string eff = row.Mid(key.Length());
-			if (Carried(eff)) pool.Push(eff);
+			if (CanRoll(eff, g)) pool.Push(eff);
 		}
 		return pool.Size() ? pool[random(0, pool.Size() - 1)] : "";
 	}
 
-	static string Reroll(int s, int r, string e)
+	// e kept when it may roll on gun g (CanRoll), else one that may from the same slot and rarity (PickAt). r < 0 (no
+	// rarity carried): kept as before, unless the gun part says no; then re-rolled at the rarity LegenDoom rolls e at
+	static string Reroll(int s, int r, string e, Name g = 'None')
 	{
-		if (Carried(e) || r < 0) return e;
-		// 2.0.5n: the rsld_reroll row is gone (it changed nothing): an effect that is not applied is always re-rolled
-		Array<string> pool;
-		string key = RSLD_Data.Slots[s] .. "|" .. RSLD_Data.Rarities[r] .. "|";
-		for (int i = 0; i < RSLD_Tables.Rolls.Size(); i++)
+		if (CanRoll(e, g)) return e;
+		if (r < 0)
 		{
-			string row = RSLD_Tables.Rolls[i];
-			if (row.Left(key.Length()) != key) continue;
-			string eff = row.Mid(key.Length());
-			if (Carried(eff)) pool.Push(eff);
+			if (Fits(e, g)) return e;
+			r = RSLD_Handler.RarityFromRolls(s, e);
+			if (r < 0) return e;
 		}
-		if (pool.Size() == 0) return e;
-		string pick = pool[random(0, pool.Size() - 1)];
-		if (RSLD.Debug()) Console.Printf("RSLD reroll: %s %s %s -> %s", RSLD_Data.Slots[s], RSLD_Data.Rarities[r], e, pick);
+		// 2.0.5n: the rsld_reroll row is gone (it changed nothing): an effect that is not applied is always re-rolled
+		string pick = PickAt(s, r, g);
+		if (pick == "") return e;
+		if (RSLD.Debug()) Console.Printf("RSLD reroll: %s %s %s -> %s%s", RSLD_Data.Slots[s], RSLD_Data.Rarities[r], e, pick, g != 'None' ? " (on the " .. g .. ")" : "");
 		return pick;
 	}
 }

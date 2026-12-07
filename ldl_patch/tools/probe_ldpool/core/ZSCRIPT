@@ -1,0 +1,158 @@
+version "4.14"
+// TEST ONLY (lane ldpool, 3.0.5.2): forced rolls through every roller; never shipped
+class RSLDT_Probe : EventHandler
+{
+	int bad, total;
+	static bool RailX(string e)
+	{
+		string l = "|Blastwave|Cursed|Explosive|Heavy|ShortRange|TripleThreat|TwinShot|Accelerator|Bouncy|Cluster|Concentrating|Hyper|Illuminating|Irradiated|Mysterious|Penetrating|Proximity|Redirecting|Seeker|Sluggish|Spamtastic|Spreadfire|Suppression|Tricky|Vacuum|Waveform|";
+		string k = "|" .. e .. "|";
+		return l.IndexOf(k) >= 0;
+	}
+	// a violation of the owner's three rules for effect e on gun g ("" gun: slot-only)
+	static string Viol(string e, string g)
+	{
+		if (e ~== "Quartermaster") return "Quartermaster rolled";
+		if (g == "") return "";
+		Name b = RSLD_Data.BaseGun(g);
+		if (e ~== "Energetic" && b != 'BIG_FUCKING_GUN') return "Energetic on " .. g;
+		if (b == 'RailGun' && RailX(e)) return e .. " on the RailGun";
+		return "";
+	}
+	void Check(string where, string e, string g)
+	{
+		total++;
+		string v = Viol(e, g);
+		if (v != "") { bad++; if (bad < 40) Console.Printf("RSLDT BAD %s: %s", where, v); }
+	}
+	string Rec(PlayerPawn p, string g) { string e; int r, l; [e, r, l] = RSLD_Legend.OfGun(p, g); return e == "" ? "-" : e; }
+	void Clear(PlayerPawn p)
+	{
+		string gl = "BIG_FUCKING_GUN|BFG10k|NukeLauncher|Unmaker|HellishMissileLauncher|Plasma_Gun|RailGun";
+		Array<string> g; gl.Split(g, "|");
+		for (int i = 0; i < g.Size(); i++) RSLD_Legend.Set(p, g[i], "", 0);
+	}
+	void GiveTest(PlayerPawn p)
+	{
+		let svc = ServiceIterator.Find("RSLD_KioskService").Next();
+		Clear(p);
+		string strip = "BIG_FUCKING_GUN|PuristBIG_FUCKING_GUN|Plasma_Gun|DualPlasmaRifles|PuristPlasma_Gun";
+		Array<string> st; strip.Split(st, "|");
+		for (int i = 0; i < st.Size(); i++) p.TakeInventory(st[i], 999);
+		p.GiveInventory("BFG10k", 1); p.GiveInventory("RailGun", 1);
+		string ol = "8|1|Energetic;7|2|Seeker;7|0|Spreadfire;7|1|Cluster;7|2|Seeker|RailGun;8|1|Energetic|BFG10k;7|2|Rapid";
+		Array<string> o; ol.Split(o, ";");
+		for (int i = 0; i < o.Size(); i++)
+		{
+			int got = svc.GetInt("give", o[i], 0, 0, p);
+			Console.Printf("RSLDT E give (carrying BFG10k + RailGun only) %s -> %d; BFG10k %s, RailGun %s", o[i], got, Rec(p, "BFG10k"), Rec(p, "RailGun"));
+		}
+		Clear(p);
+		p.GiveInventory("BIG_FUCKING_GUN", 1); p.GiveInventory("Plasma_Gun", 1);
+		string ol2 = "8|1|Energetic;7|2|Seeker";
+		Array<string> o2; ol2.Split(o2, ";");
+		for (int i = 0; i < o2.Size(); i++)
+		{
+			int got = svc.GetInt("give", o2[i], 0, 0, p);
+			Console.Printf("RSLDT E give (carrying all four) %s -> %d; BIG_FUCKING_GUN %s, BFG10k %s, Plasma_Gun %s, RailGun %s", o2[i], got, Rec(p, "BIG_FUCKING_GUN"), Rec(p, "BFG10k"), Rec(p, "Plasma_Gun"), Rec(p, "RailGun"));
+		}
+		// LegenDoom's own tokens on no gun, given to a gun (RSLD_Handler.Migrate): BFG10k / RailGun carried, the slot's own gun not
+		Clear(p);
+		for (int i = 0; i < st.Size(); i++) p.TakeInventory(st[i], 999);
+		let h = RSLD.H();
+		p.GiveInventory("LDBFG9000EffectActive", 1); p.GiveInventory("LDBFG9000LegendaryUncommon", 1); p.GiveInventory("LDBFG9000Effect_Energetic", 1);
+		p.GiveInventory("LDPlasmaRifleEffectActive", 1); p.GiveInventory("LDPlasmaRifleLegendaryRare", 1); p.GiveInventory("LDPlasmaRifleEffect_Seeker", 1);
+		h.Migrate(PlayerPawn(p));
+		Console.Printf("RSLDT E migrate (carrying BFG10k + RailGun, LegenDoom tokens Energetic / Seeker): BIG_FUCKING_GUN %s, BFG10k %s, Plasma_Gun %s, RailGun %s", Rec(p, "BIG_FUCKING_GUN"), Rec(p, "BFG10k"), Rec(p, "Plasma_Gun"), Rec(p, "RailGun"));
+	}
+	override void NetworkProcess(ConsoleEvent ev)
+	{
+		let p = players[ev.Player].mo;
+		if (ev.Name == "rsldt_give" && p) { GiveTest(PlayerPawn(p)); return; }
+		if (ev.Name != "rsldt_run") return;
+		if (!p || !RSLD.On()) { Console.Printf("RSLDT: LD mode off"); return; }
+		int reps = max(1, ev.Args[0]);
+		// ---- A: drops with a forced effect on a forced gun: every LegenDoom roll row x every drop gun of its slot, reps times
+		bad = 0; total = 0;
+		int railN = 0, enerBFG = 0, seekPG = 0, qmIn = 0;
+		for (int i = 0; i < RSLD_Tables.Rolls.Size(); i++)
+		{
+			Array<string> f; RSLD_Tables.Rolls[i].Split(f, "|");
+			int s = -1, r = -1;
+			for (int k = 0; k < 9; k++) if (f[0] ~== RSLD_Data.Slots[k]) s = k;
+			for (int k = 0; k < 4; k++) if (f[1] ~== RSLD_Data.Rarities[k]) r = k;
+			if (s < 0 || r < 0) continue;
+			if (f[2] ~== "Quartermaster") qmIn++;
+			Array<string> guns; RSLD_Data.DropGuns[s].Split(guns, "|");
+			for (int gi = 0; gi < guns.Size(); gi++)
+			{
+				class<Actor> gc = guns[gi]; if (!gc) continue;
+				for (int k = 0; k < reps; k++)
+				{
+					let lp = RSLD_LegendaryPickup(Actor.Spawn("RSLD_LegendaryPickup", p.pos));
+					lp.Setup(s, r, f[2], false, guns[gi]);
+					Check("drop(forced " .. f[2] .. ")", lp.effect, lp.gun);
+					if (lp.gun == 'RailGun') railN++;
+					if (lp.effect ~== "Energetic" && lp.gun == 'BIG_FUCKING_GUN') enerBFG++;
+					if (lp.effect ~== "Seeker" && lp.gun == 'Plasma_Gun') seekPG++;
+					lp.Destroy();
+				}
+			}
+		}
+		Console.Printf("RSLDT A forced drops: %d rolls, %d violations (Quartermaster rows forced %d; RailGun drops %d; Energetic kept on BFG 9000 %d; Seeker kept on Plasma_Gun %d)", total, bad, qmIn * reps, railN, enerBFG, seekPG);
+		// ---- B: drops as the converter makes them (PickAt at a rarity, then Setup picks a random gun)
+		bad = 0; total = 0;
+		for (int s = 0; s < 9; s++) for (int r = 0; r < 4; r++) for (int k = 0; k < reps * 40; k++)
+		{
+			string e = RSLD_Reroll.PickAt(s, r);
+			let lp = RSLD_LegendaryPickup(Actor.Spawn("RSLD_LegendaryPickup", p.pos));
+			lp.Setup(s, r, e);
+			Check("converter drop", lp.effect, lp.gun);
+			lp.Destroy();
+		}
+		Console.Printf("RSLDT B converter drops: %d rolls, %d violations", total, bad);
+		// ---- C: the kiosk
+		let svc = ServiceIterator.Find("RSLD_KioskService").Next();
+		if (!svc) { Console.Printf("RSLDT: no kiosk service"); return; }
+		bad = 0; total = 0;
+		int raised = 0, slotOffers = 0;
+		Array<string> offers;
+		for (int t = 1; t <= 10; t++) for (int k = 0; k < reps * 10; k++)
+		{
+			string a = svc.GetString(k % 2 ? "roll.kiosk" : "roll", "", 6, t);
+			Array<string> o; a.Split(o, ";");
+			for (int j = 0; j < o.Size(); j++)
+			{
+				Array<string> f; o[j].Split(f, "|");
+				if (f.Size() < 3) continue;
+				Check("kiosk roll", f[2], ""); slotOffers++;
+				string up = svc.GetString("raise", o[j]);
+				Array<string> u; up.Split(u, "|");
+				if (u.Size() >= 3) { Check("kiosk raise (slot)", u[2], ""); raised++; }
+			}
+		}
+		string types = svc.GetString("types");
+		Array<string> tl; types.Split(tl, "|");
+		int gunOffers = 0, railOffers = 0, bfgOther = 0, enerOffers = 0;
+		for (int ti = 0; ti < tl.Size(); ti++)
+		{
+			for (int t = 1; t <= 10; t++) for (int k = 0; k < reps * 4; k++)
+			{
+				string a = svc.GetString(k % 3 == 2 ? "roll.gun.epic" : "roll.gun", tl[ti], 6, t);
+				Array<string> o; a.Split(o, ";");
+				for (int j = 0; j < o.Size(); j++)
+				{
+					Array<string> f; o[j].Split(f, "|");
+					if (f.Size() < 4) { bad++; Console.Printf("RSLDT BAD gun offer without its gun: %s", o[j]); continue; }
+					Check("kiosk roll.gun", f[2], f[3]); gunOffers++;
+					if (f[3] ~== "RailGun") railOffers++;
+					if (f[2] ~== "Energetic") enerOffers++;
+					string up = svc.GetString("raise", o[j]);
+					Array<string> u; up.Split(u, "|");
+					if (u.Size() >= 4) { Check("kiosk raise (gun)", u[2], u[3]); raised++; }
+				}
+			}
+		}
+		Console.Printf("RSLDT C kiosk: %d offers checked (%d slot-only, %d on guns over %d types, %d on the RailGun, %d Energetic), %d raises, %d violations", total, slotOffers, gunOffers, tl.Size(), railOffers, enerOffers, raised, bad);
+	}
+}

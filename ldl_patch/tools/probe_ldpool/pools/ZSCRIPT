@@ -1,0 +1,32 @@
+version "4.14"
+// TEST ONLY (lane ldpool): every gun type's pool at every rarity under the roll rule is non-empty
+class RSLDT_Pools : EventHandler
+{
+	override void NetworkProcess(ConsoleEvent ev)
+	{
+		if (ev.Name != "rsldt_pools") return;
+		let svc = ServiceIterator.Find("RSLD_KioskService").Next();
+		string types = svc.GetString("types");
+		Array<string> tl; types.Split(tl, "|");
+		// ---- D: pools never empty for a gun at a rarity (so the rule never falls back to an illegal effect)
+		int empty = 0;
+		for (int ti = 0; ti < tl.Size(); ti++)
+		{
+			int s = RSLD_Legend.Slot(tl[ti]);
+			for (int r = 0; r < 4; r++) if (RSLD_Reroll.PickAt(s, r, tl[ti]) == "") { empty++; Console.Printf("RSLDT pool empty: %s %s", tl[ti], RSLD_Data.Rarities[r]); }
+		}
+		Console.Printf("RSLDT D pools: %d types x 4 rarities, %d empty", tl.Size(), empty);
+		// the reroll path: a forced excluded effect on the gun becomes something else, 200 times each
+		string fl = "RailGun:Seeker|RailGun:Spreadfire|RailGun:Cluster|RailGun:Waveform|BFG10k:Energetic|NukeLauncher:Energetic|Unmaker:Energetic|HellishMissileLauncher:Energetic|BIG_FUCKING_GUN:Energetic|Plasma_Gun:Seeker|Shot_Gun:Quartermaster";
+		Array<string> fs; fl.Split(fs, "|");
+		for (int i = 0; i < fs.Size(); i++)
+		{
+			Array<string> gf; fs[i].Split(gf, ":");
+			int s = RSLD_Legend.Slot(gf[0]);
+			int r = RSLD_Handler.RarityFromRolls(s, gf[1]);
+			int kept = 0;
+			for (int k = 0; k < 200; k++) if (RSLD_Reroll.Reroll(s, r, gf[1], gf[0]) ~== gf[1]) kept++;
+			Console.Printf("RSLDT F reroll %s on the %s (%s): kept %d / 200; CanRoll %d", gf[1], gf[0], RSLD_Data.Rarities[max(r, 0)], kept, RSLD_Reroll.CanRoll(gf[1], gf[0]));
+		}
+	}
+}

@@ -146,11 +146,11 @@ class RSLD_KioskService : Service
 		for (int k = 0; k < n; k++)
 		{
 			int r = epic ? 3 : KioskRarity(tier);
-			string e = RSLD_KioskGuns.PickNew(s, r, used);
+			string e = RSLD_KioskGuns.PickNew(s, r, used, gn);	// 3.0.5.2: only effects the roll rule lets on THIS gun (RSLD_Reroll.CanRoll)
 			for (int d = 1; e == "" && d < 4 && !epic; d++)
 			{
-				if (r - d >= 0) { e = RSLD_KioskGuns.PickNew(s, r - d, used); if (e != "") { r -= d; break; } }
-				if (r + d <= 2) { e = RSLD_KioskGuns.PickNew(s, r + d, used); if (e != "") { r += d; break; } }
+				if (r - d >= 0) { e = RSLD_KioskGuns.PickNew(s, r - d, used, gn); if (e != "") { r -= d; break; } }
+				if (r + d <= 2) { e = RSLD_KioskGuns.PickNew(s, r + d, used, gn); if (e != "") { r += d; break; } }
 			}
 			if (e == "") break;
 			used.Push(e);
@@ -167,11 +167,15 @@ class RSLD_KioskService : Service
 		int s = SlotOf(offer, r, e);
 		if (s < 0 || r >= 3) return "";
 		int nr = r + 1;
-		// the same effect when LegenDoom rolls it at the new rarity on this slot, else one it does
+		// the same effect when LegenDoom rolls it at the new rarity on this slot, else one it does; a gun offer's gun asks
+		// the roll rule (3.0.5.2, RSLD_Reroll.CanRoll / Fits) both times
+		string og = GunOf(offer);
+		Name g = og != "" ? Name(og) : 'None';
 		bool keeps = false;
 		string key = RSLD_Data.Slots[s] .. "|" .. RSLD_Data.Rarities[nr] .. "|" .. e;
 		for (int i = 0; i < RSLD_Tables.Rolls.Size() && !keeps; i++) if (RSLD_Tables.Rolls[i] ~== key) keeps = true;
-		string ne = keeps ? e : RSLD_Reroll.PickAt(s, nr);
+		if (keeps && !RSLD_Reroll.Fits(e, g)) keeps = false;
+		string ne = keeps ? e : RSLD_Reroll.PickAt(s, nr, g);
 		if (ne == "") return "";
 		string res = String.Format("%d|%d|%s", s, nr, ne) .. GunTail(offer);	// a gun offer stays on its gun
 		if (RSLD.Debug()) Console.Printf("RSLD kiosk: raised %s -> %s", offer, res);
@@ -252,13 +256,20 @@ class RSLD_KioskService : Service
 		// (or a Purist / Dual / off-hand copy of it); not carried: 0, nothing made. A slot-only offer (an older RSQ
 		// Miniboss): a gun of that slot he carries, one without a legendary first; none: 0.
 		int ti = RSLD_KioskGuns.TypeIndex(GunOf(offer));
-		if (ti < 0) ti = RSLD_KioskGuns.CarriedOfSlot(pp, s);
+		if (ti < 0) ti = RSLD_KioskGuns.CarriedOfSlot(pp, s, e);	// 3.0.5.2: only a gun the effect may go on (RSLD_Reroll.Fits)
 		if (ti < 0 || !RSLD_KioskGuns.Carries(pp, ti))
 		{
 			if (RSLD.Debug()) Console.Printf("RSLD kiosk: %s not given: player %d carries no such gun (the kiosk never gives a weapon)", offer, pp.PlayerNumber());
 			return 0;
 		}
 		string gun = RSLD_KioskGuns.TypeName(ti);
+		// 3.0.5.2 the roll rule (RSLD_Reroll.Fits): an offer whose effect may not go on its gun (one not made by this
+		// service's rolls) is not sold
+		if (!RSLD_Reroll.Fits(e, Name(gun)))
+		{
+			if (RSLD.Debug()) Console.Printf("RSLD kiosk: %s not given: %s may not go on the %s (the roll rule)", offer, e, gun);
+			return 0;
+		}
 		// the gun shown is the gun that gets it, on its own record (lane L1's RSLD_Legend.Give, l1_legend.zs). replace
 		// false (coordinator 2026-12-07: keep LegenDoom's one legendary per weapon for now): a gun that has one already
 		// leaves it lying (2); RSQ Miniboss's kiosk offers guns without one first and refuses such a sale before any gold.
@@ -560,13 +571,14 @@ class RSLD_KioskGuns play
 		}
 		return false;
 	}
-	// a weapon type of slot s he carries, one without a legendary of its own first; -1 none
-	static int CarriedOfSlot(Actor who, int s)
+	// a weapon type of slot s he carries, one without a legendary of its own first; -1 none. e: only guns effect e may go
+	// on (3.0.5.2, the roll rule RSLD_Reroll.Fits: Energetic on the BFG 9000 only, no projectile effect on the RailGun)
+	static int CarriedOfSlot(Actor who, int s, string e = "")
 	{
 		int any = -1;
 		for (int i = 0; i < RSLD_KioskGuns.Types.Size(); i++)
 		{
-			if (SlotOfType(i) != s || !Carries(who, i)) continue;
+			if (SlotOfType(i) != s || !Carries(who, i) || !RSLD_Reroll.Fits(e, Name(TypeName(i)))) continue;
 			int hr; string he; [hr, he] = GunLegend(who, TypeName(i));
 			if (he == "") return i;
 			if (any < 0) any = i;
@@ -605,14 +617,16 @@ class RSLD_KioskGuns play
 			if (!RSLD.AC(TypeName(i))) continue;
 			int s = SlotOfType(i);
 			bool any = false;
-			for (int r = 0; r < 4 && !any; r++) any = PickNew(s, r, none) != "";
+			for (int r = 0; r < 4 && !any; r++) any = PickNew(s, r, none, TypeName(i)) != "";
 			if (any) res = res .. (res == "" ? "" : "|") .. TypeName(i);
 		}
 		return res;
 	}
-	// an effect LegenDoom rolls on slot s at rarity r that the LD mode carries (RSLD_Reroll.PickAt's pool), not one of used
-	static string PickNew(int s, int r, Array<string> used)
+	// an effect LegenDoom rolls on slot s at rarity r that may roll on gun g (the roll rule, RSLD_Reroll.CanRoll: PickAt's
+	// pool), not one of used
+	static string PickNew(int s, int r, Array<string> used, string g = "")
 	{
+		Name gn = g != "" ? Name(g) : 'None';
 		if (s < 0 || s > 8 || r < 0 || r > 3) return "";
 		Array<string> pool;
 		string key = RSLD_Data.Slots[s] .. "|" .. RSLD_Data.Rarities[r] .. "|";
@@ -623,7 +637,7 @@ class RSLD_KioskGuns play
 			string eff = row.Mid(key.Length());
 			bool dup = false;
 			for (int k = 0; k < used.Size() && !dup; k++) dup = used[k] ~== eff;
-			if (!dup && pool.Find(eff) == pool.Size() && RSLD_Reroll.Carried(eff)) pool.Push(eff);
+			if (!dup && pool.Find(eff) == pool.Size() && RSLD_Reroll.CanRoll(eff, gn)) pool.Push(eff);
 		}
 		return pool.Size() ? pool[random(0, pool.Size() - 1)] : "";
 	}

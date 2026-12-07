@@ -1,0 +1,167 @@
+# 3.0.5.2 roll rule (RSLD_Reroll.CanRoll / Fits): forced rolls through every roller. Rig: QZD 17.3, doom2 -> LegenDoom 3.0 ->
+# brutal22test6 -> VoxelPack -> BD22 VR -> XMVE 04-07 -> test-only probe pk3s (ldl_patch/tools/probe_ldpool, not shipped).
+# netevent rsldt_run 3; netevent rsldt_give; netevent rsldt_pools. 'BAD' = Quartermaster rolled / Energetic off the BFG 9000 /
+# a projectile effect on the RailGun.
+
+## 3.0.5.2 (this build)
+RSLDT A forced drops: 9783 rolls, 0 violations (Quartermaster rows forced 27; RailGun drops 381; Energetic kept on BFG 9000 3; Seeker kept on Plasma_Gun 3)
+RSLDT B converter drops: 4320 rolls, 0 violations
+RSLDT C kiosk: 39488 offers checked (1800 slot-only, 21600 on guns over 30 types, 720 on the RailGun, 8 Energetic), 16088 raises, 0 violations
+RSLDT E give (carrying BFG10k + RailGun only) 8|1|Energetic -> 0; BFG10k -, RailGun -
+RSLDT E give (carrying BFG10k + RailGun only) 7|2|Seeker -> 0; BFG10k -, RailGun -
+RSLDT E give (carrying BFG10k + RailGun only) 7|0|Spreadfire -> 0; BFG10k -, RailGun -
+RSLDT E give (carrying BFG10k + RailGun only) 7|1|Cluster -> 0; BFG10k -, RailGun -
+RSLDT E give (carrying BFG10k + RailGun only) 7|2|Seeker|RailGun -> 0; BFG10k -, RailGun -
+RSLDT E give (carrying BFG10k + RailGun only) 8|1|Energetic|BFG10k -> 0; BFG10k -, RailGun -
+RSLDT E give (carrying BFG10k + RailGun only) 7|2|Rapid -> 1; BFG10k -, RailGun Rapid
+RSLDT E give (carrying all four) 8|1|Energetic -> 1; BIG_FUCKING_GUN Energetic, BFG10k -, Plasma_Gun -, RailGun -
+RSLDT E give (carrying all four) 7|2|Seeker -> 1; BIG_FUCKING_GUN Energetic, BFG10k -, Plasma_Gun Seeker, RailGun -
+RSLDT E migrate (carrying BFG10k + RailGun, LegenDoom tokens Energetic / Seeker): BIG_FUCKING_GUN Energetic, BFG10k -, Plasma_Gun Seeker, RailGun -
+RSLDT D pools: 30 types x 4 rarities, 0 empty
+RSLDT F reroll Seeker on the RailGun (Rare): kept 0 / 200; CanRoll 0
+RSLDT F reroll Spreadfire on the RailGun (Common): kept 0 / 200; CanRoll 0
+RSLDT F reroll Cluster on the RailGun (Uncommon): kept 0 / 200; CanRoll 0
+RSLDT F reroll Waveform on the RailGun (Rare): kept 0 / 200; CanRoll 0
+RSLDT F reroll Energetic on the BFG10k (Uncommon): kept 0 / 200; CanRoll 0
+RSLDT F reroll Energetic on the NukeLauncher (Uncommon): kept 0 / 200; CanRoll 0
+RSLDT F reroll Energetic on the Unmaker (Uncommon): kept 0 / 200; CanRoll 0
+RSLDT F reroll Energetic on the HellishMissileLauncher (Uncommon): kept 0 / 200; CanRoll 0
+RSLDT F reroll Energetic on the BIG_FUCKING_GUN (Uncommon): kept 200 / 200; CanRoll 1
+RSLDT F reroll Seeker on the Plasma_Gun (Rare): kept 200 / 200; CanRoll 1
+RSLDT F reroll Quartermaster on the Shot_Gun (Common): kept 0 / 200; CanRoll 0
+
+## 3.0.5.1 (before; same probe minus the pools pk3, which needs the new functions; first 40 BAD lines printed)
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Energetic): Energetic on BFG10k
+RSLDT BAD drop(forced Energetic): Energetic on BFG10k
+RSLDT BAD drop(forced Energetic): Energetic on BFG10k
+RSLDT BAD drop(forced Energetic): Energetic on NukeLauncher
+RSLDT BAD drop(forced Energetic): Energetic on NukeLauncher
+RSLDT BAD drop(forced Energetic): Energetic on NukeLauncher
+RSLDT BAD drop(forced Energetic): Energetic on Unmaker
+RSLDT BAD drop(forced Energetic): Energetic on Unmaker
+RSLDT BAD drop(forced Energetic): Energetic on Unmaker
+RSLDT BAD drop(forced Energetic): Energetic on HellishMissileLauncher
+RSLDT BAD drop(forced Energetic): Energetic on HellishMissileLauncher
+RSLDT BAD drop(forced Energetic): Energetic on HellishMissileLauncher
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT BAD drop(forced Quartermaster): Quartermaster rolled
+RSLDT A forced drops: 9783 rolls, 153 violations (Quartermaster rows forced 27; RailGun drops 381; Energetic kept on BFG 9000 3; Seeker kept on Plasma_Gun 1)
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Quartermaster rolled
+RSLDT BAD converter drop: Blastwave on the RailGun
+RSLDT BAD converter drop: Tricky on the RailGun
+RSLDT BAD converter drop: Spreadfire on the RailGun
+RSLDT BAD converter drop: Penetrating on the RailGun
+RSLDT B converter drops: 4320 rolls, 81 violations
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT BAD kiosk roll.gun: Quartermaster rolled
+RSLDT C kiosk: 39491 offers checked (1800 slot-only, 21600 on guns over 30 types, 720 on the RailGun, 20 Energetic), 16091 raises, 493 violations
+RSLDT E give (carrying BFG10k + RailGun only) 8|1|Energetic -> 1; BFG10k Energetic, RailGun -
+RSLDT E give (carrying BFG10k + RailGun only) 7|2|Seeker -> 1; BFG10k Energetic, RailGun Seeker
+RSLDT E give (carrying BFG10k + RailGun only) 7|0|Spreadfire -> 2; BFG10k Energetic, RailGun Seeker
+RSLDT E give (carrying BFG10k + RailGun only) 7|1|Cluster -> 2; BFG10k Energetic, RailGun Seeker
+RSLDT E give (carrying BFG10k + RailGun only) 7|2|Seeker|RailGun -> 2; BFG10k Energetic, RailGun Seeker
+RSLDT E give (carrying BFG10k + RailGun only) 8|1|Energetic|BFG10k -> 2; BFG10k Energetic, RailGun Seeker
+RSLDT E give (carrying BFG10k + RailGun only) 7|2|Rapid -> 2; BFG10k Energetic, RailGun Seeker
+RSLDT E give (carrying all four) 8|1|Energetic -> 1; BIG_FUCKING_GUN Energetic, BFG10k -, Plasma_Gun -, RailGun -
+RSLDT E give (carrying all four) 7|2|Seeker -> 1; BIG_FUCKING_GUN Energetic, BFG10k -, Plasma_Gun Seeker, RailGun -
+RSLDT E migrate (carrying BFG10k + RailGun, LegenDoom tokens Energetic / Seeker): BIG_FUCKING_GUN -, BFG10k Energetic, Plasma_Gun -, RailGun Seeker
+
+## error / warning lines, loaded to MAP01 (175 tics), 3.0.5.1 vs 3.0.5.2
+with LegenDoom: 2049 vs 2049, diff empty: yes
+without LegenDoom: 1976 vs 1976, diff empty: yes

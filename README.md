@@ -2,7 +2,7 @@
 
 <h1 align="center"><img src="renders/readme/title_3043.gif" alt="BD22 VR Reloaded"></h1>
 
-<p align="center"><b>Brutal Doom v22 in VR. Version 3.0.5.1.</b></p>
+<p align="center"><b>Brutal Doom v22 in VR. Version 3.0.5.2.</b></p>
 
 Project conceptualized, directed and coordinated by **PresidentKoopa**. All coding done by
 agentic **Claude**.
@@ -25,7 +25,7 @@ rate of fire. Now you hold them.
 Everything is in the [pk3/](pk3/) folder. Load, in this order:
 
 ```
-doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_3.0.5.1.pk3
+doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_3.0.5.2.pk3
 ```
 
 - **Doom 2, not Freedoom.** The voxel pack names Doom 2's own sprites.
@@ -36,16 +36,19 @@ doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Relo
   [RSQ UBQ Series](https://github.com/presidentkoopa/RSQ_UBQSeries), not from this repo. Load its packs after the
   weapons. This pack finds each one by name and needs none of them
   ([With the rest of the Series](#with-the-rest-of-the-series)).
-- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3` (VERSION says 3.0.5.1;
+- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3` (VERSION says 3.0.5.2;
   the models go in LZMA, about 40 MB).
 
 <p align="center"><img src="renders/readme/divider.png" alt=""></p>
 
 <a name="whats-new"></a><img src="renders/readme/h2_whats-new.gif" alt="What's new">
 
-**Since 2.0.5n**, up to 3.0.5.1, from the [CHANGELOG](CHANGELOG.md) and the commit log. Every item was checked on the development rig (QuestZDoom 17.3 on a
+**Since 2.0.5n**, up to 3.0.5.2, from the [CHANGELOG](CHANGELOG.md) and the commit log. Every item was checked on the development rig (QuestZDoom 17.3 on a
 desktop); none has been confirmed in a headset yet.
 
+- **Legendary rolls fit the gun** (3.0.5.2). Quartermaster no longer rolls (it does nothing in single player), Energetic
+  rolls on the BFG 9000 only, and the projectile effects that did nothing on rails never roll on the RailGun. Drops and
+  the Boss kiosk follow the same rule.
 - **Legendaries scale with the colour** (3.0.5.1). A gun that carries a legendary hits harder as the World Tier's
   colour rises (RSQ Monsters), so one found early stays worth carrying: at Red a Common +27%, an Epic +54%. Plain guns
   get nothing extra. On by default; LegenDoom x BD22 VR options, Scaling.

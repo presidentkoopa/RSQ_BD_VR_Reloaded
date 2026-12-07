@@ -1328,16 +1328,19 @@ class RSLD_Handler : EventHandler
 			if (eff == "" && RSLD.Has(p, "LD" .. sn .. "EffectActive") == 0) continue;
 			int rar = -1;
 			for (int k = 0; k < 4; k++) if (RSLD.Has(p, "LD" .. sn .. "Legendary" .. RSLD_Data.Rarities[k]) > 0) rar = k;
+			// 3.0.5.2: only a gun the effect may go on (the roll rule's gun part, RSLD_Reroll.Fits: Energetic on the BFG 9000
+			// only, no projectile effect on the RailGun); the slot's own gun (RSLD_Data.Give) always fits
 			Name g = 'None';
 			for (int h = 0; h < 2 && g == 'None'; h++)
 			{
 				let w = HandWeapon(p, h);
-				if (GroupSlot(w) == s && !RSLD_GunBind.Carries(w, s)) g = RSLD_Data.BaseGun(w.GetClassName());
+				if (GroupSlot(w) == s && !RSLD_GunBind.Carries(w, s) && RSLD_Reroll.Fits(eff, w.GetClassName())) g = RSLD_Data.BaseGun(w.GetClassName());
 			}
 			class<Weapon> give = GiveClassFor(s, p);
+			if (give && !RSLD_Reroll.Fits(eff, give.GetClassName())) give = null;
 			if (g == 'None' && give && RSLD_GunBind.OwnsGun(p, give.GetClassName()) && !(b && b.Find(give.GetClassName()) >= 0)) g = give.GetClassName();
 			for (int i = 0; i < famCls.Size() && g == 'None'; i++)
-				if (famSlot[i] == s && p.CountInv(famCls[i]) > 0 && !(b && b.Find(famCls[i].GetClassName()) >= 0)) g = RSLD_Data.BaseGun(famCls[i].GetClassName());
+				if (famSlot[i] == s && p.CountInv(famCls[i]) > 0 && !(b && b.Find(famCls[i].GetClassName()) >= 0) && RSLD_Reroll.Fits(eff, famCls[i].GetClassName())) g = RSLD_Data.BaseGun(famCls[i].GetClassName());
 			if (g == 'None') g = give ? Name(give.GetClassName()) : Name(RSLD_Data.Give[s]);
 			b = RSLD_GunBind.Get(p, true);
 			int i = b.Add(g, s, rar, eff, RSLD.Has(p, "LD" .. sn .. "UpgradeLevel"), RSLD.Has(p, "LD" .. sn .. "UpgradeMeter"));
@@ -1556,8 +1559,9 @@ class RSLD_Handler : EventHandler
 			if (s < 0) return;
 			int r = max(RarityFromRolls(s, eff), 0);
 			string l = "";
-			for (int i = 0; i < 4; i++) l = l .. " " .. RSLD_Reroll.Reroll(s, r, eff);
-			Console.Printf("RSLD probe: a %s %s %s drop rolls as:%s (dropped by the owner: %s)", RSLD_Data.Slots[s], RSLD_Data.Rarities[r], eff, l, RSLD_Reroll.IsDropped(eff) ? "yes" : "no");
+			Name hg = RSLD_Data.BaseGun(p.player.ReadyWeapon.GetClassName());	// 3.0.5.2: the roll rule asked for the held gun
+			for (int i = 0; i < 4; i++) l = l .. " " .. RSLD_Reroll.Reroll(s, r, eff, hg);
+			Console.Printf("RSLD probe: a %s %s %s drop on the %s rolls as:%s (dropped by the owner: %s; fits the gun: %s)", RSLD_Data.Slots[s], RSLD_Data.Rarities[r], eff, hg, l, RSLD_Reroll.IsDropped(eff) ? "yes" : "no", RSLD_Reroll.Fits(eff, hg) ? "yes" : "no");
 			return;
 		}
 		if (n == "rsld_loadorder")	// rig probe (round 2, item 2): whose title map, HUD and sound definitions win

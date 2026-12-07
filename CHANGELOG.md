@@ -11,9 +11,20 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 
 ## Builds, 2.0.2a to now
 
-Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.1.pk3`. Builds marked
+Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.2.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 3.0.5.2** (12-07; *rig only*). **Legendary rolls fit the gun** (owner decisions from the LegenDoom
+  effects audit). Quartermaster (it only shares ammo with other players) never rolls, like DualWield. Energetic (twice the
+  BFG ball's rays) rolls on the BFG 9000 only, never on the BFG 10k, Nuke Launcher, Unmaker or Hellish Missile Launcher. The
+  Plasma Rifle slot's projectile effects (Seeker, Spreadfire, Cluster, Bouncy, Suppression, Waveform, TwinShot and the
+  rest that did nothing on rails) never roll on the RailGun; rails get their own rework later. One rule,
+  `RSLD_Reroll.CanRoll(effect, gun)` in `src/zscript/rsld/pickup.zs`, is asked by every roller: drops, the Boss kiosk's
+  offers, raises and sales, and LegenDoom's own legendary tokens given to a gun. Legendaries you already carry keep their
+  effect. Rig: 9783 forced drops, 4320 drops rolled as the converter does, 39489 kiosk offers and 16089 raises with no
+  broken roll (3.0.5.1 broke 153 / 81 / 493 of them); kiosk sales and LegenDoom's own tokens land only on a gun that fits
+  (`ldl_patch/evidence/ldmode/LDPOOL_rules.log`, test-only probe `ldl_patch/tools/probe_ldpool`). Loads to MAP01 with and
+  without LegenDoom 3.0, error/warning lines identical to 3.0.5.1's. `src/zscript/rsld/EFFECTS_STATUS.md` updated.
 - **What's new in 3.0.5.1** (12-07; *rig only*). **Legendaries scale with the colour** (owner 2026-12-07). A hit from a
   gun that carries a legendary deals extra damage: `rsld_scale_step` (0.03) x colours above Common (RSQ Monsters'
   `rsq_mon_worldtier` - 1, capped at Red) x the rarity's factor (Common 1, Uncommon 1.25, Rare 1.5, Epic 2). At Red:
