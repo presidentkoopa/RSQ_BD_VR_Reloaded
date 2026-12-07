@@ -1,0 +1,19 @@
+// 3.0.5.3 (owner: crash fixes in the release): BRUTAL DOOM 22 TEST6'S BURNINGZOMBIE CANNOT LOOP IN ZERO TICS.
+// brutal22test6.pk3 actors/Gore/Burn.dec gives BurningZombie a Spawn state of
+//     BDT1 B 0 A_CustomMissile("BurnParticles", 40, 0, random (0, 360), 2, random (50, 130))
+//     Loop
+// a 0-tic state that loops to itself: the engine stops it as an "Infinite state loop in Actor 'BurningZombie'", every
+// tic spawns particles until the renderer dies ("Out of vertex memory ... 1999500 vertices") and the Quest exits to its
+// home screen. XMVE's troopers that die by fire (LabguyB, ZSpecOps, Major, DemonTechTroop, ZombiemanHelmets) spawn it;
+// "summon BurningZombie" with brutal22test6 alone does it too.
+// The same burning man in its place: its look, its burn particles and its See (A_Wander, the particles, the burn-out),
+// with the one Spawn frame lasting a tic and going on to See, where it was always meant to go. Nothing else changes.
+ACTOR RSQ_BurningZombie : BurningZombie replaces BurningZombie
+{
+	States
+	{
+	Spawn:
+		BDT1 B 1 Bright A_CustomMissile("BurnParticles", 40, 0, random (0, 360), 2, random (50, 130))
+		Goto See
+	}
+}

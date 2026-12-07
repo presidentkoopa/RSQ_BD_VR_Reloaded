@@ -460,9 +460,7 @@ class RSVR_Hand play
 	const BUTT_PAD = 16.0;
 	const BUTT_LEAD = 1.25;		// 2.0.3y: the muzzle may not outrun the butt by more than this (it is leading, not the butt)
 	const WHIP_USE = 30.0;		// 2.0.3y: a whip's reach for a switch past the gun (RSQ_Fists.USE_REACH, a fist's)
-	const THROW_MIN = 2.2;		// 2.0.5v: the series' one throw (MIN_MPS 2.2 since 2026-11-25, "a middleground"); 1.5 from 2.0.5k, 2.5 before
-	const MARK_MPS = 1.0;		// 2.0.5v: a marked release's push toward the mark (ONE THROW MARK_MPS / MARK_COS)
-	const MARK_COS = 0.5;
+	// (THROW_MIN / MARK_MPS / MARK_COS: ONE STANDARD THROW's own now, RSVR_Throw in rsvr/throw.zs)
 	const SAW_EVERY = 2;		// r6: tics between cuts on one body (BD22's held saw: A_CustomPunch(7) a tic)
 	const SAW_PAD = 4.0;		// r6: the bar's half-height, Chain_saw.md3 surface Cube.002_Cube z -11.3..1.0,
 							// x 1.5 (Scale) x 0.34 (34 units per metre / 100) = 3.1 map units, padded to 4
@@ -955,44 +953,12 @@ class RSVR_Hand play
 		return fH + w * vu;
 	}
 
-	// ONE THROW (RSQ series, owner 11-10: "one throw for everything"): WHETHER the axe is thrown is read off the HAND, the
-	// series' one sampler (RSQ Grenade hand.zs Sample / Peak, RSQ Saber, RSQ ShieldSaw, this pack's grenade): the hand
-	// relative to the pawn, turned by the pawn's yaw, the fastest 2-tic window over the last 7 tics in real m/s (the
-	// vertical squash taken out), a collapsed pose and over a metre in two tics no motion, against THROW_MIN (2.2 m/s since 2.0.5v, 1.5 from 2.0.5k, 2.5 before). It
-	// was the axe's EDGE, single tics, the pawn's travel taken out but not its turn. How hard it flies still comes from
-	// the edge (Throw below), so a thrown axe flies as before.
-	const TWIN = 7;
-	Vector3 tHist[TWIN];
-	bool tOk[TWIN];
-	int tAt;
-	bool tSame;
-	void ThrowSample(PlayerPawn mo)
-	{
-		bool same = mo.AttackPos == mo.OffhandPos;
-		bool collapsed = same && !tSame;
-		tSame = same;
-		Vector3 off = fH - mo.pos;
-		double c = cos(mo.angle), sn = sin(mo.angle);
-		tHist[tAt] = (off.x * c + off.y * sn, off.y * c - off.x * sn, off.z);
-		tOk[tAt] = !same && !collapsed;
-		tAt = (tAt + 1) % TWIN;
-	}
-	double ThrowMs()
-	{
-		double ps = level.pixelstretch > 0.1 ? level.pixelstretch : 1.2;
-		double u = vu > 0 ? vu : 34;
-		double bestM = 0;
-		for (int i = 0; i + 2 < TWIN; i++)
-		{
-			int ka = (tAt - 1 - i + 2 * TWIN) % TWIN, kb = (tAt - 3 - i + 2 * TWIN) % TWIN;
-			if (!tOk[ka] || !tOk[kb]) continue;
-			Vector3 v = (tHist[ka] - tHist[kb]) * 0.5;
-			double mm = (v.x, v.y, v.z * ps).Length() / u;
-			if (mm >= 0.5) continue;
-			bestM = max(bestM, mm);
-		}
-		return bestM * TICRATE;
-	}
+	// ONE STANDARD THROW (the RSQ series, owner 2026-12-07): the axe's throw is read off the HAND by the series' one reading
+	// (RSVR_Throw.Read in rsvr/throw.zs, stamped from RSQ_UBQSeries tools/core/throw_template.zs): the fastest 2-tic burst
+	// of the last 8 tics against the body, late poses skipped. It was this file's 7-sample window for whether, and the
+	// axe EDGE's fastest single tic x 3 (14..42 map units a tic) for how hard.
+	int HandIdx() { return off ? 1 : 0; }
+	bool lateWaited;	// a let-go on a late pose has had its tic (HoldOrThrow)
 
 	void Push(Vector3 tip, Vector3 pos)
 	{
@@ -1068,7 +1034,6 @@ class RSVR_Hand play
 		Vector3 bin = Place(BladeIn(k));
 		Vector3 bout = Place(BladeOut(k));
 		Push(bout, mo.pos);
-		ThrowSample(mo);
 		if (!havePrev)
 		{
 			prevIn = bin; prevH = fH;
@@ -1605,6 +1570,7 @@ class RSVR_Hand play
 	{
 		if (held)
 		{
+			if (h) h.lateWaited = false;
 			// winding up: paint what the hand is pointing at
 			if (h)
 			{
@@ -1613,6 +1579,14 @@ class RSVR_Hand play
 			}
 			return;
 		}
+		// ONE STANDARD THROW: a let-go whose pose came late is read one tic on (the hold kept for that tic)
+		if (h && !h.lateWaited && !RSVR_Throw.Fresh(mo, h.HandIdx()))
+		{
+			h.lateWaited = true;
+			mo.SetInventory(thrown == 'RSVR_AxeThrown' ? 'RSVR_AxeHolding' : 'RSVR_OffAxeHolding', 1);
+			return;
+		}
+		if (h) h.lateWaited = false;
 		// 2.0.4s: no axe, no throw (no hand holds one at 0: melee.zs AxePool; this is the guard)
 		let pool = mo.FindInventory('RSVR_Axes');
 		if (pool && pool.Amount <= 0)
@@ -1743,75 +1717,44 @@ class RSVR_Hand play
 			return false;
 		// 2.0.2: the axe is never two-handed, so it always throws (the 2026-10-23 two-handed rule is gone)
 
-		// fastest step of the axe's edge over the last few tics: people slow
-		// down as they let go
 		placeK = AXE;	// r12 port: the axe's own move (RSVR_MeleeMove)
-		Vector3 t1 = Place(BladeOut(AXE));
-		Vector3 p1 = mo.pos;
-		double best = 0;
-		Vector3 vel = (0, 0, 0);
-		int n = min(count, 4);
-		for (int i = 0; i < n; i++)
-		{
-			int j = (head - i + HIST) % HIST;
-			Vector3 t0 = (tx[j], ty[j], tz[j]);
-			Vector3 p0 = (px[j], py[j], pz[j]);
-			Vector3 v = t1 - t0;
-			double rel = (v - (p1 - p0)).Length();
-			if (rel > best)
-			{
-				best = rel;
-				vel = v;
-			}
-			t1 = t0;
-			p1 = p0;
-		}
-		// A MARKED RELEASE IS A THROW (2.0.5l; owner 2026-11-23 09:48: "i can throw the saber with a simple flick but i
-		// have to wail ... the axe"; his pick "Marked = flick throws"): with a monster painted, letting go throws, as the
-		// saber's painted release does. It flies straight at the mark below (RSVR_AxeSeek, at least 30). Unpainted, the
-		// hand still decides.
+		double ms; Vector3 hv; bool ahead, fresh;
+		[ms, hv, ahead, fresh] = RSVR_Throw.Read(mo, HandIdx());
+		// A MARKED RELEASE (2.0.5l, owner 2026-11-23; 2.0.5v): with a monster painted, letting go throws when the arm moves
+		// toward the mark, MARK_MPS or more within 60 degrees (ONE STANDARD THROW's TowardMark); a still or turned-away
+		// hand is no throw. Unpainted: MIN_MPS (2.2 m/s) or more, or no throw (the axe stays in the hand, the paint kept 3 s).
 		bool marked = lockTarget && lockTarget.health > 0;
-		// 2.0.5v (owner 2026-11-25: "everything is a gun now ... a middleground"): a marked release throws only when the arm
-		// moves toward the mark, MARK_MPS or more within 60 degrees (the series' ONE THROW, tools/core/fling_template.zs
-		// TowardMark); a still or turned-away hand is no throw. It was any release.
 		if (marked)
 		{
 			Vector3 tm = lockTarget.pos + (0, 0, lockTarget.height * 0.5) - fH;
-			marked = ThrowMs() >= MARK_MPS && vel.Length() > 0 && tm.Length() > 0 && (vel.Unit() dot tm.Unit()) >= MARK_COS;
-			if (!marked) return false;
+			if (!RSVR_Throw.TowardMark(ms, hv, tm)) return false;
 		}
-		if (!marked && (ThrowMs() < THROW_MIN || vel.Length() <= 0))     // ONE THROW: the hand decides (ThrowSample)
+		else if (ms < RSVR_Throw.MIN_MPS)
 			return false;
-		if (vel.Length() <= 0)
-			vel = fF.Length() > 0 ? fF.Unit() : (cos(mo.angle), sin(mo.angle), 0);   // a still hand: along the arm
-
-		double spd = clamp(vel.Length() * 3, 14, 42);
-		Vector3 dir = vel.Unit();
-		// F11 (owner): the arm's own motion blended with where the hand points, as the ShieldSaw
-		// (ssq_throw_blend 0.7) and the saber (0.6) do. 1 = all arm (as it was), 0 = all aim.
-		double bl = clamp(Cv(mo, 'rsvr_axe_throw_blend', 0.7), 0.0, 1.0);
-		if (fF.Length() > 0)
-			dir = (dir * bl + fF.Unit() * (1.0 - bl)).Unit();
+		// THE SPEED RULE: the hand x 3 x 31/(30 + AXE_KG), at most 30 m/s, along 70% the arm and 30% where the hand points,
+		// no steeper than 40 degrees, the run on top, falling at 0.35 of Doom's gravity
+		Vector3 line = RSVR_Throw.Line(mo, HandIdx(), hv);
+		Vector3 lv = RSVR_Throw.LaunchVel(mo, line, RSVR_Throw.LeaveMps(ms, AXE_KG), true);
+		double spd = max(lv.Length(), 1.0);
+		Vector3 dir = lv.Length() > 0.001 ? lv.Unit() : (fF.Length() > 0 ? fF.Unit() : (cos(mo.angle), sin(mo.angle), 0));
 		Vector3 from = Place(AxeHead());
 		if (!Clear(mo, fH, from))
 			from = fH;
-		// a painted target takes the throw; with nothing painted, the old 8-degree assist
+		// painted: it leaves halfway between the throw's line and the mark and curves in at 9 degrees a tic (RSVR_AxeSeek);
+		// nothing painted: a monster within 12 degrees of the line turns its heading (RSVR_Throw.Cone: the blockmap round
+		// the hand, no longer every actor in the map)
 		Actor seek = null;
 		if (lockTarget && lockTarget.health > 0)
 		{
-			// 2.0.2a: a locked throw is steered onto the monster (RSVR_AxeSeek, 12 degrees a tic): no drop to guess, and a
-			// monster that moves is still hit. 2.0.5v: it leaves halfway between the arm's line and the mark and curves in,
-			// at the arm's own speed (it went straight at the mark at 30 or more: a shot)
-			Vector3 to = lockTarget.pos + (0, 0, lockTarget.height * 0.5) - from;
-			if (to.Length() > 0)
-			{
-				Vector3 half = dir + to.Unit();
-				if (half.Length() > 0.001) dir = half.Unit();
-			}
+			dir = RSVR_Throw.Halfway(dir, lockTarget.pos + (0, 0, lockTarget.height * 0.5) - from);
 			seek = lockTarget;
 		}
 		else
-			dir = AimAssist(mo, from, dir, spd);
+		{
+			Vector3 bv = RSVR_Throw.Bend(mo, dir * spd, from, RSVR_Throw.Cone(mo, from, line));
+			if (bv.Length() > 0.001) dir = bv.Unit();
+		}
+		RSVR_Throw.Log(mo, HandIdx(), "thrown", ms, RSVR_Throw.Mps(mo, dir * spd - mo.vel));
 
 		Name cname = mo.CountInv('PowerStrength') > 0 ? 'ThrowedAxeStrong' : 'ThrowedAxe';
 		class<Actor> cls = cname;
@@ -1824,6 +1767,7 @@ class RSVR_Hand play
 		axe.angle = VectorAngle(dir.x, dir.y);
 		axe.pitch = -asin(clamp(dir.z, -1, 1));
 		axe.vel = dir * spd;
+		if (!axe.bNOGRAVITY) axe.Gravity = RSVR_Throw.FALL_GRAVITY;	// ONE STANDARD THROW: a falling thing falls at 0.35 of Doom's
 		mo.A_StartSound("Axe/Throw", CHAN_WEAPON, CHANF_OVERLAP);
 		Buzz(mo);
 		RSVR_AxePool.Thrown(mo, axe);	// 2.0.4r: your thrown axe (its hit, its 5 s on the ground, the crit after a catch)
@@ -1834,34 +1778,7 @@ class RSVR_Hand play
 		return true;
 	}
 
-	// a throw within 8 degrees of a visible monster goes to it, arced for the drop
-	static Vector3 AimAssist(PlayerPawn mo, Vector3 from, Vector3 dir, double spd)
-	{
-		Actor best = null;
-		double bestCos = cos(8);
-		let it = ThinkerIterator.Create('Actor');
-		Actor t;
-		while (t = Actor(it.Next()))
-		{
-			if (!t.bISMONSTER || !t.bSHOOTABLE || t.bFRIENDLY || t.bDORMANT || t.health <= 0)
-				continue;
-			Vector3 to = t.pos + (0, 0, t.height * 0.5) - from;
-			double dist = to.Length();
-			if (dist < 1 || dist > 1536)
-				continue;
-			double c = (to dot dir) / dist;
-			if (c <= bestCos || !mo.CheckSight(t))
-				continue;
-			bestCos = c;
-			best = t;
-		}
-		if (!best)
-			return dir;
-		Vector3 to = best.pos + (0, 0, best.height * 0.5) - from;
-		double tics = to.Length() / spd;
-		to.z += 0.5 * mo.GetGravity() * tics * tics;
-		return to.Unit();
-	}
+	const AXE_KG = 1.5;	// the axe's weight for the speed rule: 31/31.5 of the hand's x 3
 }
 
 // the axe's alt-fire state gives this every tic it holds; it never stays in
@@ -1980,9 +1897,9 @@ class RSVR_AxeSeek : Thinker
 		Vector3 cur = axe.vel.Length() > 0 ? axe.vel.Unit() : want;
 		double ang = acos(clamp(cur dot want, -1, 1));
 		Vector3 nd = want;
-		if (ang > 12)
+		if (ang > RSVR_Throw.TURN_DEG)	// ONE STANDARD THROW: 9 degrees a tic at most (it was 12)
 		{
-			double t = 12 / ang;
+			double t = RSVR_Throw.TURN_DEG / ang;
 			nd = (cur * (1 - t) + want * t).Unit();
 		}
 		axe.vel = nd * spd;

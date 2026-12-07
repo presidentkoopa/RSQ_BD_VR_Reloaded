@@ -347,7 +347,6 @@ class RSG_State play
 	const FUSE = 48;				// BD22: GrenadeTime 3, 16 tics a count
 	const RING_GRAB = 12.0;			// cm round the ring the off hand can take it
 	const PULL = 8.0;				// cm past that: the pin is out
-	const HIST = 7;		// ONE THROW (RSQ 11-10): the series' 7 tics (was 6)
 	const RING_F = 3.45;		// the ring's centre: nade.md3 as drawn in the FBX hand (MODELDEF.rsq RQNP, fit_nade.py), gun hand cm (F, L, U)
 	const RING_L = 5.12;
 	const RING_U = 5.06;
@@ -374,8 +373,7 @@ class RSG_State play
 	bool faceReady;		// ...and the teeth may take a pin (RSQ Grenade's far radius / trigger re-arm)
 	bool teethPin;		// this pin came out by the teeth (no ring in the off hand)
 	int gripPrevPresses;
-	double hx[HIST], hy[HIST], hz[HIST];	// the hand in the BODY's frame: forward, left, up
-	int head, count;
+	int lateAt;			// a let-go whose pose came late: the tic it came (ONE STANDARD THROW reads it the tic after)
 
 	static class<Actor> Cls(Name n) { class<Actor> c = n; return c; }
 
@@ -429,7 +427,7 @@ class RSG_State play
 				Boom(mo);			// switched or left VR with the fuse lit: it still goes off
 			if (armed)
 				Reset(mo);
-			count = 0;
+			lateAt = 0;
 			faceTic = 0;
 			faceReady = true;	// RSQ Grenade: a new hand on the grenade starts ready
 			return;
@@ -444,13 +442,7 @@ class RSG_State play
 		// from the body's. Turning read as a throw and a real throw read weak. Measured in the
 		// BODY'S OWN FRAME instead (forward, left, up), as the fists are: walking, strafing and
 		// turning now move nothing.
-		head = (head + 1) % HIST;
-		Vector3 hp = RSVR_VRHand.HandPos(mo) - mo.pos;
-		double bc = cos(mo.angle), bs = sin(mo.angle);
-		hx[head] = hp.x * bc + hp.y * bs;
-		hy[head] = -hp.x * bs + hp.y * bc;
-		hz[head] = hp.z;
-		count = min(count + 1, HIST);
+		// (the hand's path for the throw is ONE STANDARD THROW's own record now: RSVR_ThrowSampler)
 
 		// the off hand's grab: whatever "Grab ammo with" is set to. 2026-10-23: this read
 		// rsr_grab_buttons raw and never looked at netUse, so with the Use key chosen (1.17,
@@ -469,6 +461,9 @@ class RSG_State play
 			ringKept = false;
 		bool trig = (mo.player.cmd.buttons & BT_ATTACK) != 0;
 		bool trigUp = !trig && trigPrev;
+		// ONE STANDARD THROW: a let-go on a tic whose pose came late is read one tic on
+		if (lateAt > 0) { if (mo.Level.maptime > lateAt) { trigUp = true; lateAt = 0; } }
+		else if (trigUp && armed && !RSVR_Throw.Fresh(mo, 0)) { lateAt = mo.Level.maptime; trigUp = false; }
 		trigPrev = trig;
 		bool alt = (mo.player.cmd.buttons & BT_ALTATTACK) != 0;	// 2.0.3r: a gripped squeeze (see the top, 4.)
 
@@ -641,59 +636,38 @@ class RSG_State play
 			Console.Printf("RSG face t%d mouth %.2f m (reach %.2f) squeeze %s held %d/%d ready %d", mo.Level.maptime, dist, reach, by, faceTic, hold, faceReady);
 	}
 
-	// the fastest step of the hand over the last tics, in the BODY'S frame (forward, left, up),
-	// so the player's own walking and turning are already out of it.
-	// ONE THROW (RSQ series, owner 11-10: "one throw for everything"): the series' one sampler, as in RSQ Grenade (hand.zs
-	// Sample / Peak), RSQ Saber, RSQ ShieldSaw and this pack's axe: the fastest 2-TIC window over the last 7 tics (it was
-	// the fastest single-tic step), the vertical squash (pixelstretch) taken out of the speed, and over a metre in two
-	// tics no motion (a pose jump). Still map units a tic, so THROW_MIN (1.5 m/s since 2.0.5k) and the flight read it as before.
-	Vector3 Swing(out double best)
-	{
-		best = 0;
-		Vector3 vel = (0, 0, 0);
-		double ps = level.pixelstretch > 0.1 ? level.pixelstretch : 1.2;
-		double vu = geo.vu > 0 ? geo.vu : 34;
-		for (int i = 0; i + 2 < count; i++)
-		{
-			int a = (head - i + HIST) % HIST, b = (head - i - 2 + HIST) % HIST;
-			Vector3 v = (hx[a] - hx[b], hy[a] - hy[b], hz[a] - hz[b]) * 0.5;
-			double rel = (v.x, v.y, v.z * ps).Length();
-			if (rel / vu >= 0.5) continue;
-			if (rel > best)
-			{
-				best = rel;
-				vel = v;
-			}
-		}
-		return vel;
-	}
-
+	// ONE STANDARD THROW (the RSQ series, owner 2026-12-07): the hand's reading is the series' one (RSVR_Throw.Read: the
+	// fastest 2-tic burst of the last 8 tics against the body, late poses skipped; it was this file's own 7-tic window
+	// with no "ahead" preference), the speed rule the series' one (the hand x 3 x 31/(30 + NADE_KG), at most 30 m/s, the
+	// run on top; it was clamp(hand x 3, 14, 42) map units a tic, so a 2.2 m/s toss left at 14 m/s), along 70% the arm and
+	// 30% where the hand points, no steeper than 40 degrees, falling at 0.35 of Doom's gravity; a monster within 12
+	// degrees turns its heading. Under MIN_MPS (needSwing): no throw, it cooks.
+	const NADE_KG = 0.4;
 	bool Throw(PlayerPawn mo, int cooked, bool needSwing)
 	{
-		double best;
-		Vector3 vel = Swing(best);
-		double vu = geo.vu > 0 ? geo.vu : 34;
-		if (needSwing && best < RSVR_Hand.THROW_MIN * vu / 35.0)
+		double ms; Vector3 hv; bool ahead, fresh;
+		[ms, hv, ahead, fresh] = RSVR_Throw.Read(mo, 0);
+		if (needSwing && ms < RSVR_Throw.MIN_MPS)
+		{
+			RSVR_Throw.Log(mo, 0, "cooks", ms, 0);
 			return false;
+		}
 		class<Actor> gc = Cls('HandGrenade');
 		if (!gc)
 			return false;
-		// Swing() is in the body's frame: turn it back into the world before it is a direction.
-		double bc = cos(mo.angle), bs = sin(mo.angle);
-		Vector3 world = (vel.x * bc - vel.y * bs, vel.x * bs + vel.y * bc, vel.z);
-		Vector3 dir = best > 0.01 ? world.Unit() : geo.F;
-		// 2026-10-23: was clamp(best * 2.2, 3, 32). best is map units per TIC, so a brisk 2.5 m/s
-		// throw is 2.43 units/tic and came out at speed 5 -- a dribble, and the ceiling of 32 was
-		// unreachable at any human arm speed. Matched to the axe throw in rsvr/melee.zs, which
-		// works: a floor you can feel, and a reachable top end.
-		double spd = clamp(best * 3.0, 14, 42);
-		let g = Actor.Spawn(gc, DrawnNade(mo), ALLOW_REPLACE);
+		Vector3 at = DrawnNade(mo);
+		Vector3 line = RSVR_Throw.Line(mo, 0, hv);
+		Vector3 v = RSVR_Throw.LaunchVel(mo, line, RSVR_Throw.LeaveMps(ms, NADE_KG), true);
+		v = RSVR_Throw.Bend(mo, v, at, RSVR_Throw.Cone(mo, at, line));
+		let g = Actor.Spawn(gc, at, ALLOW_REPLACE);
 		if (!g)
 			return false;
 		g.target = mo;
-		g.angle = VectorAngle(dir.x, dir.y);
-		g.pitch = -asin(clamp(dir.z, -1, 1));
-		g.vel = dir * spd + mo.vel;
+		g.angle = VectorAngle(v.x, v.y);
+		g.pitch = -asin(clamp(v.Length() > 0.001 ? v.z / v.Length() : 0, -1, 1));
+		g.vel = v;
+		g.Gravity = RSVR_Throw.FALL_GRAVITY;
+		RSVR_Throw.Log(mo, 0, "thrown", ms, RSVR_Throw.Mps(mo, v - mo.vel));
 		class<Inventory> gt = (class<Inventory>)(Cls('GrenadeTime'));
 		if (gt && cooked >= 16)
 			g.GiveInventory(gt, cooked / 16);	// the fuse already burned in the hand

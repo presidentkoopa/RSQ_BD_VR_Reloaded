@@ -11,9 +11,31 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 
 ## Builds, 2.0.2a to now
 
-Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.2.pk3`. Builds marked
+Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.3.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **What's new in 3.0.5.3** (12-07; *rig only*). **One standard throw** (owner-approved for the whole RSQ series, the
+  same code in every thrower: `src/zscript/rsvr/throw.zs`, stamped from RSQ_UBQSeries `tools/core/throw_template.zs`).
+  The axe (either hand) and the grenade read the hand the series' one way: the fastest 2-tic burst of the last 8 tics
+  against the body, late (repeated) poses skipped and the speed taken over the real tics between poses (a late pose
+  inside a fixed "2 tics" read a swing up to 1.5x too fast); a let-go on a late pose waits one tic for it. Under 2.2 m/s
+  nothing is thrown: the axe stays in the hand (the paint kept 3 s), the grenade cooks. Thrown, they leave at the hand's
+  speed x 3 x 31/(30 + kg) (axe 1.5 kg, grenade 0.4 kg), at most 30 m/s, along 70% the arm's motion and 30% where the
+  hand points, no steeper than 40 degrees, your own run added, and fall at 0.35 of Doom's gravity. They left at 3x the
+  axe edge's or the hand's fastest step, never under 14 map units a tic (a 2.2 m/s toss left at 14 m/s) and up to 42.
+  A painted axe leaves halfway between the throw's line and the mark and curves in at 9 degrees a tic (was 12); with
+  nothing painted a monster within 12 degrees of the line turns the heading (found round the hand, no longer by walking
+  every actor in the map; it was 8 degrees and re-aimed the arc). Rig, one swing table for every thrower in the series
+  (RSQ_UBQSeries `tools/throwrig`, 72 and 30 frames a second): both read 3.0 / 4.0 / 5.5 m/s swings as exactly that; a
+  4.0 m/s swing straight ahead leaves at 11.8 m/s and lands 6.6 m out (axe; was 14.5 m/s, 5.4 m) and 12.2 m/s, 6.1 m
+  (grenade; was 14.4 m/s, 5.0 m). A 2.0 m/s swing throws nothing, also with every third pose late (3.0.5.2 threw both);
+  a snap turn with the hand still throws nothing (3.0.5.2 threw both); the late copy lands within 2% at 72 frames a
+  second, within 13% at 30.
+  **BurningZombie no longer crashes the game.** brutal22test6's BurningZombie (`actors/Gore/Burn.dec`) has a Spawn state
+  that loops in zero tics: "Infinite state loop", then "Out of vertex memory" and the Quest exits to its home screen.
+  XMVE's troopers that die by fire spawn it. `src/DECORATE.rsqburn` replaces it with the same burning man whose Spawn
+  frame lasts a tic and goes to its See. Rig: `summon BurningZombie` twice crashed 3.0.5.2 (signal 6); on 3.0.5.3 both
+  burn (particles), walk, burn out and die, and the game goes on.
 - **What's new in 3.0.5.2** (12-07; *rig only*). **Legendary rolls fit the gun** (owner decisions from the LegenDoom
   effects audit). Quartermaster (it only shares ammo with other players) never rolls, like DualWield. Energetic (twice the
   BFG ball's rays) rolls on the BFG 9000 only, never on the BFG 10k, Nuke Launcher, Unmaker or Hellish Missile Launcher. The

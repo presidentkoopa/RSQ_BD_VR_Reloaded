@@ -2,7 +2,7 @@
 
 <h1 align="center"><img src="renders/readme/title_3043.gif" alt="BD22 VR Reloaded"></h1>
 
-<p align="center"><b>Brutal Doom v22 in VR. Version 3.0.5.2.</b></p>
+<p align="center"><b>Brutal Doom v22 in VR. Version 3.0.5.3.</b></p>
 
 Project conceptualized, directed and coordinated by **PresidentKoopa**. All coding done by
 agentic **Claude**.
@@ -25,7 +25,7 @@ rate of fire. Now you hold them.
 Everything is in the [pk3/](pk3/) folder. Load, in this order:
 
 ```
-doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_3.0.5.2.pk3
+doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Reloaded_3.0.5.3.pk3
 ```
 
 - **Doom 2, not Freedoom.** The voxel pack names Doom 2's own sprites.
@@ -36,16 +36,21 @@ doom2.wad  ->  brutal22test6.pk3  ->  02_BD22_VoxelPack.pk3  ->  03_BD22_VR-Relo
   [RSQ UBQ Series](https://github.com/presidentkoopa/RSQ_UBQSeries), not from this repo. Load its packs after the
   weapons. This pack finds each one by name and needs none of them
   ([With the rest of the Series](#with-the-rest-of-the-series)).
-- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3` (VERSION says 3.0.5.2;
+- **Build it yourself:** `python build.py` zips `src/` into `BD22_VR-Reloaded_<VERSION>.pk3` (VERSION says 3.0.5.3;
   the models go in LZMA, about 40 MB).
 
 <p align="center"><img src="renders/readme/divider.png" alt=""></p>
 
 <a name="whats-new"></a><img src="renders/readme/h2_whats-new.gif" alt="What's new">
 
-**Since 2.0.5n**, up to 3.0.5.2, from the [CHANGELOG](CHANGELOG.md) and the commit log. Every item was checked on the development rig (QuestZDoom 17.3 on a
+**Since 2.0.5n**, up to 3.0.5.3, from the [CHANGELOG](CHANGELOG.md) and the commit log. Every item was checked on the development rig (QuestZDoom 17.3 on a
 desktop); none has been confirmed in a headset yet.
 
+- **One standard throw** (3.0.5.3). The axe and the grenade throw exactly as every RSQ mod throws: the same reading of
+  your swing (a late pose no longer makes a throw too fast), 3 times the hand's speed less a little for the weight, at
+  most 30 m/s, nothing under 2.2 m/s (the axe stays in your hand, the grenade cooks).
+- **BurningZombie no longer crashes the game** (3.0.5.3): Brutal Doom's burning man (XMVE troopers burned to death) looped
+  in zero tics and took the engine down.
 - **Legendary rolls fit the gun** (3.0.5.2). Quartermaster no longer rolls (it does nothing in single player), Energetic
   rolls on the BFG 9000 only, and the projectile effects that did nothing on rails never roll on the RailGun. Drops and
   the Boss kiosk follow the same rule.
@@ -166,11 +171,11 @@ turns the scope off and on, which saves the Quest a second view of the world.
 
 <a name="grenades-blades-and-doors"></a><img src="renders/readme/h3_grenades-blades-and-doors.gif" alt="Grenades, blades and doors">
 
-- **The grenade:** pull the pin with your other hand, or with your teeth. Swing and let go to throw; let go while
-  still and it cooks.
+- **The grenade:** pull the pin with your other hand, or with your teeth. Swing and let go to throw (2.2 m/s or
+  more); let go slower and it cooks.
 - **Shoot your own grenade out of the air.**
-- **The axe:** swing to cut, hold and let go to throw. Paint a monster first and the axe homes on it. You can carry
-  ten.
+- **The axe:** swing to cut, hold and let go to throw (2.2 m/s or more; slower, it stays in your hand). Paint a
+  monster first and the axe homes on it. You can carry ten.
 - **The Dragonslayer** needs a real swing, and two hands double its damage.
 - **The chainsaw** cuts whatever it touches while you hold the trigger.
 - **Real punches** with either fist, and a **pistol whip** with any pistol or revolver.
