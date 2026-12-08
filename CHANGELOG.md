@@ -14,6 +14,10 @@ built pk3 is in [pk3/](pk3/); [VERSION](VERSION) is the source's number.
 Newest first. The current build is in [pk3/](pk3/) as `03_BD22_VR-Reloaded_3.0.5.3.pk3`. Builds marked
 *rig only* were tested on the development rig. Nothing in this changelog has been confirmed in the owner's headset yet.
 
+- **REMA compat for 3.0.5.3** (12-07; *rig only*). `pk3/03r_BD22_VR-Reloaded_3.0.5.3_REMA.pk3`, made by the new
+  `tools/rema/make_rema_compat.py`: on REMA the guns are drawn in the world in RS Avatar's hands, and these 8 scripts make
+  shots, casings, scopes, the flamethrower tip and hand reloads follow the drawn gun. The release pk3 is unchanged. Load
+  order, settings and what is not covered yet: [REMA.md](REMA.md).
 - **What's new in 3.0.5.3** (12-07; *rig only*). **One standard throw** (owner-approved for the whole RSQ series, the
   same code in every thrower: `src/zscript/rsvr/throw.zs`, stamped from RSQ_UBQSeries `tools/core/throw_template.zs`).
   The axe (either hand) and the grenade read the hand the series' one way: the fastest 2-tic burst of the last 8 tics
